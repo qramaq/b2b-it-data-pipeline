@@ -1,9 +1,11 @@
 """
 Synthetic B2B IT Enterprise Data Generator.
 
-Generates three realistic enterprise CSV datasets in data/raw/:
+Generates four realistic enterprise CSV datasets in data/raw/:
   - crm_deals.csv (500 rows)
-  - erp_billing_bast.csv (450 rows)
+  - erp_billing_bast.csv (450 rows — Day-1 initial batch)
+  - erp_billing_bast_day2.csv (Day-2 incremental batch: BAST transitions,
+    man-days increases, and 15 new invoices)
   - service_rate_cards.csv (4 rows: COGS daily delivery cost rates & target gross margins)
 
 Intentionally injects realistic operational data issues:
@@ -27,6 +29,7 @@ from faker import Faker
 SEED = 42
 CRM_ROW_COUNT = 500
 ERP_ROW_COUNT = 450
+DAY2_NEW_INVOICES = 15
 
 SERVICE_LINES = [
     "Custom App Dev",
@@ -36,10 +39,34 @@ SERVICE_LINES = [
 ]
 
 SERVICE_LINE_CONFIG = {
-    "Custom App Dev": {"min_md": 60, "max_md": 260, "rate_idr": (6_500_000, 8_500_000), "cash_days": (20, 48)},
-    "ERP Implementation": {"min_md": 120, "max_md": 420, "rate_idr": (7_500_000, 9_500_000), "cash_days": (35, 68)},
-    "Cloud Migration": {"min_md": 45, "max_md": 180, "rate_idr": (6_000_000, 8_200_000), "cash_days": (18, 42)},
-    "Managed Services": {"min_md": 50, "max_md": 220, "rate_idr": (5_000_000, 7_000_000), "cash_days": (14, 34)},
+    "Custom App Dev": {
+        "min_md": 60,
+        "max_md": 260,
+        "rate_idr": (6_500_000, 8_500_000),
+        "cash_days": (20, 48),
+        "bast_queue_days": (12, 19),
+    },
+    "ERP Implementation": {
+        "min_md": 120,
+        "max_md": 420,
+        "rate_idr": (7_500_000, 9_500_000),
+        "cash_days": (35, 68),
+        "bast_queue_days": (16, 27),
+    },
+    "Cloud Migration": {
+        "min_md": 45,
+        "max_md": 180,
+        "rate_idr": (6_000_000, 8_200_000),
+        "cash_days": (18, 42),
+        "bast_queue_days": (8, 13),
+    },
+    "Managed Services": {
+        "min_md": 50,
+        "max_md": 220,
+        "rate_idr": (5_000_000, 7_000_000),
+        "cash_days": (14, 34),
+        "bast_queue_days": (5, 10),
+    },
 }
 
 # Standard internal delivery COGS per man-day (IDR) and target gross margin thresholds
@@ -138,6 +165,19 @@ BDE_OWNERS = [
     "Hendra Wijaya",
 ]
 
+ERP_FIELDS = [
+    "invoice_id",
+    "deal_id",
+    "po_number",
+    "bast_status",
+    "bast_date",
+    "actual_man_days",
+    "billed_amount_idr",
+    "payment_status",
+    "paid_date",
+    "status_updated_at",
+]
+
 
 def mess_up_client_name(canonical: str, rng: random.Random) -> str:
     """Apply realistic casing and punctuation inconsistencies to client names."""
@@ -145,15 +185,11 @@ def mess_up_client_name(canonical: str, rng: random.Random) -> str:
     if roll < 0.55:
         return canonical
     if roll < 0.70:
-        # 'PT Astra International' -> 'PT. ASTRA INTERNATIONAL'
         return canonical.replace("PT ", "PT. ", 1).upper()
     if roll < 0.82:
-        # 'PT Astra International' -> 'pt. astra international'
         return canonical.replace("PT ", "pt. ", 1).lower()
     if roll < 0.92:
-        # Extra spacing and trailing period
         return canonical.replace("PT ", "PT.  ", 1) + "."
-    # Mixed title/prefix without period
     return canonical.replace("PT ", "Pt ", 1).upper()
 
 
@@ -164,20 +200,16 @@ def format_mixed_date(dt: date, rng: random.Random) -> str:
     return dt.strftime("%Y-%m-%d")
 
 
-def generate_datasets(output_dir: Path) -> tuple[Path, Path]:
+def generate_datasets(output_dir: Path) -> tuple[Path, Path, Path, int]:
     rng = random.Random(SEED)
-    fake = Faker("id_ID")
+    Faker("id_ID")
     Faker.seed(SEED)
 
     today = date.today()
+    day1_date = today - timedelta(days=1)
     output_dir.mkdir(parents=True, exist_ok=True)
 
-    # Plan CRM deal composition (500 rows total):
-    # - 25 orphan Closed Won (>30 days old, no ERP row) -> 5.0% of CRM deals
-    # - 5 recent Closed Won (<=30 days old, no ERP row) -> tests 30-day grace boundary
-    # - 405 billed Closed Won deals -> matched in ERP
-    # - 35 Negotiation (no ERP row)
-    # - 30 Proposal (no ERP row; 2 get unparseable closed_date for CRM quarantine coverage)
+    # Plan CRM deal composition (500 rows total)
     deal_plans: list[str] = (
         ["ORPHAN_CLOSED_WON"] * 25
         + ["RECENT_CLOSED_WON"] * 5
@@ -189,7 +221,9 @@ def generate_datasets(output_dir: Path) -> tuple[Path, Path]:
     rng.shuffle(deal_plans)
 
     crm_rows: list[dict[str, object]] = []
+    deal_lookup: dict[str, dict[str, object]] = {}
     billed_deals_meta: list[dict[str, object]] = []
+    unbilled_closed_won_meta: list[dict[str, object]] = []
     proposal_indices: list[int] = []
 
     for idx, plan in enumerate(deal_plans, start=1):
@@ -241,35 +275,28 @@ def generate_datasets(output_dir: Path) -> tuple[Path, Path]:
         }
         crm_rows.append(crm_row)
 
-        if plan == "BILLED_CLOSED_WON":
-            billed_deals_meta.append(
-                {
-                    "deal_id": deal_id,
-                    "canonical_client": canonical_client,
-                    "service_line": service_line,
-                    "estimated_man_days": estimated_md,
-                    "deal_value_idr": deal_value_idr,
-                    "closed_dt": closed_dt,
-                }
-            )
+        meta = {
+            "deal_id": deal_id,
+            "canonical_client": canonical_client,
+            "service_line": service_line,
+            "estimated_man_days": estimated_md,
+            "deal_value_idr": deal_value_idr,
+            "closed_dt": closed_dt,
+            "plan": plan,
+        }
+        deal_lookup[deal_id] = meta
 
-    # Inject 2 unparseable closed_date rows on Proposal deals (tests CRM quarantine without altering Closed Won)
+        if plan == "BILLED_CLOSED_WON":
+            billed_deals_meta.append(meta)
+        elif plan in ("RECENT_CLOSED_WON", "ORPHAN_CLOSED_WON"):
+            unbilled_closed_won_meta.append(meta)
+
+    # Inject 2 unparseable closed_date rows on Proposal deals
     bad_crm_dates = ["2025-13-40", "TBD-DATE"]
     for pos, bad_dt in zip(proposal_indices[:2], bad_crm_dates):
         crm_rows[pos]["closed_date"] = bad_dt
 
-    # Plan ERP rows (450 rows total):
-    # - 405 base rows (1 per billed Closed Won deal):
-    #     * 18 premature billing rows (~4.0% of 450): bast_status='Pending' and billed_amount_idr > 0
-    #     * 6 negative billed_amount_idr rows
-    #     * 4 null/empty billed_amount_idr rows
-    #     * 6 unparseable date rows
-    #     * 371 clean primary invoices
-    # - 25 clean second-milestone invoices (split from 25 clean primary deals)
-    # - 20 duplicate invoice_id rows
-    # Total = 405 + 25 + 20 = 450 rows
-    # Assign the 34 defective ERP rows preferentially to BILLING_FRICTION_CLIENTS
-    # so healthy enterprise accounts remain NORMAL in gold_client_risk_summary
+    # Assign 34 defective ERP rows preferentially to BILLING_FRICTION_CLIENTS
     defect_pool = (
         ["PREMATURE_BILLING"] * 18
         + ["NEGATIVE_AMOUNT"] * 6
@@ -289,8 +316,6 @@ def generate_datasets(output_dir: Path) -> tuple[Path, Path]:
         erp_defect_tags[idx_pos] = defect_tag
     assert len(erp_defect_tags) == len(billed_deals_meta) == 405
 
-    # Select ~50 clean deals (~10% of 500 CRM deals) for severe 30%-75% scope creep,
-    # concentrating heavily in ERP Implementation & high-risk clients so Gold anomalies trigger cleanly.
     clean_indices = [i for i, tag in enumerate(erp_defect_tags) if tag == "CLEAN"]
     erp_impl_clean = [
         i for i in clean_indices if billed_deals_meta[i]["service_line"] == "ERP Implementation"
@@ -306,20 +331,17 @@ def generate_datasets(output_dir: Path) -> tuple[Path, Path]:
     ]
 
     scope_creep_indices: set[int] = set()
-    # ~30 scope creep projects in ERP Implementation
     scope_creep_indices.update(rng.sample(erp_impl_clean, k=min(30, len(erp_impl_clean))))
-    # ~12 scope creep projects in designated high-risk clients
     scope_creep_indices.update(rng.sample(high_risk_client_clean, k=min(12, len(high_risk_client_clean))))
-    # ~10 scope creep projects across other service lines
     remaining_needed = max(0, 52 - len(scope_creep_indices))
     scope_creep_indices.update(rng.sample(other_clean, k=min(remaining_needed, len(other_clean))))
 
-    # Pick 25 clean non-scope-creep deals to split into 2 milestone invoices
     milestone_candidates = [i for i in clean_indices if i not in scope_creep_indices]
     milestone_indices = set(rng.sample(milestone_candidates, k=25))
 
     erp_rows: list[dict[str, object]] = []
     clean_rows_for_duplication: list[dict[str, object]] = []
+    clean_unique_rows: list[dict[str, object]] = []
     inv_counter = 1
 
     def next_inv_id() -> str:
@@ -340,11 +362,9 @@ def generate_datasets(output_dir: Path) -> tuple[Path, Path]:
         assert isinstance(closed_dt, date)
         cfg = SERVICE_LINE_CONFIG[service_line]
 
-        # Determine actual man-days
         if i in scope_creep_indices:
             multiplier = rng.uniform(1.30, 1.75)
         elif service_line == "ERP Implementation":
-            # Moderate systemic overrun across ERP Implementation so overall service-line rate > 25%
             multiplier = rng.uniform(1.12, 1.28)
         elif str(meta["canonical_client"]) in HIGH_SCOPE_CREEP_CLIENTS:
             multiplier = rng.uniform(1.18, 1.38)
@@ -355,7 +375,6 @@ def generate_datasets(output_dir: Path) -> tuple[Path, Path]:
         po_num = make_po_number()
 
         if defect == "PREMATURE_BILLING":
-            # SOP violation: billed_amount_idr > 0 while bast_status == 'Pending'
             erp_rows.append(
                 {
                     "invoice_id": next_inv_id(),
@@ -367,12 +386,13 @@ def generate_datasets(output_dir: Path) -> tuple[Path, Path]:
                     "billed_amount_idr": deal_val,
                     "payment_status": rng.choice(["Unpaid", "Overdue"]),
                     "paid_date": "",
+                    "status_updated_at": day1_date.strftime("%Y-%m-%d"),
                 }
             )
             continue
 
         if defect == "NEGATIVE_AMOUNT":
-            bast_dt = min(today - timedelta(days=5), closed_dt + timedelta(days=rng.randint(15, 45)))
+            bast_dt = min(day1_date - timedelta(days=4), closed_dt + timedelta(days=rng.randint(15, 45)))
             erp_rows.append(
                 {
                     "invoice_id": next_inv_id(),
@@ -384,12 +404,13 @@ def generate_datasets(output_dir: Path) -> tuple[Path, Path]:
                     "billed_amount_idr": -abs(rng.randint(15, 150) * 1_000_000),
                     "payment_status": "Unpaid",
                     "paid_date": "",
+                    "status_updated_at": bast_dt.strftime("%Y-%m-%d"),
                 }
             )
             continue
 
         if defect == "NULL_AMOUNT":
-            bast_dt = min(today - timedelta(days=5), closed_dt + timedelta(days=rng.randint(15, 45)))
+            bast_dt = min(day1_date - timedelta(days=4), closed_dt + timedelta(days=rng.randint(15, 45)))
             erp_rows.append(
                 {
                     "invoice_id": next_inv_id(),
@@ -401,6 +422,7 @@ def generate_datasets(output_dir: Path) -> tuple[Path, Path]:
                     "billed_amount_idr": "",
                     "payment_status": "Unpaid",
                     "paid_date": "",
+                    "status_updated_at": bast_dt.strftime("%Y-%m-%d"),
                 }
             )
             continue
@@ -408,7 +430,7 @@ def generate_datasets(output_dir: Path) -> tuple[Path, Path]:
         if defect == "UNPARSEABLE_DATE":
             bad_date_str = rng.choice(["2025-13-45", "32/02/2025", "TBD", "99/99/2025", "INVALID_DT"])
             corrupt_paid = rng.random() < 0.4
-            bast_dt = min(today - timedelta(days=10), closed_dt + timedelta(days=rng.randint(15, 40)))
+            bast_dt = min(day1_date - timedelta(days=9), closed_dt + timedelta(days=rng.randint(15, 40)))
             erp_rows.append(
                 {
                     "invoice_id": next_inv_id(),
@@ -420,13 +442,13 @@ def generate_datasets(output_dir: Path) -> tuple[Path, Path]:
                     "billed_amount_idr": deal_val,
                     "payment_status": "Paid" if corrupt_paid else "Unpaid",
                     "paid_date": bad_date_str if corrupt_paid else "",
+                    "status_updated_at": day1_date.strftime("%Y-%m-%d"),
                 }
             )
             continue
 
         # Clean billing record(s)
         if i in milestone_indices:
-            # Split into 2 milestone invoices (60% / 40%)
             md_1 = max(1, int(round(actual_md * 0.6)))
             md_2 = max(1, actual_md - md_1)
             amt_1 = int(round((deal_val * 0.6) / 1_000_000) * 1_000_000)
@@ -434,13 +456,13 @@ def generate_datasets(output_dir: Path) -> tuple[Path, Path]:
 
             for m_idx, (m_md, m_amt) in enumerate([(md_1, amt_1), (md_2, amt_2)], start=1):
                 bast_dt = min(
-                    today - timedelta(days=12),
+                    day1_date - timedelta(days=11),
                     closed_dt + timedelta(days=rng.randint(15, 35) + (m_idx - 1) * 25),
                 )
                 pay_status = "Paid" if m_idx == 1 or rng.random() < 0.72 else rng.choice(["Unpaid", "Overdue"])
                 if pay_status == "Paid":
                     cash_lag = rng.randint(cfg["cash_days"][0], cfg["cash_days"][1])
-                    paid_dt = min(today - timedelta(days=1), bast_dt + timedelta(days=cash_lag))
+                    paid_dt = min(day1_date, bast_dt + timedelta(days=cash_lag))
                     paid_str = format_mixed_date(paid_dt, rng)
                 else:
                     paid_str = ""
@@ -455,21 +477,23 @@ def generate_datasets(output_dir: Path) -> tuple[Path, Path]:
                     "billed_amount_idr": m_amt,
                     "payment_status": pay_status,
                     "paid_date": paid_str,
+                    "status_updated_at": bast_dt.strftime("%Y-%m-%d"),
                 }
                 erp_rows.append(row)
                 clean_rows_for_duplication.append(row)
+                clean_unique_rows.append(row)
         else:
             status_roll = rng.random()
-            if status_roll < 0.84:
+            if status_roll < 0.80:
                 bast_status = "Signed"
-                bast_dt = min(today - timedelta(days=10), closed_dt + timedelta(days=rng.randint(15, 50)))
+                bast_dt = min(day1_date - timedelta(days=9), closed_dt + timedelta(days=rng.randint(15, 50)))
                 bast_str = format_mixed_date(bast_dt, rng)
                 billed_amt = deal_val
                 pay_roll = rng.random()
                 if pay_roll < 0.72:
                     payment_status = "Paid"
                     cash_lag = rng.randint(cfg["cash_days"][0], cfg["cash_days"][1])
-                    paid_dt = min(today - timedelta(days=1), bast_dt + timedelta(days=cash_lag))
+                    paid_dt = min(day1_date, bast_dt + timedelta(days=cash_lag))
                     paid_str = format_mixed_date(paid_dt, rng)
                 elif pay_roll < 0.88:
                     payment_status = "Unpaid"
@@ -477,16 +501,20 @@ def generate_datasets(output_dir: Path) -> tuple[Path, Path]:
                 else:
                     payment_status = "Overdue"
                     paid_str = ""
-            elif status_roll < 0.94:
+                updated_dt = bast_dt
+            elif status_roll < 0.91:
                 bast_status = "Revised"
-                bast_dt = min(today - timedelta(days=5), closed_dt + timedelta(days=rng.randint(20, 60)))
-                bast_str = format_mixed_date(bast_dt, rng)
+                queue_lag = rng.randint(cfg["bast_queue_days"][0], cfg["bast_queue_days"][1])
+                updated_dt = max(closed_dt + timedelta(days=5), today - timedelta(days=queue_lag))
+                bast_str = format_mixed_date(updated_dt, rng)
                 billed_amt = deal_val
                 payment_status = "Unpaid"
                 paid_str = ""
             else:
                 # Valid Pending BAST with 0 billed amount (not premature)
                 bast_status = "Pending"
+                queue_lag = rng.randint(cfg["bast_queue_days"][0], cfg["bast_queue_days"][1])
+                updated_dt = max(closed_dt + timedelta(days=5), today - timedelta(days=queue_lag))
                 bast_str = ""
                 billed_amt = 0
                 payment_status = "Unpaid"
@@ -502,11 +530,13 @@ def generate_datasets(output_dir: Path) -> tuple[Path, Path]:
                 "billed_amount_idr": billed_amt,
                 "payment_status": payment_status,
                 "paid_date": paid_str,
+                "status_updated_at": updated_dt.strftime("%Y-%m-%d"),
             }
             erp_rows.append(row)
             clean_rows_for_duplication.append(row)
+            clean_unique_rows.append(row)
 
-    # Inject 20 duplicate invoice_id records
+    # Inject 20 duplicate invoice_id records in Day-1
     duplicates = rng.sample(clean_rows_for_duplication, k=20)
     for dup in duplicates:
         erp_rows.append(dict(dup))
@@ -514,8 +544,126 @@ def generate_datasets(output_dir: Path) -> tuple[Path, Path]:
     assert len(erp_rows) == ERP_ROW_COUNT, f"Expected {ERP_ROW_COUNT} ERP rows, got {len(erp_rows)}"
     rng.shuffle(erp_rows)
 
+    # ------------------------------------------------------------------
+    # Generate Day-2 Incremental ERP Batch (erp_billing_bast_day2.csv)
+    # Using a dedicated child RNG so Day-1 generation stays untouched
+    # ------------------------------------------------------------------
+    rng_day2 = random.Random(SEED + 202)
+    day2_rows: list[dict[str, object]] = []
+    updated_invoice_ids: set[str] = set()
+
+    # 1. ~25% of Pending BAST invoices transition to 'Signed' or 'Revised'
+    pending_clean = [r for r in clean_unique_rows if r["bast_status"] == "Pending"]
+    n_pending_transition = max(4, int(round(len(pending_clean) * 0.25)))
+    selected_pending = rng_day2.sample(pending_clean, k=min(n_pending_transition, len(pending_clean)))
+
+    for idx_p, orig in enumerate(selected_pending):
+        updated = dict(orig)
+        deal_meta = deal_lookup[str(orig["deal_id"])]
+        # ~75% of transitioning Pending move to Signed; ~25% move to Revised
+        new_status = "Signed" if idx_p % 4 != 3 else "Revised"
+        updated["bast_status"] = new_status
+        updated["bast_date"] = format_mixed_date(today, rng_day2)
+        updated["billed_amount_idr"] = int(deal_meta["deal_value_idr"])
+        updated["payment_status"] = "Unpaid"
+        updated["paid_date"] = ""
+        updated["status_updated_at"] = today.strftime("%Y-%m-%d")
+        day2_rows.append(updated)
+        updated_invoice_ids.add(str(orig["invoice_id"]))
+
+    # Also transition ~35% of Revised BAST invoices to 'Signed' across all service lines
+    # so every service line has observed Pending/Revised -> Signed approval cycles
+    revised_clean = [r for r in clean_unique_rows if r["bast_status"] == "Revised"]
+    revised_by_sl: dict[str, list[dict[str, object]]] = {sl: [] for sl in SERVICE_LINES}
+    for r in revised_clean:
+        sl = str(deal_lookup[str(r["deal_id"])]["service_line"])
+        revised_by_sl[sl].append(r)
+
+    selected_revised: list[dict[str, object]] = []
+    for sl in SERVICE_LINES:
+        sl_pool = revised_by_sl[sl]
+        if sl_pool:
+            k_sl = max(2, int(round(len(sl_pool) * 0.35)))
+            selected_revised.extend(rng_day2.sample(sl_pool, k=min(k_sl, len(sl_pool))))
+
+    for orig in selected_revised:
+        updated = dict(orig)
+        updated["bast_status"] = "Signed"
+        updated["bast_date"] = format_mixed_date(today, rng_day2)
+        updated["status_updated_at"] = today.strftime("%Y-%m-%d")
+        day2_rows.append(updated)
+        updated_invoice_ids.add(str(orig["invoice_id"]))
+
+    # 2. ~10% of active projects experience additional actual_man_days increases (+5% to +15%)
+    active_candidates = [
+        r for r in clean_unique_rows if str(r["invoice_id"]) not in updated_invoice_ids
+    ]
+    n_md_increases = max(1, int(round(len(clean_unique_rows) * 0.10)))
+    selected_md_inc = rng_day2.sample(active_candidates, k=min(n_md_increases, len(active_candidates)))
+
+    for orig in selected_md_inc:
+        updated = dict(orig)
+        old_md = int(orig["actual_man_days"])
+        bump = max(3, int(round(old_md * rng_day2.uniform(0.05, 0.15))))
+        updated["actual_man_days"] = old_md + bump
+        updated["status_updated_at"] = today.strftime("%Y-%m-%d")
+        day2_rows.append(updated)
+        updated_invoice_ids.add(str(orig["invoice_id"]))
+
+    # 3. Add 15 new invoices on Day-2 (from recent/orphan Closed Won deals + new milestones)
+    recent_unbilled = [m for m in unbilled_closed_won_meta if m["plan"] == "RECENT_CLOSED_WON"]
+    orphan_unbilled = [m for m in unbilled_closed_won_meta if m["plan"] == "ORPHAN_CLOSED_WON"]
+    new_invoice_deals = (
+        recent_unbilled[:5]
+        + rng_day2.sample(orphan_unbilled, k=min(5, len(orphan_unbilled)))
+        + rng_day2.sample(
+            [billed_deals_meta[i] for i in clean_indices if i not in milestone_indices],
+            k=5,
+        )
+    )
+    assert len(new_invoice_deals) == DAY2_NEW_INVOICES
+
+    for idx_new, meta in enumerate(new_invoice_deals):
+        deal_id = str(meta["deal_id"])
+        est_md = int(meta["estimated_man_days"])
+        deal_val = int(meta["deal_value_idr"])
+        is_milestone = idx_new >= 10
+        new_md = max(10, int(round(est_md * (0.25 if is_milestone else rng_day2.uniform(0.95, 1.20)))))
+
+        # Mix of newly Signed (8), Pending (4 with 0 billed), and Revised (3)
+        if idx_new < 8:
+            b_status = "Signed"
+            b_date = format_mixed_date(today, rng_day2)
+            b_amt = int(round((deal_val * (0.25 if is_milestone else 1.0)) / 1_000_000) * 1_000_000)
+        elif idx_new < 12:
+            b_status = "Pending"
+            b_date = ""
+            b_amt = 0
+        else:
+            b_status = "Revised"
+            b_date = format_mixed_date(today, rng_day2)
+            b_amt = int(round((deal_val * (0.25 if is_milestone else 1.0)) / 1_000_000) * 1_000_000)
+
+        day2_rows.append(
+            {
+                "invoice_id": next_inv_id(),
+                "deal_id": deal_id,
+                "po_number": f"PO-{today.year}-{rng_day2.randint(10000, 99999)}",
+                "bast_status": b_status,
+                "bast_date": b_date,
+                "actual_man_days": new_md,
+                "billed_amount_idr": b_amt,
+                "payment_status": "Unpaid",
+                "paid_date": "",
+                "status_updated_at": today.strftime("%Y-%m-%d"),
+            }
+        )
+
+    rng_day2.shuffle(day2_rows)
+
     crm_path = output_dir / "crm_deals.csv"
     erp_path = output_dir / "erp_billing_bast.csv"
+    erp_day2_path = output_dir / "erp_billing_bast_day2.csv"
 
     crm_fields = [
         "deal_id",
@@ -532,23 +680,17 @@ def generate_datasets(output_dir: Path) -> tuple[Path, Path]:
         writer.writeheader()
         writer.writerows(crm_rows)
 
-    erp_fields = [
-        "invoice_id",
-        "deal_id",
-        "po_number",
-        "bast_status",
-        "bast_date",
-        "actual_man_days",
-        "billed_amount_idr",
-        "payment_status",
-        "paid_date",
-    ]
     with erp_path.open("w", newline="", encoding="utf-8") as f:
-        writer = csv.DictWriter(f, fieldnames=erp_fields)
+        writer = csv.DictWriter(f, fieldnames=ERP_FIELDS)
         writer.writeheader()
         writer.writerows(erp_rows)
 
-    return crm_path, erp_path
+    with erp_day2_path.open("w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=ERP_FIELDS)
+        writer.writeheader()
+        writer.writerows(day2_rows)
+
+    return crm_path, erp_path, erp_day2_path, len(day2_rows)
 
 
 def generate_rate_cards(output_dir: Path) -> Path:
@@ -574,10 +716,11 @@ def generate_rate_cards(output_dir: Path) -> Path:
 def main() -> None:
     project_root = Path(__file__).resolve().parents[1]
     raw_dir = project_root / "data" / "raw"
-    crm_path, erp_path = generate_datasets(raw_dir)
+    crm_path, erp_path, erp_day2_path, day2_count = generate_datasets(raw_dir)
     rate_card_path = generate_rate_cards(raw_dir)
     print(f"[OK] Generated CRM deals dataset: {crm_path} ({CRM_ROW_COUNT} rows)")
-    print(f"[OK] Generated ERP billing/BAST dataset: {erp_path} ({ERP_ROW_COUNT} rows)")
+    print(f"[OK] Generated ERP Day-1 billing/BAST dataset: {erp_path} ({ERP_ROW_COUNT} rows)")
+    print(f"[OK] Generated ERP Day-2 incremental batch: {erp_day2_path} ({day2_count} rows)")
     print(f"[OK] Generated Service Rate Cards dataset: {rate_card_path} ({len(SERVICE_RATE_CARDS)} rows)")
 
 

@@ -2,6 +2,9 @@
 Idempotent Medallion Architecture ETL Pipeline (Bronze -> Silver -> Gold).
 
 Stores all tables in a single local DuckDB database at warehouse/b2b_it.duckdb.
+Processes both the initial Day-1 ERP batch and Day-2 incremental ERP batch
+sequentially to maintain an SCD Type 2 history table (silver_project_status_history)
+and compute BAST approval bottleneck analytics (gold_bast_bottleneck_summary).
 All business metric definitions and governance thresholds are loaded from
 semantic_layer/metrics.yaml as the single source of truth.
 """
@@ -20,20 +23,231 @@ def load_semantic_layer(metrics_path: Path) -> dict[str, Any]:
         return yaml.safe_load(f)
 
 
+def _stage_erp_batch(con: duckdb.DuckDBPyConnection, bronze_table: str, staged_table: str) -> None:
+    """Validate and stage an ERP Bronze table without losing defective rows."""
+    cols = {
+        row[0].lower()
+        for row in con.execute(f"DESCRIBE {bronze_table}").fetchall()
+    }
+    status_updated_expr = (
+        "parse_mixed_date(status_updated_at)"
+        if "status_updated_at" in cols
+        else "COALESCE(parse_mixed_date(bast_date), CURRENT_DATE)"
+    )
+    raw_status_updated_expr = "status_updated_at" if "status_updated_at" in cols else "NULL::VARCHAR"
+
+    con.execute(
+        f"""
+        CREATE OR REPLACE TEMP TABLE {staged_table} AS
+        WITH evaluated AS (
+            SELECT
+                *,
+                {raw_status_updated_expr} AS raw_status_updated_at,
+                ROW_NUMBER() OVER (PARTITION BY TRIM(invoice_id) ORDER BY _source_row_num) AS _rn,
+                parse_mixed_date(bast_date) AS parsed_bast_date,
+                parse_mixed_date(paid_date) AS parsed_paid_date,
+                {status_updated_expr} AS parsed_status_updated_at,
+                TRY_CAST(actual_man_days AS BIGINT) AS parsed_actual_man_days,
+                TRY_CAST(billed_amount_idr AS BIGINT) AS parsed_billed_amount_idr
+            FROM {bronze_table}
+        )
+        SELECT
+            *,
+            array_to_string(
+                list_filter(
+                    [
+                        CASE WHEN _rn > 1 THEN 'DUPLICATE_INVOICE_ID' END,
+                        CASE
+                            WHEN NULLIF(TRIM(billed_amount_idr), '') IS NULL
+                                 OR parsed_billed_amount_idr IS NULL
+                            THEN 'NULL_BILLED_AMOUNT'
+                        END,
+                        CASE
+                            WHEN parsed_billed_amount_idr < 0
+                            THEN 'NEGATIVE_BILLED_AMOUNT'
+                        END,
+                        CASE
+                            WHEN UPPER(TRIM(COALESCE(bast_status, ''))) = 'PENDING'
+                                 AND COALESCE(parsed_billed_amount_idr, 0) > 0
+                            THEN 'PREMATURE_BILLING_PENDING_BAST'
+                        END,
+                        CASE
+                            WHEN NULLIF(TRIM(bast_date), '') IS NOT NULL AND parsed_bast_date IS NULL
+                            THEN 'UNPARSEABLE_BAST_DATE'
+                        END,
+                        CASE
+                            WHEN NULLIF(TRIM(paid_date), '') IS NOT NULL AND parsed_paid_date IS NULL
+                            THEN 'UNPARSEABLE_PAID_DATE'
+                        END
+                    ],
+                    lambda x: x IS NOT NULL
+                ),
+                '; '
+            ) AS quarantine_reason
+        FROM evaluated;
+        """
+    )
+
+
+def _apply_scd2_batch(
+    con: duckdb.DuckDBPyConnection,
+    staged_erp_table: str,
+    batch_label: str,
+    delivery_cost_row_expr: str,
+    gross_margin_expr: str,
+) -> None:
+    """
+    Apply a clean ERP batch sequentially to silver_project_status_history using SCD Type 2:
+      1. Expire current records whose record_hash changed (valid_to = effective_ts, is_current = FALSE).
+      2. Insert new current versions for changed records and brand-new invoice_ids.
+    """
+    con.execute(
+        f"""
+        CREATE OR REPLACE TEMP TABLE _scd2_incoming AS
+        WITH clean_erp AS (
+            SELECT
+                TRIM(invoice_id) AS invoice_id,
+                TRIM(deal_id) AS deal_id,
+                TRIM(bast_status) AS bast_status,
+                parsed_bast_date AS bast_date,
+                parsed_actual_man_days AS actual_man_days,
+                parsed_billed_amount_idr AS billed_amount_idr,
+                TRIM(payment_status) AS payment_status,
+                COALESCE(parsed_status_updated_at, parsed_bast_date, CURRENT_DATE)::TIMESTAMP AS effective_ts
+            FROM {staged_erp_table}
+            WHERE quarantine_reason = ''
+        ),
+        enriched AS (
+            SELECT
+                e.deal_id,
+                e.invoice_id,
+                c.client_name,
+                c.service_line,
+                e.bast_status,
+                e.actual_man_days,
+                e.billed_amount_idr,
+                e.payment_status,
+                CASE
+                    WHEN e.bast_status = 'Signed' THEN COALESCE(e.billed_amount_idr, 0)
+                    ELSE 0
+                END::BIGINT AS recognized_revenue_idr,
+                ({delivery_cost_row_expr})::BIGINT AS actual_delivery_cost_idr,
+                e.effective_ts
+            FROM clean_erp e
+            JOIN _clean_crm c
+                ON e.deal_id = c.deal_id
+            LEFT JOIN silver_rate_cards r
+                ON c.service_line = r.service_line
+        ),
+        with_margin AS (
+            SELECT
+                *,
+                {gross_margin_expr} AS actual_gross_margin_pct
+            FROM enriched
+        )
+        SELECT
+            deal_id,
+            invoice_id,
+            client_name,
+            service_line,
+            bast_status,
+            actual_man_days,
+            actual_gross_margin_pct,
+            MD5(
+                CONCAT_WS(
+                    '|',
+                    COALESCE(bast_status, ''),
+                    COALESCE(CAST(actual_man_days AS VARCHAR), ''),
+                    COALESCE(CAST(billed_amount_idr AS VARCHAR), ''),
+                    COALESCE(payment_status, ''),
+                    COALESCE(CAST(actual_gross_margin_pct AS VARCHAR), '')
+                )
+            ) AS record_hash,
+            effective_ts
+        FROM with_margin;
+        """
+    )
+
+    # Step 1: Expire existing current rows whose tracked attributes changed
+    con.execute(
+        """
+        UPDATE silver_project_status_history AS hist
+        SET
+            valid_to = GREATEST(inc.effective_ts, hist.valid_from),
+            is_current = FALSE
+        FROM _scd2_incoming AS inc
+        WHERE hist.invoice_id = inc.invoice_id
+          AND hist.is_current = TRUE
+          AND hist.record_hash <> inc.record_hash;
+        """
+    )
+
+    # Step 2: Insert new versions for changed rows and brand-new invoices
+    con.execute(
+        f"""
+        INSERT INTO silver_project_status_history (
+            history_sk,
+            deal_id,
+            invoice_id,
+            client_name,
+            service_line,
+            bast_status,
+            actual_man_days,
+            actual_gross_margin_pct,
+            record_hash,
+            valid_from,
+            valid_to,
+            is_current,
+            _batch_id
+        )
+        WITH max_sk AS (
+            SELECT COALESCE(MAX(history_sk), 0) AS base_sk
+            FROM silver_project_status_history
+        ),
+        to_insert AS (
+            SELECT inc.*
+            FROM _scd2_incoming inc
+            LEFT JOIN silver_project_status_history curr
+                ON inc.invoice_id = curr.invoice_id
+               AND curr.is_current = TRUE
+            WHERE curr.invoice_id IS NULL
+        )
+        SELECT
+            (SELECT base_sk FROM max_sk) + ROW_NUMBER() OVER (ORDER BY invoice_id) AS history_sk,
+            deal_id,
+            invoice_id,
+            client_name,
+            service_line,
+            bast_status,
+            actual_man_days,
+            actual_gross_margin_pct,
+            record_hash,
+            effective_ts AS valid_from,
+            TIMESTAMP '9999-12-31 23:59:59' AS valid_to,
+            TRUE AS is_current,
+            '{batch_label}' AS _batch_id
+        FROM to_insert;
+        """
+    )
+
+
 def run_pipeline() -> dict[str, int]:
     project_root = Path(__file__).resolve().parents[1]
     raw_crm = project_root / "data" / "raw" / "crm_deals.csv"
-    raw_erp = project_root / "data" / "raw" / "erp_billing_bast.csv"
+    raw_erp_day1 = project_root / "data" / "raw" / "erp_billing_bast.csv"
+    raw_erp_day2 = project_root / "data" / "raw" / "erp_billing_bast_day2.csv"
     raw_rate_cards = project_root / "data" / "raw" / "service_rate_cards.csv"
     metrics_path = project_root / "semantic_layer" / "metrics.yaml"
     warehouse_dir = project_root / "warehouse"
     warehouse_dir.mkdir(parents=True, exist_ok=True)
     db_path = warehouse_dir / "b2b_it.duckdb"
 
-    if not raw_crm.exists() or not raw_erp.exists() or not raw_rate_cards.exists():
+    if not raw_crm.exists() or not raw_erp_day1.exists() or not raw_rate_cards.exists():
         raise FileNotFoundError(
             "Raw CSV files not found in data/raw/. Run data_generator/generate_b2b_it_data.py first."
         )
+
+    has_day2 = raw_erp_day2.exists()
 
     semantic_cfg = load_semantic_layer(metrics_path)
     gov = semantic_cfg["governance"]
@@ -43,6 +257,8 @@ def run_pipeline() -> dict[str, int]:
     service_line_overrun_threshold = float(gov["service_line_overrun_threshold_pct"])
     client_severe_overrun_threshold = float(gov["client_severe_overrun_threshold_pct"])
     margin_erosion_threshold = float(gov["margin_erosion_threshold_pct"])
+    bast_approval_bottleneck_days = float(gov["bast_approval_bottleneck_days"])
+    trapped_pending_threshold_idr = int(gov["trapped_pending_bast_threshold_idr"])
 
     recognized_revenue_expr = metrics["recognized_revenue_idr"]["sql_expression"]
     bast_to_cash_expr = metrics["bast_to_cash_days"]["sql_expression"]
@@ -50,6 +266,7 @@ def run_pipeline() -> dict[str, int]:
     delivery_cost_row_expr = metrics["actual_delivery_cost_idr"]["row_expression"]
     delivery_cost_agg_expr = metrics["actual_delivery_cost_idr"]["sql_expression"]
     gross_margin_expr = metrics["actual_gross_margin_pct"]["sql_expression"]
+    avg_bast_approval_expr = metrics["avg_bast_approval_days"]["sql_expression"]
 
     con = duckdb.connect(str(db_path))
     try:
@@ -100,7 +317,7 @@ def run_pipeline() -> dict[str, int]:
         # 1. BRONZE LAYER: Load raw CSVs as-is (all_varchar=true) + metadata
         # ------------------------------------------------------------------
         crm_posix = raw_crm.as_posix()
-        erp_posix = raw_erp.as_posix()
+        erp_day1_posix = raw_erp_day1.as_posix()
         rate_cards_posix = raw_rate_cards.as_posix()
 
         con.execute(
@@ -121,9 +338,29 @@ def run_pipeline() -> dict[str, int]:
                 *,
                 ROW_NUMBER() OVER () AS _source_row_num,
                 CURRENT_TIMESTAMP AS _ingested_at
-            FROM read_csv('{erp_posix}', header=true, all_varchar=true);
+            FROM read_csv('{erp_day1_posix}', header=true, all_varchar=true);
             """
         )
+
+        if has_day2:
+            erp_day2_posix = raw_erp_day2.as_posix()
+            con.execute(
+                f"""
+                CREATE OR REPLACE TABLE bronze_erp_billing_day2 AS
+                SELECT
+                    *,
+                    ROW_NUMBER() OVER () AS _source_row_num,
+                    CURRENT_TIMESTAMP AS _ingested_at
+                FROM read_csv('{erp_day2_posix}', header=true, all_varchar=true);
+                """
+            )
+        else:
+            con.execute(
+                """
+                CREATE OR REPLACE TABLE bronze_erp_billing_day2 AS
+                SELECT * FROM bronze_erp_billing WHERE 1 = 0;
+                """
+            )
 
         con.execute(
             f"""
@@ -137,7 +374,7 @@ def run_pipeline() -> dict[str, int]:
         )
 
         # ------------------------------------------------------------------
-        # 2. SILVER LAYER: Validate, Quarantine (zero data loss), and Clean
+        # 2. SILVER LAYER: Validate, Quarantine (zero data loss), Clean & SCD2
         # ------------------------------------------------------------------
         con.execute(
             """
@@ -174,55 +411,8 @@ def run_pipeline() -> dict[str, int]:
             """
         )
 
-        con.execute(
-            """
-            CREATE OR REPLACE TEMP TABLE _staged_erp AS
-            WITH evaluated AS (
-                SELECT
-                    *,
-                    ROW_NUMBER() OVER (PARTITION BY TRIM(invoice_id) ORDER BY _source_row_num) AS _rn,
-                    parse_mixed_date(bast_date) AS parsed_bast_date,
-                    parse_mixed_date(paid_date) AS parsed_paid_date,
-                    TRY_CAST(actual_man_days AS BIGINT) AS parsed_actual_man_days,
-                    TRY_CAST(billed_amount_idr AS BIGINT) AS parsed_billed_amount_idr
-                FROM bronze_erp_billing
-            )
-            SELECT
-                *,
-                array_to_string(
-                    list_filter(
-                        [
-                            CASE WHEN _rn > 1 THEN 'DUPLICATE_INVOICE_ID' END,
-                            CASE
-                                WHEN NULLIF(TRIM(billed_amount_idr), '') IS NULL
-                                     OR parsed_billed_amount_idr IS NULL
-                                THEN 'NULL_BILLED_AMOUNT'
-                            END,
-                            CASE
-                                WHEN parsed_billed_amount_idr < 0
-                                THEN 'NEGATIVE_BILLED_AMOUNT'
-                            END,
-                            CASE
-                                WHEN UPPER(TRIM(COALESCE(bast_status, ''))) = 'PENDING'
-                                     AND COALESCE(parsed_billed_amount_idr, 0) > 0
-                                THEN 'PREMATURE_BILLING_PENDING_BAST'
-                            END,
-                            CASE
-                                WHEN NULLIF(TRIM(bast_date), '') IS NOT NULL AND parsed_bast_date IS NULL
-                                THEN 'UNPARSEABLE_BAST_DATE'
-                            END,
-                            CASE
-                                WHEN NULLIF(TRIM(paid_date), '') IS NOT NULL AND parsed_paid_date IS NULL
-                                THEN 'UNPARSEABLE_PAID_DATE'
-                            END
-                        ],
-                        lambda x: x IS NOT NULL
-                    ),
-                    '; '
-                ) AS quarantine_reason
-            FROM evaluated;
-            """
-        )
+        _stage_erp_batch(con, "bronze_erp_billing", "_staged_erp_day1")
+        _stage_erp_batch(con, "bronze_erp_billing_day2", "_staged_erp_day2")
 
         con.execute(
             """
@@ -326,11 +516,36 @@ def run_pipeline() -> dict[str, int]:
                     'actual_man_days': actual_man_days,
                     'billed_amount_idr': billed_amount_idr,
                     'payment_status': payment_status,
-                    'paid_date': paid_date
+                    'paid_date': paid_date,
+                    'status_updated_at': raw_status_updated_at
                 }) AS raw_payload,
                 _ingested_at,
                 CURRENT_TIMESTAMP AS _quarantined_at
-            FROM _staged_erp
+            FROM _staged_erp_day1
+            WHERE quarantine_reason <> ''
+
+            UNION ALL
+
+            SELECT
+                'bronze_erp_billing_day2' AS source_table,
+                TRIM(invoice_id) AS record_id,
+                TRIM(deal_id) AS deal_id,
+                quarantine_reason,
+                to_json({
+                    'invoice_id': invoice_id,
+                    'deal_id': deal_id,
+                    'po_number': po_number,
+                    'bast_status': bast_status,
+                    'bast_date': bast_date,
+                    'actual_man_days': actual_man_days,
+                    'billed_amount_idr': billed_amount_idr,
+                    'payment_status': payment_status,
+                    'paid_date': paid_date,
+                    'status_updated_at': raw_status_updated_at
+                }) AS raw_payload,
+                _ingested_at,
+                CURRENT_TIMESTAMP AS _quarantined_at
+            FROM _staged_erp_day2
             WHERE quarantine_reason <> ''
 
             UNION ALL
@@ -356,27 +571,71 @@ def run_pipeline() -> dict[str, int]:
             """
         )
 
-        # Silver Clean Projects (standardized YYYY-MM-DD dates, normalized client_name,
-        # deduplicated left join + Rate Card COGS & Project P&L profitability)
+        # Materialize clean CRM temp table for SCD2 and Silver Clean Projects
         con.execute(
-            f"""
-            CREATE OR REPLACE TABLE silver_clean_projects AS
-            WITH clean_crm AS (
-                SELECT
-                    TRIM(deal_id) AS deal_id,
-                    normalize_client_name(client_name) AS client_name,
-                    TRIM(client_name) AS raw_client_name,
-                    TRIM(service_line) AS service_line,
-                    parsed_estimated_man_days AS estimated_man_days,
-                    parsed_deal_value_idr AS deal_value_idr,
-                    TRIM(deal_stage) AS deal_stage,
-                    parsed_closed_date AS closed_date,
-                    TRIM(bde_owner) AS bde_owner,
-                    _ingested_at AS crm_ingested_at
-                FROM _staged_crm
-                WHERE quarantine_reason = ''
-            ),
-            clean_erp AS (
+            """
+            CREATE OR REPLACE TEMP TABLE _clean_crm AS
+            SELECT
+                TRIM(deal_id) AS deal_id,
+                normalize_client_name(client_name) AS client_name,
+                TRIM(client_name) AS raw_client_name,
+                TRIM(service_line) AS service_line,
+                parsed_estimated_man_days AS estimated_man_days,
+                parsed_deal_value_idr AS deal_value_idr,
+                TRIM(deal_stage) AS deal_stage,
+                parsed_closed_date AS closed_date,
+                TRIM(bde_owner) AS bde_owner,
+                _ingested_at AS crm_ingested_at
+            FROM _staged_crm
+            WHERE quarantine_reason = '';
+            """
+        )
+
+        # ------------------------------------------------------------------
+        # 2B. SCD TYPE 2 HISTORY TABLE (Day-1 -> Day-2 sequential snapshots)
+        # ------------------------------------------------------------------
+        con.execute(
+            """
+            CREATE OR REPLACE TABLE silver_project_status_history (
+                history_sk BIGINT,
+                deal_id VARCHAR,
+                invoice_id VARCHAR,
+                client_name VARCHAR,
+                service_line VARCHAR,
+                bast_status VARCHAR,
+                actual_man_days BIGINT,
+                actual_gross_margin_pct DOUBLE,
+                record_hash VARCHAR,
+                valid_from TIMESTAMP,
+                valid_to TIMESTAMP,
+                is_current BOOLEAN,
+                _batch_id VARCHAR
+            );
+            """
+        )
+
+        # Process Day-1 initial batch, then Day-2 incremental batch sequentially
+        _apply_scd2_batch(
+            con,
+            staged_erp_table="_staged_erp_day1",
+            batch_label="DAY_1",
+            delivery_cost_row_expr=delivery_cost_row_expr,
+            gross_margin_expr=gross_margin_expr,
+        )
+        if has_day2:
+            _apply_scd2_batch(
+                con,
+                staged_erp_table="_staged_erp_day2",
+                batch_label="DAY_2",
+                delivery_cost_row_expr=delivery_cost_row_expr,
+                gross_margin_expr=gross_margin_expr,
+            )
+
+        # Latest clean ERP snapshot across Day-1 & Day-2 (Day-2 supersedes Day-1 per invoice_id)
+        con.execute(
+            """
+            CREATE OR REPLACE TEMP TABLE _current_clean_erp AS
+            WITH combined_erp AS (
                 SELECT
                     TRIM(invoice_id) AS invoice_id,
                     TRIM(deal_id) AS deal_id,
@@ -387,11 +646,55 @@ def run_pipeline() -> dict[str, int]:
                     parsed_billed_amount_idr AS billed_amount_idr,
                     TRIM(payment_status) AS payment_status,
                     parsed_paid_date AS paid_date,
-                    _ingested_at AS erp_ingested_at
-                FROM _staged_erp
+                    _ingested_at AS erp_ingested_at,
+                    1 AS _batch_rank
+                FROM _staged_erp_day1
+                WHERE quarantine_reason = ''
+
+                UNION ALL
+
+                SELECT
+                    TRIM(invoice_id) AS invoice_id,
+                    TRIM(deal_id) AS deal_id,
+                    TRIM(po_number) AS po_number,
+                    TRIM(bast_status) AS bast_status,
+                    parsed_bast_date AS bast_date,
+                    parsed_actual_man_days AS actual_man_days,
+                    parsed_billed_amount_idr AS billed_amount_idr,
+                    TRIM(payment_status) AS payment_status,
+                    parsed_paid_date AS paid_date,
+                    _ingested_at AS erp_ingested_at,
+                    2 AS _batch_rank
+                FROM _staged_erp_day2
                 WHERE quarantine_reason = ''
             ),
-            joined_base AS (
+            ranked AS (
+                SELECT
+                    *,
+                    ROW_NUMBER() OVER (PARTITION BY invoice_id ORDER BY _batch_rank DESC) AS _latest_rn
+                FROM combined_erp
+            )
+            SELECT
+                invoice_id,
+                deal_id,
+                po_number,
+                bast_status,
+                bast_date,
+                actual_man_days,
+                billed_amount_idr,
+                payment_status,
+                paid_date,
+                erp_ingested_at
+            FROM ranked
+            WHERE _latest_rn = 1;
+            """
+        )
+
+        # Silver Clean Projects (current operational state after Day-1 & Day-2 + Rate Card P&L)
+        con.execute(
+            f"""
+            CREATE OR REPLACE TABLE silver_clean_projects AS
+            WITH joined_base AS (
                 SELECT
                     c.deal_id,
                     c.client_name,
@@ -424,8 +727,8 @@ def run_pipeline() -> dict[str, int]:
                         THEN TRUE
                         ELSE FALSE
                     END AS is_unbilled_leakage
-                FROM clean_crm c
-                LEFT JOIN clean_erp e
+                FROM _clean_crm c
+                LEFT JOIN _current_clean_erp e
                     ON c.deal_id = e.deal_id
                 LEFT JOIN silver_rate_cards r
                     ON c.service_line = r.service_line
@@ -450,31 +753,48 @@ def run_pipeline() -> dict[str, int]:
             """
         )
 
-        # Row-conservation integrity check (zero silent data loss across all Bronze sources)
+        # Row-conservation & SCD2 invariant checks (zero silent data loss)
         reconciliation = con.execute(
             """
             SELECT
                 (SELECT COUNT(*) FROM bronze_crm_deals) AS bronze_crm,
                 (SELECT COUNT(*) FROM _staged_crm WHERE quarantine_reason = '') AS clean_crm,
                 (SELECT COUNT(*) FROM silver_quarantine WHERE source_table = 'bronze_crm_deals') AS quar_crm,
-                (SELECT COUNT(*) FROM bronze_erp_billing) AS bronze_erp,
-                (SELECT COUNT(*) FROM _staged_erp WHERE quarantine_reason = '') AS clean_erp,
-                (SELECT COUNT(*) FROM silver_quarantine WHERE source_table = 'bronze_erp_billing') AS quar_erp,
+                (SELECT COUNT(*) FROM bronze_erp_billing) AS bronze_erp1,
+                (SELECT COUNT(*) FROM _staged_erp_day1 WHERE quarantine_reason = '') AS clean_erp1,
+                (SELECT COUNT(*) FROM silver_quarantine WHERE source_table = 'bronze_erp_billing') AS quar_erp1,
+                (SELECT COUNT(*) FROM bronze_erp_billing_day2) AS bronze_erp2,
+                (SELECT COUNT(*) FROM _staged_erp_day2 WHERE quarantine_reason = '') AS clean_erp2,
+                (SELECT COUNT(*) FROM silver_quarantine WHERE source_table = 'bronze_erp_billing_day2') AS quar_erp2,
                 (SELECT COUNT(*) FROM bronze_rate_cards) AS bronze_rc,
                 (SELECT COUNT(*) FROM silver_rate_cards) AS clean_rc,
-                (SELECT COUNT(*) FROM silver_quarantine WHERE source_table = 'bronze_rate_cards') AS quar_rc
+                (SELECT COUNT(*) FROM silver_quarantine WHERE source_table = 'bronze_rate_cards') AS quar_rc,
+                (SELECT COUNT(*) FROM silver_project_status_history WHERE is_current = TRUE) AS scd2_curr,
+                (SELECT COUNT(DISTINCT invoice_id) FROM silver_project_status_history WHERE is_current = TRUE) AS scd2_curr_distinct,
+                (SELECT COUNT(*) FROM _current_clean_erp) AS curr_erp_cnt
             """
         ).fetchone()
         assert reconciliation is not None
-        b_crm, c_crm, q_crm, b_erp, c_erp, q_erp, b_rc, c_rc, q_rc = reconciliation
-        if b_crm != c_crm + q_crm or b_erp != c_erp + q_erp or b_rc != c_rc + q_rc:
+        (
+            b_crm, c_crm, q_crm,
+            b_e1, c_e1, q_e1,
+            b_e2, c_e2, q_e2,
+            b_rc, c_rc, q_rc,
+            scd2_curr, scd2_curr_distinct, curr_erp_cnt,
+        ) = reconciliation
+        if b_crm != c_crm + q_crm or b_e1 != c_e1 + q_e1 or b_e2 != c_e2 + q_e2 or b_rc != c_rc + q_rc:
             raise RuntimeError(
-                f"Row conservation violation! CRM: {b_crm}!={c_crm}+{q_crm}; "
-                f"ERP: {b_erp}!={c_erp}+{q_erp}; RateCards: {b_rc}!={c_rc}+{q_rc}"
+                f"Row conservation violation! CRM:{b_crm}!={c_crm}+{q_crm}; "
+                f"ERP1:{b_e1}!={c_e1}+{q_e1}; ERP2:{b_e2}!={c_e2}+{q_e2}; RC:{b_rc}!={c_rc}+{q_rc}"
+            )
+        if scd2_curr != scd2_curr_distinct or scd2_curr != curr_erp_cnt:
+            raise RuntimeError(
+                f"SCD Type 2 invariant violation! is_current rows={scd2_curr}, "
+                f"distinct current invoices={scd2_curr_distinct}, current clean ERP={curr_erp_cnt}"
             )
 
         # ------------------------------------------------------------------
-        # 3. GOLD LAYER: Semantic-Layer Aggregations (Revenue + P&L)
+        # 3. GOLD LAYER: Semantic-Layer Aggregations (Revenue, P&L & Bottlenecks)
         # ------------------------------------------------------------------
         con.execute(
             f"""
@@ -717,15 +1037,92 @@ def run_pipeline() -> dict[str, int]:
             """
         )
 
+        # Gold BAST Bottleneck Summary (driven by SCD Type 2 history & current stuck BAST invoices)
+        con.execute(
+            f"""
+            CREATE OR REPLACE TABLE gold_bast_bottleneck_summary AS
+            WITH approval_durations AS (
+                SELECT
+                    h_prev.service_line,
+                    COUNT(*)::BIGINT AS completed_bast_transitions,
+                    {avg_bast_approval_expr} AS avg_bast_approval_days
+                FROM silver_project_status_history h_prev
+                JOIN silver_project_status_history h_curr
+                    ON h_prev.invoice_id = h_curr.invoice_id
+                   AND h_prev.valid_to = h_curr.valid_from
+                WHERE h_prev.bast_status IN ('Pending', 'Revised')
+                  AND h_curr.bast_status = 'Signed'
+                GROUP BY h_prev.service_line
+            ),
+            stuck_current AS (
+                SELECT
+                    h.service_line,
+                    COUNT(*)::BIGINT AS stuck_bast_invoice_count,
+                    SUM(CASE WHEN h.bast_status = 'Pending' THEN 1 ELSE 0 END)::BIGINT AS stuck_pending_count,
+                    SUM(CASE WHEN h.bast_status = 'Revised' THEN 1 ELSE 0 END)::BIGINT AS stuck_revised_count,
+                    COALESCE(
+                        SUM(COALESCE(NULLIF(p.billed_amount_idr, 0), p.deal_value_idr)),
+                        0
+                    )::BIGINT AS trapped_pending_bast_idr
+                FROM silver_project_status_history h
+                JOIN silver_clean_projects p
+                    ON h.invoice_id = p.invoice_id
+                WHERE h.is_current = TRUE
+                  AND h.bast_status IN ('Pending', 'Revised')
+                GROUP BY h.service_line
+            ),
+            combined AS (
+                SELECT
+                    r.service_line,
+                    COALESCE(a.completed_bast_transitions, 0)::BIGINT AS completed_bast_transitions,
+                    COALESCE(a.avg_bast_approval_days, 0.0) AS avg_bast_approval_days,
+                    COALESCE(s.stuck_bast_invoice_count, 0)::BIGINT AS stuck_bast_invoice_count,
+                    COALESCE(s.stuck_pending_count, 0)::BIGINT AS stuck_pending_count,
+                    COALESCE(s.stuck_revised_count, 0)::BIGINT AS stuck_revised_count,
+                    COALESCE(s.trapped_pending_bast_idr, 0)::BIGINT AS trapped_pending_bast_idr
+                FROM silver_rate_cards r
+                LEFT JOIN approval_durations a
+                    ON r.service_line = a.service_line
+                LEFT JOIN stuck_current s
+                    ON r.service_line = s.service_line
+            )
+            SELECT
+                service_line,
+                completed_bast_transitions,
+                avg_bast_approval_days,
+                stuck_bast_invoice_count,
+                stuck_pending_count,
+                stuck_revised_count,
+                trapped_pending_bast_idr,
+                (avg_bast_approval_days > {bast_approval_bottleneck_days}) AS duration_bottleneck_flag,
+                (trapped_pending_bast_idr > {trapped_pending_threshold_idr}) AS trapped_value_bottleneck_flag,
+                CASE
+                    WHEN avg_bast_approval_days > {bast_approval_bottleneck_days}
+                         AND trapped_pending_bast_idr > {trapped_pending_threshold_idr}
+                    THEN 'BOTTLENECK_CRITICAL'
+                    WHEN avg_bast_approval_days > {bast_approval_bottleneck_days}
+                         OR trapped_pending_bast_idr > {trapped_pending_threshold_idr}
+                    THEN 'BOTTLENECK_WARNING'
+                    ELSE 'OK'
+                END AS bottleneck_status,
+                CURRENT_TIMESTAMP AS _gold_loaded_at
+            FROM combined
+            ORDER BY trapped_pending_bast_idr DESC, avg_bast_approval_days DESC;
+            """
+        )
+
         tables = [
             "bronze_crm_deals",
             "bronze_erp_billing",
+            "bronze_erp_billing_day2",
             "bronze_rate_cards",
             "silver_rate_cards",
             "silver_clean_projects",
+            "silver_project_status_history",
             "silver_quarantine",
             "gold_service_line_summary",
             "gold_client_risk_summary",
+            "gold_bast_bottleneck_summary",
         ]
         counts = {}
         for tbl in tables:
@@ -739,10 +1136,10 @@ def run_pipeline() -> dict[str, int]:
 
 def main() -> None:
     counts = run_pipeline()
-    print("[OK] Medallion ETL Pipeline completed successfully (warehouse/b2b_it.duckdb).")
+    print("[OK] Medallion ETL Pipeline (Day-1 + Day-2 SCD2) completed successfully (warehouse/b2b_it.duckdb).")
     print("\nTable Row Counts:")
     for tbl, cnt in counts.items():
-        print(f"  - {tbl:<28}: {cnt:>6}")
+        print(f"  - {tbl:<32}: {cnt:>6}")
 
 
 if __name__ == "__main__":

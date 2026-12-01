@@ -1,4 +1,4 @@
-version: "1.1.0"
+version: "1.2.0"
 domain: "B2B IT Revenue & Operations"
 owner: "Data & Analytics Engineering"
 currency: "IDR"
@@ -8,6 +8,8 @@ governance:
   service_line_overrun_threshold_pct: 25.0
   client_severe_overrun_threshold_pct: 30.0
   margin_erosion_threshold_pct: 15.0
+  bast_approval_bottleneck_days: 14.0
+  trapped_pending_bast_threshold_idr: 15000000000
   premature_billing_sop_threshold_count: 5
   bast_to_cash_warning_days: 45.0
   quarantine_rate_warning_pct: 5.0
@@ -80,3 +82,17 @@ metrics:
     grain: "project_or_aggregate"
     sql_expression: "ROUND(((recognized_revenue_idr - actual_delivery_cost_idr) * 100.0 / NULLIF(recognized_revenue_idr, 0)), 2)"
     margin_erosion_threshold_pct: 15.0
+
+  avg_bast_approval_days:
+    display_name: "Average BAST Approval Duration (Days)"
+    description: "Average days an invoice spends in 'Pending' or 'Revised' status before transitioning to 'Signed', computed from SCD Type 2 history."
+    unit: "days"
+    format: "decimal_2dp"
+    source_table: "silver_project_status_history"
+    grain: "invoice_transition"
+    bottleneck_threshold_days: 14.0
+    sql_expression: "ROUND(COALESCE(AVG(DATEDIFF('day', h_prev.valid_from, h_prev.valid_to)), 0.0), 2)"
+    filters:
+      - "h_prev.bast_status IN ('Pending', 'Revised')"
+      - "h_curr.bast_status = 'Signed'"
+      - "h_prev.valid_to = h_curr.valid_from"
