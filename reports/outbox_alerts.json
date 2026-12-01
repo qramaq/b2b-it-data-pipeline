@@ -1,0 +1,1564 @@
+{
+  "last_run_at": "2026-12-01T13:41:30Z",
+  "circuit_breaker_status": "VERIFICATION_STATUS: PASSED",
+  "last_run_candidates_evaluated": 22,
+  "last_run_newly_dispatched": 0,
+  "last_run_skipped_duplicates": 22,
+  "total_logged_alerts_in_db": 22,
+  "summary_by_channel": {
+    "#finance-ar-controls": 3,
+    "#pmo-delivery-ops": 9,
+    "#revops-bde-alerts": 10
+  },
+  "summary_by_category": {
+    "BAST_BOTTLENECK": 2,
+    "DELIVERY_OVERRUN": 1,
+    "MARGIN_EROSION_RISK": 8,
+    "PREMATURE_BILLING": 1,
+    "UNBILLED_DEAL_LEAKAGE": 10
+  },
+  "summary_by_severity": {
+    "CRITICAL": 16,
+    "HIGH": 6
+  },
+  "alerts": [
+    {
+      "channel": "#finance-ar-controls",
+      "username": "B2B-IT-Pipeline-Auditor",
+      "text": "[CRITICAL] Premature Billing SOP Breach (18 Quarantined Invoices) (Owner: Finance Controller)",
+      "blocks": [
+        {
+          "type": "header",
+          "text": {
+            "type": "plain_text",
+            "text": "[CRITICAL] Premature Billing SOP Breach (18 Quarantined Invoices)"
+          }
+        },
+        {
+          "type": "section",
+          "fields": [
+            {
+              "type": "mrkdwn",
+              "text": "*Category:*\n`PREMATURE_BILLING`"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*Owner:*\nFinance Controller"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*Channel:*\n`#finance-ar-controls`"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*SLA:*\n24h"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "text": {
+            "type": "mrkdwn",
+            "text": "*Finding:* Detected 18 ERP billing rows with billed_amount_idr > 0 while bast_status = 'Pending' (threshold: >= 5). All affected rows were isolated in silver_quarantine.\n*Action:* Enable a hard ERP billing gate blocking invoice issuance while BAST is Pending and review quarantined invoices for credit-note reversal."
+          }
+        },
+        {
+          "type": "context",
+          "elements": [
+            {
+              "type": "mrkdwn",
+              "text": "Alert ID: `ALT-05F33BAC4ED2` | Entity: `ERP_CONTROLS:PREMATURE_BILLING` | Dispatched: `2026-12-01T13:40:53Z` | Guardrail: `VERIFICATION_STATUS: PASSED`"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "alert_id": "ALT-05F33BAC4ED2",
+        "alert_fingerprint": "05f33bac4ed254690eaa0ac5b99abef385c7bf98bbf739bf90fb065a3f9d1929",
+        "category": "PREMATURE_BILLING",
+        "severity": "CRITICAL",
+        "target_channel": "#finance-ar-controls",
+        "owner": "Finance Controller",
+        "entity_key": "ERP_CONTROLS:PREMATURE_BILLING",
+        "sla_hours": 24,
+        "dispatched_at": "2026-12-01T13:40:53Z",
+        "metrics": {
+          "premature_billing_count": 18,
+          "sop_threshold_count": 5
+        },
+        "delivery_mode": "OUTBOX_JSON_LOCAL"
+      }
+    },
+    {
+      "channel": "#finance-ar-controls",
+      "username": "B2B-IT-Pipeline-Auditor",
+      "text": "[CRITICAL] BAST Approval Bottleneck: ERP Implementation (22.00d | Rp 33,657,000,000 Trapped) (Owner: Finance Controller)",
+      "blocks": [
+        {
+          "type": "header",
+          "text": {
+            "type": "plain_text",
+            "text": "[CRITICAL] BAST Approval Bottleneck: ERP Implementation (22.00d | Rp 33,657,000,000 Trapped)"
+          }
+        },
+        {
+          "type": "section",
+          "fields": [
+            {
+              "type": "mrkdwn",
+              "text": "*Category:*\n`BAST_BOTTLENECK`"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*Owner:*\nFinance Controller"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*Channel:*\n`#finance-ar-controls`"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*SLA:*\n48h"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "text": {
+            "type": "mrkdwn",
+            "text": "*Finding:* ERP Implementation averages 22.00 days for BAST approval (SLA: <= 14.0d) with Rp 33,657,000,000 trapped across 14 stuck invoices (7 Pending, 7 Revised; threshold: > Rp 15,000,000,000).\n*Action:* Escalate pending/revised BAST sign-offs for ERP Implementation with client project sponsors to unlock revenue recognition within 48 hours."
+          }
+        },
+        {
+          "type": "context",
+          "elements": [
+            {
+              "type": "mrkdwn",
+              "text": "Alert ID: `ALT-DD8B20C8B581` | Entity: `SERVICE_LINE:ERP Implementation` | Dispatched: `2026-12-01T13:40:53Z` | Guardrail: `VERIFICATION_STATUS: PASSED`"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "alert_id": "ALT-DD8B20C8B581",
+        "alert_fingerprint": "dd8b20c8b581ad3ae76dfda47788e4607f85b84668d6d732b43f44188259df8b",
+        "category": "BAST_BOTTLENECK",
+        "severity": "CRITICAL",
+        "target_channel": "#finance-ar-controls",
+        "owner": "Finance Controller",
+        "entity_key": "SERVICE_LINE:ERP Implementation",
+        "sla_hours": 48,
+        "dispatched_at": "2026-12-01T13:40:53Z",
+        "metrics": {
+          "service_line": "ERP Implementation",
+          "avg_bast_approval_days": 22.0,
+          "stuck_bast_invoice_count": 14,
+          "stuck_pending_count": 7,
+          "stuck_revised_count": 7,
+          "trapped_pending_bast_idr": 33657000000,
+          "bottleneck_status": "BOTTLENECK_CRITICAL"
+        },
+        "delivery_mode": "OUTBOX_JSON_LOCAL"
+      }
+    },
+    {
+      "channel": "#finance-ar-controls",
+      "username": "B2B-IT-Pipeline-Auditor",
+      "text": "[CRITICAL] BAST Approval Bottleneck: Custom App Dev (16.00d | Rp 16,772,000,000 Trapped) (Owner: Finance Controller)",
+      "blocks": [
+        {
+          "type": "header",
+          "text": {
+            "type": "plain_text",
+            "text": "[CRITICAL] BAST Approval Bottleneck: Custom App Dev (16.00d | Rp 16,772,000,000 Trapped)"
+          }
+        },
+        {
+          "type": "section",
+          "fields": [
+            {
+              "type": "mrkdwn",
+              "text": "*Category:*\n`BAST_BOTTLENECK`"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*Owner:*\nFinance Controller"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*Channel:*\n`#finance-ar-controls`"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*SLA:*\n48h"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "text": {
+            "type": "mrkdwn",
+            "text": "*Finding:* Custom App Dev averages 16.00 days for BAST approval (SLA: <= 14.0d) with Rp 16,772,000,000 trapped across 14 stuck invoices (7 Pending, 7 Revised; threshold: > Rp 15,000,000,000).\n*Action:* Escalate pending/revised BAST sign-offs for Custom App Dev with client project sponsors to unlock revenue recognition within 48 hours."
+          }
+        },
+        {
+          "type": "context",
+          "elements": [
+            {
+              "type": "mrkdwn",
+              "text": "Alert ID: `ALT-F53640B08665` | Entity: `SERVICE_LINE:Custom App Dev` | Dispatched: `2026-12-01T13:40:53Z` | Guardrail: `VERIFICATION_STATUS: PASSED`"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "alert_id": "ALT-F53640B08665",
+        "alert_fingerprint": "f53640b08665c3e175dd4fdcdb31960f9e7a1422e6b0dadf346525a09960efb3",
+        "category": "BAST_BOTTLENECK",
+        "severity": "CRITICAL",
+        "target_channel": "#finance-ar-controls",
+        "owner": "Finance Controller",
+        "entity_key": "SERVICE_LINE:Custom App Dev",
+        "sla_hours": 48,
+        "dispatched_at": "2026-12-01T13:40:53Z",
+        "metrics": {
+          "service_line": "Custom App Dev",
+          "avg_bast_approval_days": 16.0,
+          "stuck_bast_invoice_count": 14,
+          "stuck_pending_count": 7,
+          "stuck_revised_count": 7,
+          "trapped_pending_bast_idr": 16772000000,
+          "bottleneck_status": "BOTTLENECK_CRITICAL"
+        },
+        "delivery_mode": "OUTBOX_JSON_LOCAL"
+      }
+    },
+    {
+      "channel": "#pmo-delivery-ops",
+      "username": "B2B-IT-Pipeline-Auditor",
+      "text": "[CRITICAL] Delivery Scope Overrun Breach: ERP Implementation (31.22%) (Owner: Head of PMO)",
+      "blocks": [
+        {
+          "type": "header",
+          "text": {
+            "type": "plain_text",
+            "text": "[CRITICAL] Delivery Scope Overrun Breach: ERP Implementation (31.22%)"
+          }
+        },
+        {
+          "type": "section",
+          "fields": [
+            {
+              "type": "mrkdwn",
+              "text": "*Category:*\n`DELIVERY_OVERRUN`"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*Owner:*\nHead of PMO"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*Channel:*\n`#pmo-delivery-ops`"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*SLA:*\n48h"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "text": {
+            "type": "mrkdwn",
+            "text": "*Finding:* ERP Implementation logged 37,098 actual man-days vs 28,271 estimated man-days (31.22% overrun vs >25.0% SOP threshold).\n*Action:* Initiate mandatory PMO scope audit for active ERP Implementation engagements and freeze unbilled effort until formal Change Requests (CRs) are approved."
+          }
+        },
+        {
+          "type": "context",
+          "elements": [
+            {
+              "type": "mrkdwn",
+              "text": "Alert ID: `ALT-6E5A4BB351B3` | Entity: `SERVICE_LINE:ERP Implementation` | Dispatched: `2026-12-01T13:40:53Z` | Guardrail: `VERIFICATION_STATUS: PASSED`"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "alert_id": "ALT-6E5A4BB351B3",
+        "alert_fingerprint": "6e5a4bb351b39313016087855301ecc6de8c75f549e52fe7b6fcf0cffe486493",
+        "category": "DELIVERY_OVERRUN",
+        "severity": "CRITICAL",
+        "target_channel": "#pmo-delivery-ops",
+        "owner": "Head of PMO",
+        "entity_key": "SERVICE_LINE:ERP Implementation",
+        "sla_hours": 48,
+        "dispatched_at": "2026-12-01T13:40:53Z",
+        "metrics": {
+          "service_line": "ERP Implementation",
+          "man_days_overrun_rate": 31.22,
+          "actual_man_days": 37098,
+          "estimated_man_days": 28271
+        },
+        "delivery_mode": "OUTBOX_JSON_LOCAL"
+      }
+    },
+    {
+      "channel": "#pmo-delivery-ops",
+      "username": "B2B-IT-Pipeline-Auditor",
+      "text": "[CRITICAL] Service-Line Margin Erosion: ERP Implementation (10.07% GM) (Owner: Head of PMO)",
+      "blocks": [
+        {
+          "type": "header",
+          "text": {
+            "type": "plain_text",
+            "text": "[CRITICAL] Service-Line Margin Erosion: ERP Implementation (10.07% GM)"
+          }
+        },
+        {
+          "type": "section",
+          "fields": [
+            {
+              "type": "mrkdwn",
+              "text": "*Category:*\n`MARGIN_EROSION_RISK`"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*Owner:*\nHead of PMO"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*Channel:*\n`#pmo-delivery-ops`"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*SLA:*\n48h"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "text": {
+            "type": "mrkdwn",
+            "text": "*Finding:* ERP Implementation gross margin compressed to 10.07% (floor: <15.0%, target: 35.0%), generating Rp 20,768,000,000 gross profit on Rp 206,258,000,000 recognized revenue (COGS: Rp 185,490,000,000).\n*Action:* Review rate-card pricing and staffing mix for ERP Implementation; require Head of PMO and FP&A sign-off on all new proposals."
+          }
+        },
+        {
+          "type": "context",
+          "elements": [
+            {
+              "type": "mrkdwn",
+              "text": "Alert ID: `ALT-4C27E1961323` | Entity: `SERVICE_LINE:ERP Implementation` | Dispatched: `2026-12-01T13:40:53Z` | Guardrail: `VERIFICATION_STATUS: PASSED`"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "alert_id": "ALT-4C27E1961323",
+        "alert_fingerprint": "4c27e196132396efb06547cc0a20880994a6088a6890950f2832c76f92e746b2",
+        "category": "MARGIN_EROSION_RISK",
+        "severity": "CRITICAL",
+        "target_channel": "#pmo-delivery-ops",
+        "owner": "Head of PMO",
+        "entity_key": "SERVICE_LINE:ERP Implementation",
+        "sla_hours": 48,
+        "dispatched_at": "2026-12-01T13:40:53Z",
+        "metrics": {
+          "service_line": "ERP Implementation",
+          "actual_gross_margin_pct": 10.07,
+          "target_gross_margin_pct": 35.0,
+          "gross_profit_idr": 20768000000,
+          "recognized_revenue_idr": 206258000000,
+          "actual_delivery_cost_idr": 185490000000
+        },
+        "delivery_mode": "OUTBOX_JSON_LOCAL"
+      }
+    },
+    {
+      "channel": "#pmo-delivery-ops",
+      "username": "B2B-IT-Pipeline-Auditor",
+      "text": "[CRITICAL] Client Margin Erosion: PT Indosat Ooredoo (13.77% GM) (Owner: Head of PMO)",
+      "blocks": [
+        {
+          "type": "header",
+          "text": {
+            "type": "plain_text",
+            "text": "[CRITICAL] Client Margin Erosion: PT Indosat Ooredoo (13.77% GM)"
+          }
+        },
+        {
+          "type": "section",
+          "fields": [
+            {
+              "type": "mrkdwn",
+              "text": "*Category:*\n`MARGIN_EROSION_RISK`"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*Owner:*\nHead of PMO"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*Channel:*\n`#pmo-delivery-ops`"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*SLA:*\n48h"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "text": {
+            "type": "mrkdwn",
+            "text": "*Finding:* PT Indosat Ooredoo dropped to 13.77% gross margin (GP: Rp 2,780,400,000, overrun: 18.20%, risk flags: UNBILLED_DEAL_LEAKAGE; MARGIN_EROSION_RISK).\n*Action:* Convene delivery-commercial recovery review for PT Indosat Ooredoo to curb scope creep and negotiate a paid Change Request."
+          }
+        },
+        {
+          "type": "context",
+          "elements": [
+            {
+              "type": "mrkdwn",
+              "text": "Alert ID: `ALT-15B7AE810972` | Entity: `CLIENT:PT Indosat Ooredoo` | Dispatched: `2026-12-01T13:40:53Z` | Guardrail: `VERIFICATION_STATUS: PASSED`"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "alert_id": "ALT-15B7AE810972",
+        "alert_fingerprint": "15b7ae8109727dc8949fb3af47576d730b1c6b8e1bc8fc4a5051dd47b8d756d1",
+        "category": "MARGIN_EROSION_RISK",
+        "severity": "CRITICAL",
+        "target_channel": "#pmo-delivery-ops",
+        "owner": "Head of PMO",
+        "entity_key": "CLIENT:PT Indosat Ooredoo",
+        "sla_hours": 48,
+        "dispatched_at": "2026-12-01T13:40:53Z",
+        "metrics": {
+          "client_name": "PT Indosat Ooredoo",
+          "actual_gross_margin_pct": 13.77,
+          "gross_profit_idr": 2780400000,
+          "recognized_revenue_idr": 20191000000,
+          "man_days_overrun_rate": 18.2,
+          "risk_level": "CRITICAL"
+        },
+        "delivery_mode": "OUTBOX_JSON_LOCAL"
+      }
+    },
+    {
+      "channel": "#revops-bde-alerts",
+      "username": "B2B-IT-Pipeline-Auditor",
+      "text": "[CRITICAL] Unbilled Deal Leakage: PT Indosat Ooredoo (Rp 8,700,000,000 | 6 Deals) (Owner: VP of Sales / RevOps)",
+      "blocks": [
+        {
+          "type": "header",
+          "text": {
+            "type": "plain_text",
+            "text": "[CRITICAL] Unbilled Deal Leakage: PT Indosat Ooredoo (Rp 8,700,000,000 | 6 Deals)"
+          }
+        },
+        {
+          "type": "section",
+          "fields": [
+            {
+              "type": "mrkdwn",
+              "text": "*Category:*\n`UNBILLED_DEAL_LEAKAGE`"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*Owner:*\nVP of Sales / RevOps"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*Channel:*\n`#revops-bde-alerts`"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*SLA:*\n24h"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "text": {
+            "type": "mrkdwn",
+            "text": "*Finding:* PT Indosat Ooredoo has 6 Closed Won deal(s) unbilled >30 days after close, exposing Rp 8,700,000,000 in revenue leakage.\n*Action:* Assign BDE owner follow-up with PT Indosat Ooredoo procurement to obtain PO/BAST and issue clean ERP invoices within 24 hours."
+          }
+        },
+        {
+          "type": "context",
+          "elements": [
+            {
+              "type": "mrkdwn",
+              "text": "Alert ID: `ALT-50B0C507FDB0` | Entity: `CLIENT:PT Indosat Ooredoo` | Dispatched: `2026-12-01T13:40:53Z` | Guardrail: `VERIFICATION_STATUS: PASSED`"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "alert_id": "ALT-50B0C507FDB0",
+        "alert_fingerprint": "50b0c507fdb0b6ac18017fde4251637c71e552346556124da57992ada9c2d08f",
+        "category": "UNBILLED_DEAL_LEAKAGE",
+        "severity": "CRITICAL",
+        "target_channel": "#revops-bde-alerts",
+        "owner": "VP of Sales / RevOps",
+        "entity_key": "CLIENT:PT Indosat Ooredoo",
+        "sla_hours": 24,
+        "dispatched_at": "2026-12-01T13:40:53Z",
+        "metrics": {
+          "client_name": "PT Indosat Ooredoo",
+          "unbilled_revenue_leakage_idr": 8700000000,
+          "unbilled_leakage_deal_count": 6,
+          "risk_level": "CRITICAL"
+        },
+        "delivery_mode": "OUTBOX_JSON_LOCAL"
+      }
+    },
+    {
+      "channel": "#pmo-delivery-ops",
+      "username": "B2B-IT-Pipeline-Auditor",
+      "text": "[CRITICAL] Client Margin Erosion: PT Pertamina Persero (-21.32% GM) (Owner: Head of PMO)",
+      "blocks": [
+        {
+          "type": "header",
+          "text": {
+            "type": "plain_text",
+            "text": "[CRITICAL] Client Margin Erosion: PT Pertamina Persero (-21.32% GM)"
+          }
+        },
+        {
+          "type": "section",
+          "fields": [
+            {
+              "type": "mrkdwn",
+              "text": "*Category:*\n`MARGIN_EROSION_RISK`"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*Owner:*\nHead of PMO"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*Channel:*\n`#pmo-delivery-ops`"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*SLA:*\n48h"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "text": {
+            "type": "mrkdwn",
+            "text": "*Finding:* PT Pertamina Persero dropped to -21.32% gross margin (GP: -Rp 3,059,200,000, overrun: 20.63%, risk flags: UNBILLED_DEAL_LEAKAGE; MARGIN_EROSION_RISK).\n*Action:* Convene delivery-commercial recovery review for PT Pertamina Persero to curb scope creep and negotiate a paid Change Request."
+          }
+        },
+        {
+          "type": "context",
+          "elements": [
+            {
+              "type": "mrkdwn",
+              "text": "Alert ID: `ALT-710766EDC124` | Entity: `CLIENT:PT Pertamina Persero` | Dispatched: `2026-12-01T13:40:53Z` | Guardrail: `VERIFICATION_STATUS: PASSED`"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "alert_id": "ALT-710766EDC124",
+        "alert_fingerprint": "710766edc124671d3491e615a5372d9a4db625ddc6a2ba89234f136e7e9c10ca",
+        "category": "MARGIN_EROSION_RISK",
+        "severity": "CRITICAL",
+        "target_channel": "#pmo-delivery-ops",
+        "owner": "Head of PMO",
+        "entity_key": "CLIENT:PT Pertamina Persero",
+        "sla_hours": 48,
+        "dispatched_at": "2026-12-01T13:40:53Z",
+        "metrics": {
+          "client_name": "PT Pertamina Persero",
+          "actual_gross_margin_pct": -21.32,
+          "gross_profit_idr": -3059200000,
+          "recognized_revenue_idr": 14347000000,
+          "man_days_overrun_rate": 20.63,
+          "risk_level": "CRITICAL"
+        },
+        "delivery_mode": "OUTBOX_JSON_LOCAL"
+      }
+    },
+    {
+      "channel": "#revops-bde-alerts",
+      "username": "B2B-IT-Pipeline-Auditor",
+      "text": "[CRITICAL] Unbilled Deal Leakage: PT Pertamina Persero (Rp 6,933,000,000 | 7 Deals) (Owner: VP of Sales / RevOps)",
+      "blocks": [
+        {
+          "type": "header",
+          "text": {
+            "type": "plain_text",
+            "text": "[CRITICAL] Unbilled Deal Leakage: PT Pertamina Persero (Rp 6,933,000,000 | 7 Deals)"
+          }
+        },
+        {
+          "type": "section",
+          "fields": [
+            {
+              "type": "mrkdwn",
+              "text": "*Category:*\n`UNBILLED_DEAL_LEAKAGE`"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*Owner:*\nVP of Sales / RevOps"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*Channel:*\n`#revops-bde-alerts`"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*SLA:*\n24h"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "text": {
+            "type": "mrkdwn",
+            "text": "*Finding:* PT Pertamina Persero has 7 Closed Won deal(s) unbilled >30 days after close, exposing Rp 6,933,000,000 in revenue leakage.\n*Action:* Assign BDE owner follow-up with PT Pertamina Persero procurement to obtain PO/BAST and issue clean ERP invoices within 24 hours."
+          }
+        },
+        {
+          "type": "context",
+          "elements": [
+            {
+              "type": "mrkdwn",
+              "text": "Alert ID: `ALT-BD241C1A5153` | Entity: `CLIENT:PT Pertamina Persero` | Dispatched: `2026-12-01T13:40:53Z` | Guardrail: `VERIFICATION_STATUS: PASSED`"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "alert_id": "ALT-BD241C1A5153",
+        "alert_fingerprint": "bd241c1a515392cd8c8080f7f4af6d6a5f4902dbe1b346780d9e985c8439bc74",
+        "category": "UNBILLED_DEAL_LEAKAGE",
+        "severity": "CRITICAL",
+        "target_channel": "#revops-bde-alerts",
+        "owner": "VP of Sales / RevOps",
+        "entity_key": "CLIENT:PT Pertamina Persero",
+        "sla_hours": 24,
+        "dispatched_at": "2026-12-01T13:40:53Z",
+        "metrics": {
+          "client_name": "PT Pertamina Persero",
+          "unbilled_revenue_leakage_idr": 6933000000,
+          "unbilled_leakage_deal_count": 7,
+          "risk_level": "CRITICAL"
+        },
+        "delivery_mode": "OUTBOX_JSON_LOCAL"
+      }
+    },
+    {
+      "channel": "#pmo-delivery-ops",
+      "username": "B2B-IT-Pipeline-Auditor",
+      "text": "[CRITICAL] Client Margin Erosion: PT Semen Indonesia (0.56% GM) (Owner: Head of PMO)",
+      "blocks": [
+        {
+          "type": "header",
+          "text": {
+            "type": "plain_text",
+            "text": "[CRITICAL] Client Margin Erosion: PT Semen Indonesia (0.56% GM)"
+          }
+        },
+        {
+          "type": "section",
+          "fields": [
+            {
+              "type": "mrkdwn",
+              "text": "*Category:*\n`MARGIN_EROSION_RISK`"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*Owner:*\nHead of PMO"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*Channel:*\n`#pmo-delivery-ops`"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*SLA:*\n48h"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "text": {
+            "type": "mrkdwn",
+            "text": "*Finding:* PT Semen Indonesia dropped to 0.56% gross margin (GP: Rp 98,000,000, overrun: 35.48%, risk flags: SEVERE_MAN_DAYS_OVERRUN; UNBILLED_DEAL_LEAKAGE; MARGIN_EROSION_RISK).\n*Action:* Convene delivery-commercial recovery review for PT Semen Indonesia to curb scope creep and negotiate a paid Change Request."
+          }
+        },
+        {
+          "type": "context",
+          "elements": [
+            {
+              "type": "mrkdwn",
+              "text": "Alert ID: `ALT-1B609C7503FB` | Entity: `CLIENT:PT Semen Indonesia` | Dispatched: `2026-12-01T13:40:53Z` | Guardrail: `VERIFICATION_STATUS: PASSED`"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "alert_id": "ALT-1B609C7503FB",
+        "alert_fingerprint": "1b609c7503fbb3e5bd682a3538326a869cf1302f052eeffc9bc760fdf7c8f573",
+        "category": "MARGIN_EROSION_RISK",
+        "severity": "CRITICAL",
+        "target_channel": "#pmo-delivery-ops",
+        "owner": "Head of PMO",
+        "entity_key": "CLIENT:PT Semen Indonesia",
+        "sla_hours": 48,
+        "dispatched_at": "2026-12-01T13:40:53Z",
+        "metrics": {
+          "client_name": "PT Semen Indonesia",
+          "actual_gross_margin_pct": 0.56,
+          "gross_profit_idr": 98000000,
+          "recognized_revenue_idr": 17564000000,
+          "man_days_overrun_rate": 35.48,
+          "risk_level": "CRITICAL"
+        },
+        "delivery_mode": "OUTBOX_JSON_LOCAL"
+      }
+    },
+    {
+      "channel": "#revops-bde-alerts",
+      "username": "B2B-IT-Pipeline-Auditor",
+      "text": "[CRITICAL] Unbilled Deal Leakage: PT Semen Indonesia (Rp 6,916,000,000 | 7 Deals) (Owner: VP of Sales / RevOps)",
+      "blocks": [
+        {
+          "type": "header",
+          "text": {
+            "type": "plain_text",
+            "text": "[CRITICAL] Unbilled Deal Leakage: PT Semen Indonesia (Rp 6,916,000,000 | 7 Deals)"
+          }
+        },
+        {
+          "type": "section",
+          "fields": [
+            {
+              "type": "mrkdwn",
+              "text": "*Category:*\n`UNBILLED_DEAL_LEAKAGE`"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*Owner:*\nVP of Sales / RevOps"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*Channel:*\n`#revops-bde-alerts`"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*SLA:*\n24h"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "text": {
+            "type": "mrkdwn",
+            "text": "*Finding:* PT Semen Indonesia has 7 Closed Won deal(s) unbilled >30 days after close, exposing Rp 6,916,000,000 in revenue leakage.\n*Action:* Assign BDE owner follow-up with PT Semen Indonesia procurement to obtain PO/BAST and issue clean ERP invoices within 24 hours."
+          }
+        },
+        {
+          "type": "context",
+          "elements": [
+            {
+              "type": "mrkdwn",
+              "text": "Alert ID: `ALT-E7AE7A2475BA` | Entity: `CLIENT:PT Semen Indonesia` | Dispatched: `2026-12-01T13:40:53Z` | Guardrail: `VERIFICATION_STATUS: PASSED`"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "alert_id": "ALT-E7AE7A2475BA",
+        "alert_fingerprint": "e7ae7a2475ba4269a31e3b31f9d730e7580a7648f09ebccc839f90defec552d7",
+        "category": "UNBILLED_DEAL_LEAKAGE",
+        "severity": "CRITICAL",
+        "target_channel": "#revops-bde-alerts",
+        "owner": "VP of Sales / RevOps",
+        "entity_key": "CLIENT:PT Semen Indonesia",
+        "sla_hours": 24,
+        "dispatched_at": "2026-12-01T13:40:53Z",
+        "metrics": {
+          "client_name": "PT Semen Indonesia",
+          "unbilled_revenue_leakage_idr": 6916000000,
+          "unbilled_leakage_deal_count": 7,
+          "risk_level": "CRITICAL"
+        },
+        "delivery_mode": "OUTBOX_JSON_LOCAL"
+      }
+    },
+    {
+      "channel": "#pmo-delivery-ops",
+      "username": "B2B-IT-Pipeline-Auditor",
+      "text": "[CRITICAL] Client Margin Erosion: PT Sinar Mas Agro (-64.33% GM) (Owner: Head of PMO)",
+      "blocks": [
+        {
+          "type": "header",
+          "text": {
+            "type": "plain_text",
+            "text": "[CRITICAL] Client Margin Erosion: PT Sinar Mas Agro (-64.33% GM)"
+          }
+        },
+        {
+          "type": "section",
+          "fields": [
+            {
+              "type": "mrkdwn",
+              "text": "*Category:*\n`MARGIN_EROSION_RISK`"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*Owner:*\nHead of PMO"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*Channel:*\n`#pmo-delivery-ops`"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*SLA:*\n48h"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "text": {
+            "type": "mrkdwn",
+            "text": "*Finding:* PT Sinar Mas Agro dropped to -64.33% gross margin (GP: -Rp 2,869,800,000, overrun: 21.53%, risk flags: UNBILLED_DEAL_LEAKAGE; MARGIN_EROSION_RISK).\n*Action:* Convene delivery-commercial recovery review for PT Sinar Mas Agro to curb scope creep and negotiate a paid Change Request."
+          }
+        },
+        {
+          "type": "context",
+          "elements": [
+            {
+              "type": "mrkdwn",
+              "text": "Alert ID: `ALT-46A1C3A3432B` | Entity: `CLIENT:PT Sinar Mas Agro` | Dispatched: `2026-12-01T13:40:53Z` | Guardrail: `VERIFICATION_STATUS: PASSED`"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "alert_id": "ALT-46A1C3A3432B",
+        "alert_fingerprint": "46a1c3a3432b3b25e7c948d1b66197604126e49672a123e5d92fc66bc46c29e3",
+        "category": "MARGIN_EROSION_RISK",
+        "severity": "CRITICAL",
+        "target_channel": "#pmo-delivery-ops",
+        "owner": "Head of PMO",
+        "entity_key": "CLIENT:PT Sinar Mas Agro",
+        "sla_hours": 48,
+        "dispatched_at": "2026-12-01T13:40:53Z",
+        "metrics": {
+          "client_name": "PT Sinar Mas Agro",
+          "actual_gross_margin_pct": -64.33,
+          "gross_profit_idr": -2869800000,
+          "recognized_revenue_idr": 4461000000,
+          "man_days_overrun_rate": 21.53,
+          "risk_level": "CRITICAL"
+        },
+        "delivery_mode": "OUTBOX_JSON_LOCAL"
+      }
+    },
+    {
+      "channel": "#revops-bde-alerts",
+      "username": "B2B-IT-Pipeline-Auditor",
+      "text": "[CRITICAL] Unbilled Deal Leakage: PT Sinar Mas Agro (Rp 6,378,000,000 | 4 Deals) (Owner: VP of Sales / RevOps)",
+      "blocks": [
+        {
+          "type": "header",
+          "text": {
+            "type": "plain_text",
+            "text": "[CRITICAL] Unbilled Deal Leakage: PT Sinar Mas Agro (Rp 6,378,000,000 | 4 Deals)"
+          }
+        },
+        {
+          "type": "section",
+          "fields": [
+            {
+              "type": "mrkdwn",
+              "text": "*Category:*\n`UNBILLED_DEAL_LEAKAGE`"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*Owner:*\nVP of Sales / RevOps"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*Channel:*\n`#revops-bde-alerts`"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*SLA:*\n24h"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "text": {
+            "type": "mrkdwn",
+            "text": "*Finding:* PT Sinar Mas Agro has 4 Closed Won deal(s) unbilled >30 days after close, exposing Rp 6,378,000,000 in revenue leakage.\n*Action:* Assign BDE owner follow-up with PT Sinar Mas Agro procurement to obtain PO/BAST and issue clean ERP invoices within 24 hours."
+          }
+        },
+        {
+          "type": "context",
+          "elements": [
+            {
+              "type": "mrkdwn",
+              "text": "Alert ID: `ALT-A74EDA597727` | Entity: `CLIENT:PT Sinar Mas Agro` | Dispatched: `2026-12-01T13:40:53Z` | Guardrail: `VERIFICATION_STATUS: PASSED`"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "alert_id": "ALT-A74EDA597727",
+        "alert_fingerprint": "a74eda597727394f563bcf0cab9fa3453675f4054c48e643f3f26f90ceba20d5",
+        "category": "UNBILLED_DEAL_LEAKAGE",
+        "severity": "CRITICAL",
+        "target_channel": "#revops-bde-alerts",
+        "owner": "VP of Sales / RevOps",
+        "entity_key": "CLIENT:PT Sinar Mas Agro",
+        "sla_hours": 24,
+        "dispatched_at": "2026-12-01T13:40:53Z",
+        "metrics": {
+          "client_name": "PT Sinar Mas Agro",
+          "unbilled_revenue_leakage_idr": 6378000000,
+          "unbilled_leakage_deal_count": 4,
+          "risk_level": "CRITICAL"
+        },
+        "delivery_mode": "OUTBOX_JSON_LOCAL"
+      }
+    },
+    {
+      "channel": "#revops-bde-alerts",
+      "username": "B2B-IT-Pipeline-Auditor",
+      "text": "[CRITICAL] Unbilled Deal Leakage: PT Adaro Energy (Rp 6,189,000,000 | 4 Deals) (Owner: VP of Sales / RevOps)",
+      "blocks": [
+        {
+          "type": "header",
+          "text": {
+            "type": "plain_text",
+            "text": "[CRITICAL] Unbilled Deal Leakage: PT Adaro Energy (Rp 6,189,000,000 | 4 Deals)"
+          }
+        },
+        {
+          "type": "section",
+          "fields": [
+            {
+              "type": "mrkdwn",
+              "text": "*Category:*\n`UNBILLED_DEAL_LEAKAGE`"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*Owner:*\nVP of Sales / RevOps"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*Channel:*\n`#revops-bde-alerts`"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*SLA:*\n24h"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "text": {
+            "type": "mrkdwn",
+            "text": "*Finding:* PT Adaro Energy has 4 Closed Won deal(s) unbilled >30 days after close, exposing Rp 6,189,000,000 in revenue leakage.\n*Action:* Assign BDE owner follow-up with PT Adaro Energy procurement to obtain PO/BAST and issue clean ERP invoices within 24 hours."
+          }
+        },
+        {
+          "type": "context",
+          "elements": [
+            {
+              "type": "mrkdwn",
+              "text": "Alert ID: `ALT-E29E9B7864C0` | Entity: `CLIENT:PT Adaro Energy` | Dispatched: `2026-12-01T13:40:53Z` | Guardrail: `VERIFICATION_STATUS: PASSED`"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "alert_id": "ALT-E29E9B7864C0",
+        "alert_fingerprint": "e29e9b7864c06ff6f418f72d98c063252c49f6b46aad599ed1b4a5d5c84d199c",
+        "category": "UNBILLED_DEAL_LEAKAGE",
+        "severity": "CRITICAL",
+        "target_channel": "#revops-bde-alerts",
+        "owner": "VP of Sales / RevOps",
+        "entity_key": "CLIENT:PT Adaro Energy",
+        "sla_hours": 24,
+        "dispatched_at": "2026-12-01T13:40:53Z",
+        "metrics": {
+          "client_name": "PT Adaro Energy",
+          "unbilled_revenue_leakage_idr": 6189000000,
+          "unbilled_leakage_deal_count": 4,
+          "risk_level": "CRITICAL"
+        },
+        "delivery_mode": "OUTBOX_JSON_LOCAL"
+      }
+    },
+    {
+      "channel": "#pmo-delivery-ops",
+      "username": "B2B-IT-Pipeline-Auditor",
+      "text": "[CRITICAL] Client Margin Erosion: PT Jasa Marga (12.51% GM) (Owner: Head of PMO)",
+      "blocks": [
+        {
+          "type": "header",
+          "text": {
+            "type": "plain_text",
+            "text": "[CRITICAL] Client Margin Erosion: PT Jasa Marga (12.51% GM)"
+          }
+        },
+        {
+          "type": "section",
+          "fields": [
+            {
+              "type": "mrkdwn",
+              "text": "*Category:*\n`MARGIN_EROSION_RISK`"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*Owner:*\nHead of PMO"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*Channel:*\n`#pmo-delivery-ops`"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*SLA:*\n48h"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "text": {
+            "type": "mrkdwn",
+            "text": "*Finding:* PT Jasa Marga dropped to 12.51% gross margin (GP: Rp 3,563,400,000, overrun: 29.65%, risk flags: UNBILLED_DEAL_LEAKAGE; MARGIN_EROSION_RISK).\n*Action:* Convene delivery-commercial recovery review for PT Jasa Marga to curb scope creep and negotiate a paid Change Request."
+          }
+        },
+        {
+          "type": "context",
+          "elements": [
+            {
+              "type": "mrkdwn",
+              "text": "Alert ID: `ALT-050CBDD1ED72` | Entity: `CLIENT:PT Jasa Marga` | Dispatched: `2026-12-01T13:40:53Z` | Guardrail: `VERIFICATION_STATUS: PASSED`"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "alert_id": "ALT-050CBDD1ED72",
+        "alert_fingerprint": "050cbdd1ed725a195582c659f2d052cb68f21d5d464f08ff23a5c3028f5f2be7",
+        "category": "MARGIN_EROSION_RISK",
+        "severity": "CRITICAL",
+        "target_channel": "#pmo-delivery-ops",
+        "owner": "Head of PMO",
+        "entity_key": "CLIENT:PT Jasa Marga",
+        "sla_hours": 48,
+        "dispatched_at": "2026-12-01T13:40:53Z",
+        "metrics": {
+          "client_name": "PT Jasa Marga",
+          "actual_gross_margin_pct": 12.51,
+          "gross_profit_idr": 3563400000,
+          "recognized_revenue_idr": 28474000000,
+          "man_days_overrun_rate": 29.65,
+          "risk_level": "CRITICAL"
+        },
+        "delivery_mode": "OUTBOX_JSON_LOCAL"
+      }
+    },
+    {
+      "channel": "#revops-bde-alerts",
+      "username": "B2B-IT-Pipeline-Auditor",
+      "text": "[CRITICAL] Unbilled Deal Leakage: PT Jasa Marga (Rp 1,300,000,000 | 2 Deals) (Owner: VP of Sales / RevOps)",
+      "blocks": [
+        {
+          "type": "header",
+          "text": {
+            "type": "plain_text",
+            "text": "[CRITICAL] Unbilled Deal Leakage: PT Jasa Marga (Rp 1,300,000,000 | 2 Deals)"
+          }
+        },
+        {
+          "type": "section",
+          "fields": [
+            {
+              "type": "mrkdwn",
+              "text": "*Category:*\n`UNBILLED_DEAL_LEAKAGE`"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*Owner:*\nVP of Sales / RevOps"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*Channel:*\n`#revops-bde-alerts`"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*SLA:*\n24h"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "text": {
+            "type": "mrkdwn",
+            "text": "*Finding:* PT Jasa Marga has 2 Closed Won deal(s) unbilled >30 days after close, exposing Rp 1,300,000,000 in revenue leakage.\n*Action:* Assign BDE owner follow-up with PT Jasa Marga procurement to obtain PO/BAST and issue clean ERP invoices within 24 hours."
+          }
+        },
+        {
+          "type": "context",
+          "elements": [
+            {
+              "type": "mrkdwn",
+              "text": "Alert ID: `ALT-237946ED6D76` | Entity: `CLIENT:PT Jasa Marga` | Dispatched: `2026-12-01T13:40:53Z` | Guardrail: `VERIFICATION_STATUS: PASSED`"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "alert_id": "ALT-237946ED6D76",
+        "alert_fingerprint": "237946ed6d76957d252d3af4bd0d17a99c69b1445622cf3188a75e11f7c06129",
+        "category": "UNBILLED_DEAL_LEAKAGE",
+        "severity": "CRITICAL",
+        "target_channel": "#revops-bde-alerts",
+        "owner": "VP of Sales / RevOps",
+        "entity_key": "CLIENT:PT Jasa Marga",
+        "sla_hours": 24,
+        "dispatched_at": "2026-12-01T13:40:53Z",
+        "metrics": {
+          "client_name": "PT Jasa Marga",
+          "unbilled_revenue_leakage_idr": 1300000000,
+          "unbilled_leakage_deal_count": 2,
+          "risk_level": "CRITICAL"
+        },
+        "delivery_mode": "OUTBOX_JSON_LOCAL"
+      }
+    },
+    {
+      "channel": "#revops-bde-alerts",
+      "username": "B2B-IT-Pipeline-Auditor",
+      "text": "[HIGH] Unbilled Deal Leakage: PT Mitra Adiperkasa (Rp 10,630,000,000 | 6 Deals) (Owner: VP of Sales / RevOps)",
+      "blocks": [
+        {
+          "type": "header",
+          "text": {
+            "type": "plain_text",
+            "text": "[HIGH] Unbilled Deal Leakage: PT Mitra Adiperkasa (Rp 10,630,000,000 | 6 Deals)"
+          }
+        },
+        {
+          "type": "section",
+          "fields": [
+            {
+              "type": "mrkdwn",
+              "text": "*Category:*\n`UNBILLED_DEAL_LEAKAGE`"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*Owner:*\nVP of Sales / RevOps"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*Channel:*\n`#revops-bde-alerts`"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*SLA:*\n24h"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "text": {
+            "type": "mrkdwn",
+            "text": "*Finding:* PT Mitra Adiperkasa has 6 Closed Won deal(s) unbilled >30 days after close, exposing Rp 10,630,000,000 in revenue leakage.\n*Action:* Assign BDE owner follow-up with PT Mitra Adiperkasa procurement to obtain PO/BAST and issue clean ERP invoices within 24 hours."
+          }
+        },
+        {
+          "type": "context",
+          "elements": [
+            {
+              "type": "mrkdwn",
+              "text": "Alert ID: `ALT-69F7821F0C60` | Entity: `CLIENT:PT Mitra Adiperkasa` | Dispatched: `2026-12-01T13:40:53Z` | Guardrail: `VERIFICATION_STATUS: PASSED`"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "alert_id": "ALT-69F7821F0C60",
+        "alert_fingerprint": "69f7821f0c60809fb76a0e1375078edbc494e918dde4d8ad50da532827adc7e3",
+        "category": "UNBILLED_DEAL_LEAKAGE",
+        "severity": "HIGH",
+        "target_channel": "#revops-bde-alerts",
+        "owner": "VP of Sales / RevOps",
+        "entity_key": "CLIENT:PT Mitra Adiperkasa",
+        "sla_hours": 24,
+        "dispatched_at": "2026-12-01T13:40:53Z",
+        "metrics": {
+          "client_name": "PT Mitra Adiperkasa",
+          "unbilled_revenue_leakage_idr": 10630000000,
+          "unbilled_leakage_deal_count": 6,
+          "risk_level": "HIGH"
+        },
+        "delivery_mode": "OUTBOX_JSON_LOCAL"
+      }
+    },
+    {
+      "channel": "#revops-bde-alerts",
+      "username": "B2B-IT-Pipeline-Auditor",
+      "text": "[HIGH] Unbilled Deal Leakage: PT Telkom Indonesia (Rp 9,576,000,000 | 7 Deals) (Owner: VP of Sales / RevOps)",
+      "blocks": [
+        {
+          "type": "header",
+          "text": {
+            "type": "plain_text",
+            "text": "[HIGH] Unbilled Deal Leakage: PT Telkom Indonesia (Rp 9,576,000,000 | 7 Deals)"
+          }
+        },
+        {
+          "type": "section",
+          "fields": [
+            {
+              "type": "mrkdwn",
+              "text": "*Category:*\n`UNBILLED_DEAL_LEAKAGE`"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*Owner:*\nVP of Sales / RevOps"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*Channel:*\n`#revops-bde-alerts`"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*SLA:*\n24h"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "text": {
+            "type": "mrkdwn",
+            "text": "*Finding:* PT Telkom Indonesia has 7 Closed Won deal(s) unbilled >30 days after close, exposing Rp 9,576,000,000 in revenue leakage.\n*Action:* Assign BDE owner follow-up with PT Telkom Indonesia procurement to obtain PO/BAST and issue clean ERP invoices within 24 hours."
+          }
+        },
+        {
+          "type": "context",
+          "elements": [
+            {
+              "type": "mrkdwn",
+              "text": "Alert ID: `ALT-3EDDB76A26D8` | Entity: `CLIENT:PT Telkom Indonesia` | Dispatched: `2026-12-01T13:40:53Z` | Guardrail: `VERIFICATION_STATUS: PASSED`"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "alert_id": "ALT-3EDDB76A26D8",
+        "alert_fingerprint": "3eddb76a26d8618d6f09f02d6c21e94d5739dd12ff551ca624e7b79382fa6fdc",
+        "category": "UNBILLED_DEAL_LEAKAGE",
+        "severity": "HIGH",
+        "target_channel": "#revops-bde-alerts",
+        "owner": "VP of Sales / RevOps",
+        "entity_key": "CLIENT:PT Telkom Indonesia",
+        "sla_hours": 24,
+        "dispatched_at": "2026-12-01T13:40:53Z",
+        "metrics": {
+          "client_name": "PT Telkom Indonesia",
+          "unbilled_revenue_leakage_idr": 9576000000,
+          "unbilled_leakage_deal_count": 7,
+          "risk_level": "HIGH"
+        },
+        "delivery_mode": "OUTBOX_JSON_LOCAL"
+      }
+    },
+    {
+      "channel": "#revops-bde-alerts",
+      "username": "B2B-IT-Pipeline-Auditor",
+      "text": "[HIGH] Unbilled Deal Leakage: PT Bukit Asam (Rp 7,444,000,000 | 6 Deals) (Owner: VP of Sales / RevOps)",
+      "blocks": [
+        {
+          "type": "header",
+          "text": {
+            "type": "plain_text",
+            "text": "[HIGH] Unbilled Deal Leakage: PT Bukit Asam (Rp 7,444,000,000 | 6 Deals)"
+          }
+        },
+        {
+          "type": "section",
+          "fields": [
+            {
+              "type": "mrkdwn",
+              "text": "*Category:*\n`UNBILLED_DEAL_LEAKAGE`"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*Owner:*\nVP of Sales / RevOps"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*Channel:*\n`#revops-bde-alerts`"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*SLA:*\n24h"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "text": {
+            "type": "mrkdwn",
+            "text": "*Finding:* PT Bukit Asam has 6 Closed Won deal(s) unbilled >30 days after close, exposing Rp 7,444,000,000 in revenue leakage.\n*Action:* Assign BDE owner follow-up with PT Bukit Asam procurement to obtain PO/BAST and issue clean ERP invoices within 24 hours."
+          }
+        },
+        {
+          "type": "context",
+          "elements": [
+            {
+              "type": "mrkdwn",
+              "text": "Alert ID: `ALT-BC7DD5B60110` | Entity: `CLIENT:PT Bukit Asam` | Dispatched: `2026-12-01T13:40:53Z` | Guardrail: `VERIFICATION_STATUS: PASSED`"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "alert_id": "ALT-BC7DD5B60110",
+        "alert_fingerprint": "bc7dd5b601109843e55007af42329b24fbe933577b9dde17515dde499fb79a65",
+        "category": "UNBILLED_DEAL_LEAKAGE",
+        "severity": "HIGH",
+        "target_channel": "#revops-bde-alerts",
+        "owner": "VP of Sales / RevOps",
+        "entity_key": "CLIENT:PT Bukit Asam",
+        "sla_hours": 24,
+        "dispatched_at": "2026-12-01T13:40:53Z",
+        "metrics": {
+          "client_name": "PT Bukit Asam",
+          "unbilled_revenue_leakage_idr": 7444000000,
+          "unbilled_leakage_deal_count": 6,
+          "risk_level": "HIGH"
+        },
+        "delivery_mode": "OUTBOX_JSON_LOCAL"
+      }
+    },
+    {
+      "channel": "#revops-bde-alerts",
+      "username": "B2B-IT-Pipeline-Auditor",
+      "text": "[HIGH] Unbilled Deal Leakage: PT United Tractors (Rp 4,948,000,000 | 5 Deals) (Owner: VP of Sales / RevOps)",
+      "blocks": [
+        {
+          "type": "header",
+          "text": {
+            "type": "plain_text",
+            "text": "[HIGH] Unbilled Deal Leakage: PT United Tractors (Rp 4,948,000,000 | 5 Deals)"
+          }
+        },
+        {
+          "type": "section",
+          "fields": [
+            {
+              "type": "mrkdwn",
+              "text": "*Category:*\n`UNBILLED_DEAL_LEAKAGE`"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*Owner:*\nVP of Sales / RevOps"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*Channel:*\n`#revops-bde-alerts`"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*SLA:*\n24h"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "text": {
+            "type": "mrkdwn",
+            "text": "*Finding:* PT United Tractors has 5 Closed Won deal(s) unbilled >30 days after close, exposing Rp 4,948,000,000 in revenue leakage.\n*Action:* Assign BDE owner follow-up with PT United Tractors procurement to obtain PO/BAST and issue clean ERP invoices within 24 hours."
+          }
+        },
+        {
+          "type": "context",
+          "elements": [
+            {
+              "type": "mrkdwn",
+              "text": "Alert ID: `ALT-F3C25FA70018` | Entity: `CLIENT:PT United Tractors` | Dispatched: `2026-12-01T13:40:53Z` | Guardrail: `VERIFICATION_STATUS: PASSED`"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "alert_id": "ALT-F3C25FA70018",
+        "alert_fingerprint": "f3c25fa70018a1a3e7455a46c83227704da56e19250a6bbafe742a25f08c519f",
+        "category": "UNBILLED_DEAL_LEAKAGE",
+        "severity": "HIGH",
+        "target_channel": "#revops-bde-alerts",
+        "owner": "VP of Sales / RevOps",
+        "entity_key": "CLIENT:PT United Tractors",
+        "sla_hours": 24,
+        "dispatched_at": "2026-12-01T13:40:53Z",
+        "metrics": {
+          "client_name": "PT United Tractors",
+          "unbilled_revenue_leakage_idr": 4948000000,
+          "unbilled_leakage_deal_count": 5,
+          "risk_level": "HIGH"
+        },
+        "delivery_mode": "OUTBOX_JSON_LOCAL"
+      }
+    },
+    {
+      "channel": "#pmo-delivery-ops",
+      "username": "B2B-IT-Pipeline-Auditor",
+      "text": "[HIGH] Client Margin Erosion: PT Mayora Indah (7.66% GM) (Owner: Head of PMO)",
+      "blocks": [
+        {
+          "type": "header",
+          "text": {
+            "type": "plain_text",
+            "text": "[HIGH] Client Margin Erosion: PT Mayora Indah (7.66% GM)"
+          }
+        },
+        {
+          "type": "section",
+          "fields": [
+            {
+              "type": "mrkdwn",
+              "text": "*Category:*\n`MARGIN_EROSION_RISK`"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*Owner:*\nHead of PMO"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*Channel:*\n`#pmo-delivery-ops`"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*SLA:*\n48h"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "text": {
+            "type": "mrkdwn",
+            "text": "*Finding:* PT Mayora Indah dropped to 7.66% gross margin (GP: Rp 1,675,000,000, overrun: 19.21%, risk flags: MARGIN_EROSION_RISK).\n*Action:* Convene delivery-commercial recovery review for PT Mayora Indah to curb scope creep and negotiate a paid Change Request."
+          }
+        },
+        {
+          "type": "context",
+          "elements": [
+            {
+              "type": "mrkdwn",
+              "text": "Alert ID: `ALT-C53A1DF63F79` | Entity: `CLIENT:PT Mayora Indah` | Dispatched: `2026-12-01T13:40:53Z` | Guardrail: `VERIFICATION_STATUS: PASSED`"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "alert_id": "ALT-C53A1DF63F79",
+        "alert_fingerprint": "c53a1df63f79b306ad3a8e537142cce02ad06492d73b4c6d853c1aa2808e69fc",
+        "category": "MARGIN_EROSION_RISK",
+        "severity": "HIGH",
+        "target_channel": "#pmo-delivery-ops",
+        "owner": "Head of PMO",
+        "entity_key": "CLIENT:PT Mayora Indah",
+        "sla_hours": 48,
+        "dispatched_at": "2026-12-01T13:40:53Z",
+        "metrics": {
+          "client_name": "PT Mayora Indah",
+          "actual_gross_margin_pct": 7.66,
+          "gross_profit_idr": 1675000000,
+          "recognized_revenue_idr": 21853000000,
+          "man_days_overrun_rate": 19.21,
+          "risk_level": "HIGH"
+        },
+        "delivery_mode": "OUTBOX_JSON_LOCAL"
+      }
+    },
+    {
+      "channel": "#pmo-delivery-ops",
+      "username": "B2B-IT-Pipeline-Auditor",
+      "text": "[HIGH] Client Margin Erosion: PT Garudafood Putra Putri (13.95% GM) (Owner: Head of PMO)",
+      "blocks": [
+        {
+          "type": "header",
+          "text": {
+            "type": "plain_text",
+            "text": "[HIGH] Client Margin Erosion: PT Garudafood Putra Putri (13.95% GM)"
+          }
+        },
+        {
+          "type": "section",
+          "fields": [
+            {
+              "type": "mrkdwn",
+              "text": "*Category:*\n`MARGIN_EROSION_RISK`"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*Owner:*\nHead of PMO"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*Channel:*\n`#pmo-delivery-ops`"
+            },
+            {
+              "type": "mrkdwn",
+              "text": "*SLA:*\n48h"
+            }
+          ]
+        },
+        {
+          "type": "section",
+          "text": {
+            "type": "mrkdwn",
+            "text": "*Finding:* PT Garudafood Putra Putri dropped to 13.95% gross margin (GP: Rp 4,176,000,000, overrun: 26.52%, risk flags: MARGIN_EROSION_RISK).\n*Action:* Convene delivery-commercial recovery review for PT Garudafood Putra Putri to curb scope creep and negotiate a paid Change Request."
+          }
+        },
+        {
+          "type": "context",
+          "elements": [
+            {
+              "type": "mrkdwn",
+              "text": "Alert ID: `ALT-6E19DB2E8C57` | Entity: `CLIENT:PT Garudafood Putra Putri` | Dispatched: `2026-12-01T13:40:53Z` | Guardrail: `VERIFICATION_STATUS: PASSED`"
+            }
+          ]
+        }
+      ],
+      "metadata": {
+        "alert_id": "ALT-6E19DB2E8C57",
+        "alert_fingerprint": "6e19db2e8c579c3470cbf3d47648a75c7c024709fb7fe320dcb369c3246c2bc7",
+        "category": "MARGIN_EROSION_RISK",
+        "severity": "HIGH",
+        "target_channel": "#pmo-delivery-ops",
+        "owner": "Head of PMO",
+        "entity_key": "CLIENT:PT Garudafood Putra Putri",
+        "sla_hours": 48,
+        "dispatched_at": "2026-12-01T13:40:53Z",
+        "metrics": {
+          "client_name": "PT Garudafood Putra Putri",
+          "actual_gross_margin_pct": 13.95,
+          "gross_profit_idr": 4176000000,
+          "recognized_revenue_idr": 29938000000,
+          "man_days_overrun_rate": 26.52,
+          "risk_level": "HIGH"
+        },
+        "delivery_mode": "OUTBOX_JSON_LOCAL"
+      }
+    }
+  ]
+}

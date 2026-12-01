@@ -1,4 +1,4 @@
-version: "1.2.0"
+version: "1.3.0"
 domain: "B2B IT Revenue & Operations"
 owner: "Data & Analytics Engineering"
 currency: "IDR"
@@ -96,3 +96,25 @@ metrics:
       - "h_prev.bast_status IN ('Pending', 'Revised')"
       - "h_curr.bast_status = 'Signed'"
       - "h_prev.valid_to = h_curr.valid_from"
+
+alert_routing:
+  PREMATURE_BILLING:
+    channel: "#finance-ar-controls"
+    owner: "Finance Controller"
+    sla_hours: 24
+  BAST_BOTTLENECK:
+    channel: "#finance-ar-controls"
+    owner: "Finance Controller"
+    sla_hours: 48
+  MARGIN_EROSION_RISK:
+    channel: "#pmo-delivery-ops"
+    owner: "Head of PMO"
+    sla_hours: 48
+  DELIVERY_OVERRUN:
+    channel: "#pmo-delivery-ops"
+    owner: "Head of PMO"
+    sla_hours: 48
+  UNBILLED_DEAL_LEAKAGE:
+    channel: "#revops-bde-alerts"
+    owner: "VP of Sales / RevOps"
+    sla_hours: 24
