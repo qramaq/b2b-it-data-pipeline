@@ -1,0 +1,61 @@
+version: "1.0.0"
+domain: "B2B IT Revenue & Operations"
+owner: "Data & Analytics Engineering"
+currency: "IDR"
+
+governance:
+  leakage_grace_days: 30
+  service_line_overrun_threshold_pct: 25.0
+  client_severe_overrun_threshold_pct: 30.0
+  premature_billing_sop_threshold_count: 5
+  bast_to_cash_warning_days: 45.0
+  quarantine_rate_warning_pct: 5.0
+
+metrics:
+  recognized_revenue_idr:
+    display_name: "Recognized Revenue (IDR)"
+    description: "Total billed_amount_idr from clean ERP billing records where bast_status = 'Signed'."
+    unit: "IDR"
+    format: "currency_idr"
+    source_table: "silver_clean_projects"
+    grain: "invoice"
+    sql_expression: "COALESCE(SUM(CASE WHEN bast_status = 'Signed' THEN billed_amount_idr ELSE 0 END), 0)"
+    filters:
+      - "bast_status = 'Signed'"
+
+  unbilled_revenue_leakage_idr:
+    display_name: "Unbilled Revenue Leakage (IDR)"
+    description: "Total deal_value_idr for Closed Won deals with no invoice_id after 30 days from closed_date."
+    unit: "IDR"
+    format: "currency_idr"
+    source_table: "silver_clean_projects"
+    grain: "deal"
+    grace_period_days: 30
+    sql_expression: "COALESCE(SUM(CASE WHEN deal_stage = 'Closed Won' AND invoice_id IS NULL AND DATEDIFF('day', closed_date, CURRENT_DATE) > 30 THEN deal_value_idr ELSE 0 END), 0)"
+    filters:
+      - "deal_stage = 'Closed Won'"
+      - "invoice_id IS NULL"
+      - "DATEDIFF('day', closed_date, CURRENT_DATE) > 30"
+
+  man_days_overrun_rate:
+    display_name: "Man-Days Overrun Rate (%)"
+    description: "Percentage difference between total actual_man_days and total estimated_man_days across billed/delivered projects."
+    unit: "percent"
+    format: "percentage_2dp"
+    source_table: "silver_clean_projects"
+    grain: "deal"
+    sql_expression: "ROUND(COALESCE((SUM(total_actual_man_days) - SUM(estimated_man_days)) * 100.0 / NULLIF(SUM(estimated_man_days), 0), 0.0), 2)"
+    notes: "Evaluated on deals with non-null actual_man_days aggregated to deal grain so estimated_man_days is never double-counted across milestone invoices."
+
+  bast_to_cash_days:
+    display_name: "BAST-to-Cash Cycle (Days)"
+    description: "Average number of days between bast_date and paid_date for paid invoices."
+    unit: "days"
+    format: "decimal_2dp"
+    source_table: "silver_clean_projects"
+    grain: "invoice"
+    sql_expression: "ROUND(COALESCE(AVG(CASE WHEN payment_status = 'Paid' AND bast_date IS NOT NULL AND paid_date IS NOT NULL THEN DATEDIFF('day', bast_date, paid_date) END), 0.0), 2)"
+    filters:
+      - "payment_status = 'Paid'"
+      - "bast_date IS NOT NULL"
+      - "paid_date IS NOT NULL"

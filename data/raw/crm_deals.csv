@@ -1,0 +1,501 @@
+deal_id,client_name,service_line,estimated_man_days,deal_value_idr,deal_stage,closed_date,bde_owner
+DEAL-0001,PT Telkom Indonesia,Managed Services,138,901000000,Closed Won,2026-02-21,Farah Hidayati
+DEAL-0002,PT XL Axiata,ERP Implementation,250,1898000000,Closed Won,2026-10-02,Gilang Ramadhan
+DEAL-0003,PT. INDOSAT OOREDOO,ERP Implementation,306,2572000000,Closed Won,2026-04-16,Budi Santoso
+DEAL-0004,pt. bank central asia,Cloud Migration,174,1270000000,Closed Won,2026-04-18,Gilang Ramadhan
+DEAL-0005,PT. ADARO ENERGY,ERP Implementation,335,2980000000,Closed Won,2026-07-05,Gilang Ramadhan
+DEAL-0006,PT Adaro Energy,Custom App Dev,137,973000000,Closed Won,2026-02-24,Dewi Anggraini
+DEAL-0007,PT. BUKIT ASAM,Managed Services,163,966000000,Closed Won,2026-01-14,Dewi Anggraini
+DEAL-0008,PT. INDOFOOD SUKSES MAKMUR,Cloud Migration,176,1303000000,Closed Won,2026-06-04,Budi Santoso
+DEAL-0009,pt. unilever indonesia,ERP Implementation,132,1003000000,Closed Won,2026-02-01,Dewi Anggraini
+DEAL-0010,PT Bank Mandiri,ERP Implementation,316,2698000000,Closed Won,31/05/2026,Gilang Ramadhan
+DEAL-0011,PT.  Astra International.,Custom App Dev,259,1914000000,Closed Won,2026-07-04,Dewi Anggraini
+DEAL-0012,PT XL Axiata,ERP Implementation,182,1539000000,Closed Won,2026-02-07,Citra Lestari
+DEAL-0013,PT. INDOSAT OOREDOO,Managed Services,206,1382000000,Closed Won,2025-12-26,Gilang Ramadhan
+DEAL-0014,pt. indofood sukses makmur,Managed Services,165,915000000,Closed Won,2026-05-14,Dewi Anggraini
+DEAL-0015,PT XL Axiata,ERP Implementation,260,2190000000,Proposal,2025-13-40,Budi Santoso
+DEAL-0016,PT Garudafood Putra Putri,Custom App Dev,95,648000000,Closed Won,2026-03-20,Dewi Anggraini
+DEAL-0017,PT Kalbe Farma,Managed Services,134,822000000,Closed Won,04/03/2026,Hendra Wijaya
+DEAL-0018,PT United Tractors,Custom App Dev,255,1965000000,Closed Won,31/01/2026,Gilang Ramadhan
+DEAL-0019,PT Mayora Indah,Managed Services,157,962000000,Closed Won,26/01/2026,Dewi Anggraini
+DEAL-0020,PT United Tractors,Managed Services,136,871000000,Closed Won,2026-07-10,Gilang Ramadhan
+DEAL-0021,PT PERTAMINA PERSERO,Custom App Dev,160,1239000000,Negotiation,2026-12-16,Andi Pratama
+DEAL-0022,PT.  Pertamina Persero.,ERP Implementation,145,1167000000,Closed Won,18/04/2026,Gilang Ramadhan
+DEAL-0023,PT Garudafood Putra Putri,Managed Services,121,796000000,Closed Won,2026-05-26,Gilang Ramadhan
+DEAL-0024,PT Siloam Hospitals,Custom App Dev,149,1039000000,Closed Won,2026-09-12,Budi Santoso
+DEAL-0025,PT Pertamina Persero,Custom App Dev,219,1493000000,Closed Won,2026-09-15,Dewi Anggraini
+DEAL-0026,PT. BANK CENTRAL ASIA,ERP Implementation,358,3210000000,Negotiation,2027-01-29,Eko Nugroho
+DEAL-0027,PT. BUKIT ASAM,Custom App Dev,259,2129000000,Closed Won,26/04/2026,Citra Lestari
+DEAL-0028,PT ASTRA INTERNATIONAL,Managed Services,151,1053000000,Closed Won,2026-08-25,Dewi Anggraini
+DEAL-0029,PT Unilever Indonesia,Cloud Migration,75,463000000,Closed Won,2026-01-03,Farah Hidayati
+DEAL-0030,PT Mayora Indah,Cloud Migration,48,373000000,Closed Won,2026-08-09,Hendra Wijaya
+DEAL-0031,PT. MAYORA INDAH,Managed Services,89,526000000,Closed Won,2026-01-08,Citra Lestari
+DEAL-0032,PT. SINAR MAS AGRO,Managed Services,169,999000000,Closed Won,2026-04-20,Eko Nugroho
+DEAL-0033,PT Bank Mandiri,Managed Services,112,736000000,Closed Won,22/03/2026,Hendra Wijaya
+DEAL-0034,PT.  Siloam Hospitals.,ERP Implementation,369,2932000000,Closed Won,23/05/2026,Farah Hidayati
+DEAL-0035,pt. bukit asam,Cloud Migration,47,384000000,Closed Won,20/08/2026,Dewi Anggraini
+DEAL-0036,PT Mitra Adiperkasa,ERP Implementation,363,3214000000,Closed Won,2026-06-25,Hendra Wijaya
+DEAL-0037,PT Bank Mandiri,Managed Services,112,632000000,Closed Won,2026-02-02,Farah Hidayati
+DEAL-0038,PT Mayora Indah,Cloud Migration,135,1067000000,Closed Won,29/04/2026,Eko Nugroho
+DEAL-0039,pt. bank central asia,Cloud Migration,75,508000000,Closed Won,2026-06-14,Dewi Anggraini
+DEAL-0040,pt. sinar mas agro,Cloud Migration,70,477000000,Closed Won,2026-06-08,Eko Nugroho
+DEAL-0041,PT Adaro Energy,ERP Implementation,260,1975000000,Closed Won,2026-05-06,Andi Pratama
+DEAL-0042,PT. PERTAMINA PERSERO,Managed Services,76,519000000,Closed Won,2026-05-10,Andi Pratama
+DEAL-0043,PT Mitra Adiperkasa,Custom App Dev,124,1051000000,Closed Won,2026-08-05,Hendra Wijaya
+DEAL-0044,PT Semen Indonesia,Custom App Dev,98,668000000,Closed Won,2026-08-20,Eko Nugroho
+DEAL-0045,PT. BANK CENTRAL ASIA,Managed Services,205,1281000000,Closed Won,2026-01-08,Dewi Anggraini
+DEAL-0046,PT Mitra Adiperkasa,Managed Services,128,793000000,Closed Won,2026-08-13,Andi Pratama
+DEAL-0047,PT. KALBE FARMA,Cloud Migration,65,433000000,Closed Won,2026-07-06,Dewi Anggraini
+DEAL-0048,PT Indofood Sukses Makmur,Managed Services,202,1209000000,Closed Won,16/09/2026,Eko Nugroho
+DEAL-0049,pt. adaro energy,Managed Services,68,438000000,Closed Won,2026-05-20,Dewi Anggraini
+DEAL-0050,PT. JASA MARGA,ERP Implementation,337,2609000000,Closed Won,2026-07-18,Dewi Anggraini
+DEAL-0051,PT Pertamina Persero,ERP Implementation,277,2423000000,Closed Won,20/02/2026,Eko Nugroho
+DEAL-0052,PT. ADARO ENERGY,Cloud Migration,173,1396000000,Closed Won,2026-08-22,Hendra Wijaya
+DEAL-0053,pt. united tractors,Cloud Migration,51,326000000,Negotiation,2027-01-23,Dewi Anggraini
+DEAL-0054,PT. JASA MARGA,Custom App Dev,255,2017000000,Closed Won,2026-09-12,Eko Nugroho
+DEAL-0055,PT Indofood Sukses Makmur,Managed Services,121,651000000,Closed Won,2026-01-24,Gilang Ramadhan
+DEAL-0056,PT Siloam Hospitals,Cloud Migration,127,818000000,Closed Won,2026-04-17,Citra Lestari
+DEAL-0057,PT Siloam Hospitals,Managed Services,190,965000000,Closed Won,18/08/2026,Hendra Wijaya
+DEAL-0058,PT Garudafood Putra Putri,Managed Services,181,1218000000,Closed Won,2025-12-29,Andi Pratama
+DEAL-0059,PT Telkom Indonesia,Cloud Migration,172,1351000000,Closed Won,20/06/2026,Andi Pratama
+DEAL-0060,PT PERTAMINA PERSERO,Managed Services,174,914000000,Closed Won,2026-06-02,Andi Pratama
+DEAL-0061,PT. ADARO ENERGY,Managed Services,73,399000000,Closed Won,2026-02-08,Budi Santoso
+DEAL-0062,PT Pertamina Persero,Cloud Migration,175,1251000000,Closed Won,2026-01-28,Gilang Ramadhan
+DEAL-0063,PT Unilever Indonesia,ERP Implementation,316,2496000000,Closed Won,28/08/2026,Citra Lestari
+DEAL-0064,PT United Tractors,Cloud Migration,45,323000000,Closed Won,2026-01-25,Eko Nugroho
+DEAL-0065,PT Bukit Asam,Cloud Migration,130,986000000,Closed Won,2026-07-27,Hendra Wijaya
+DEAL-0066,PT. UNILEVER INDONESIA,ERP Implementation,330,2505000000,Closed Won,2026-02-02,Farah Hidayati
+DEAL-0067,PT Semen Indonesia,ERP Implementation,373,2826000000,Closed Won,2026-01-18,Citra Lestari
+DEAL-0068,PT.  Garudafood Putra Putri.,Managed Services,75,458000000,Closed Won,2026-09-25,Hendra Wijaya
+DEAL-0069,PT.  United Tractors.,ERP Implementation,158,1341000000,Closed Won,2026-04-12,Eko Nugroho
+DEAL-0070,PT. SEMEN INDONESIA,Cloud Migration,142,1041000000,Negotiation,14/01/2027,Hendra Wijaya
+DEAL-0071,PT Bank Mandiri,Cloud Migration,103,657000000,Closed Won,2026-08-13,Gilang Ramadhan
+DEAL-0072,PT Bank Central Asia,Cloud Migration,52,322000000,Negotiation,30/01/2027,Farah Hidayati
+DEAL-0073,PT Mayora Indah,ERP Implementation,245,2110000000,Closed Won,02/07/2026,Gilang Ramadhan
+DEAL-0074,PT. BANK MANDIRI,Managed Services,208,1338000000,Closed Won,2026-01-21,Dewi Anggraini
+DEAL-0075,PT Pertamina Persero,Cloud Migration,162,1145000000,Closed Won,2026-02-06,Andi Pratama
+DEAL-0076,PT Indosat Ooredoo,Managed Services,138,860000000,Closed Won,2026-02-27,Eko Nugroho
+DEAL-0077,PT.  Mitra Adiperkasa.,ERP Implementation,316,2936000000,Closed Won,09/08/2026,Hendra Wijaya
+DEAL-0078,PT Jasa Marga,Cloud Migration,120,731000000,Closed Won,15/05/2026,Gilang Ramadhan
+DEAL-0079,PT.  Telkom Indonesia.,Managed Services,123,815000000,Closed Won,05/04/2026,Dewi Anggraini
+DEAL-0080,PT. KALBE FARMA,ERP Implementation,169,1588000000,Closed Won,2026-04-27,Andi Pratama
+DEAL-0081,PT. ADARO ENERGY,ERP Implementation,166,1562000000,Closed Won,2026-07-26,Eko Nugroho
+DEAL-0082,PT Jasa Marga,Cloud Migration,180,1459000000,Closed Won,05/09/2026,Eko Nugroho
+DEAL-0083,PT SILOAM HOSPITALS,Cloud Migration,131,849000000,Negotiation,15/12/2026,Hendra Wijaya
+DEAL-0084,PT.  Unilever Indonesia.,Managed Services,192,1107000000,Closed Won,14/03/2026,Budi Santoso
+DEAL-0085,PT Indosat Ooredoo,Cloud Migration,112,851000000,Closed Won,2026-08-08,Farah Hidayati
+DEAL-0086,PT Siloam Hospitals,Cloud Migration,101,633000000,Closed Won,2026-05-01,Hendra Wijaya
+DEAL-0087,PT Bank Central Asia,Custom App Dev,137,1032000000,Closed Won,14/08/2026,Budi Santoso
+DEAL-0088,PT Indosat Ooredoo,Managed Services,144,922000000,Closed Won,2026-07-15,Gilang Ramadhan
+DEAL-0089,PT.  Bank Central Asia.,Managed Services,121,613000000,Closed Won,2026-06-13,Farah Hidayati
+DEAL-0090,PT.  Unilever Indonesia.,Custom App Dev,235,1709000000,Closed Won,2026-11-25,Farah Hidayati
+DEAL-0091,PT KALBE FARMA,Managed Services,73,466000000,Closed Won,22/09/2026,Dewi Anggraini
+DEAL-0092,PT Garudafood Putra Putri,ERP Implementation,409,3244000000,Closed Won,2026-06-18,Budi Santoso
+DEAL-0093,PT Unilever Indonesia,ERP Implementation,121,978000000,Closed Won,2026-07-28,Citra Lestari
+DEAL-0094,PT Indofood Sukses Makmur,Custom App Dev,93,607000000,Closed Won,2026-06-03,Farah Hidayati
+DEAL-0095,PT Astra International,Custom App Dev,92,741000000,Closed Won,06/01/2026,Gilang Ramadhan
+DEAL-0096,PT Bank Mandiri,Cloud Migration,176,1137000000,Closed Won,18/01/2026,Hendra Wijaya
+DEAL-0097,PT Bukit Asam,Cloud Migration,162,993000000,Closed Won,2026-01-30,Andi Pratama
+DEAL-0098,PT. UNITED TRACTORS,Managed Services,163,840000000,Closed Won,2026-04-21,Budi Santoso
+DEAL-0099,PT Bank Mandiri,Cloud Migration,142,1028000000,Closed Won,2026-01-17,Hendra Wijaya
+DEAL-0100,pt. bank central asia,Custom App Dev,227,1785000000,Closed Won,2026-02-24,Dewi Anggraini
+DEAL-0101,PT Unilever Indonesia,Managed Services,152,893000000,Closed Won,2026-04-25,Budi Santoso
+DEAL-0102,PT Sinar Mas Agro,ERP Implementation,362,2766000000,Closed Won,20/08/2026,Budi Santoso
+DEAL-0103,pt. bank central asia,Cloud Migration,78,488000000,Closed Won,2026-08-01,Farah Hidayati
+DEAL-0104,PT.  United Tractors.,Custom App Dev,133,1032000000,Closed Won,05/04/2026,Eko Nugroho
+DEAL-0105,PT XL Axiata,Managed Services,107,725000000,Closed Won,2026-04-06,Budi Santoso
+DEAL-0106,PT Mayora Indah,Cloud Migration,102,796000000,Closed Won,19/05/2026,Andi Pratama
+DEAL-0107,pt. sinar mas agro,Cloud Migration,131,979000000,Closed Won,2026-07-02,Andi Pratama
+DEAL-0108,PT. JASA MARGA,Custom App Dev,96,773000000,Closed Won,2026-08-17,Andi Pratama
+DEAL-0109,PT Kalbe Farma,Managed Services,137,730000000,Closed Won,2026-04-26,Farah Hidayati
+DEAL-0110,PT. JASA MARGA,Custom App Dev,99,676000000,Closed Won,22/08/2026,Andi Pratama
+DEAL-0111,PT United Tractors,Managed Services,156,869000000,Closed Won,13/01/2026,Dewi Anggraini
+DEAL-0112,PT United Tractors,Managed Services,184,1177000000,Closed Won,09/09/2026,Eko Nugroho
+DEAL-0113,PT Bukit Asam,ERP Implementation,274,2598000000,Closed Won,2026-07-24,Dewi Anggraini
+DEAL-0114,PT Adaro Energy,Custom App Dev,187,1508000000,Closed Won,05/07/2026,Gilang Ramadhan
+DEAL-0115,pt. indosat ooredoo,Cloud Migration,63,483000000,Closed Won,21/02/2026,Andi Pratama
+DEAL-0116,PT.  Bank Mandiri.,Managed Services,196,1146000000,Proposal,TBD-DATE,Gilang Ramadhan
+DEAL-0117,PT ASTRA INTERNATIONAL,ERP Implementation,355,3282000000,Closed Won,2026-08-18,Farah Hidayati
+DEAL-0118,PT Bank Central Asia,Managed Services,184,950000000,Closed Won,2026-04-27,Gilang Ramadhan
+DEAL-0119,PT Unilever Indonesia,ERP Implementation,159,1363000000,Closed Won,2026-01-04,Budi Santoso
+DEAL-0120,PT Mayora Indah,ERP Implementation,240,1852000000,Closed Won,24/05/2026,Citra Lestari
+DEAL-0121,PT United Tractors,Custom App Dev,105,892000000,Closed Won,2026-06-21,Hendra Wijaya
+DEAL-0122,PT Jasa Marga,Cloud Migration,125,829000000,Closed Won,2026-08-29,Hendra Wijaya
+DEAL-0123,pt. adaro energy,Custom App Dev,150,1135000000,Proposal,2027-01-29,Budi Santoso
+DEAL-0124,PT Telkom Indonesia,Cloud Migration,64,408000000,Closed Won,2026-02-08,Gilang Ramadhan
+DEAL-0125,PT Telkom Indonesia,ERP Implementation,284,2490000000,Closed Won,19/01/2026,Hendra Wijaya
+DEAL-0126,PT Telkom Indonesia,Cloud Migration,66,536000000,Closed Won,12/09/2026,Citra Lestari
+DEAL-0127,PT MITRA ADIPERKASA,ERP Implementation,306,2534000000,Closed Won,2026-03-18,Eko Nugroho
+DEAL-0128,PT. GARUDAFOOD PUTRA PUTRI,Custom App Dev,221,1737000000,Closed Won,30/08/2026,Farah Hidayati
+DEAL-0129,PT. INDOSAT OOREDOO,Cloud Migration,109,723000000,Closed Won,2026-08-22,Farah Hidayati
+DEAL-0130,PT.  Pertamina Persero.,Cloud Migration,145,948000000,Closed Won,2026-04-27,Budi Santoso
+DEAL-0131,pt. garudafood putra putri,Custom App Dev,225,1779000000,Closed Won,2026-01-15,Gilang Ramadhan
+DEAL-0132,PT Sinar Mas Agro,ERP Implementation,294,2789000000,Closed Won,29/08/2026,Hendra Wijaya
+DEAL-0133,PT Jasa Marga,Cloud Migration,70,569000000,Closed Won,01/05/2026,Andi Pratama
+DEAL-0134,PT Bukit Asam,Managed Services,89,475000000,Proposal,2027-01-11,Citra Lestari
+DEAL-0135,PT Telkom Indonesia,ERP Implementation,347,3047000000,Closed Won,15/02/2026,Eko Nugroho
+DEAL-0136,PT Unilever Indonesia,Managed Services,99,571000000,Closed Won,2026-02-08,Hendra Wijaya
+DEAL-0137,PT Semen Indonesia,Managed Services,91,611000000,Closed Won,2026-07-24,Dewi Anggraini
+DEAL-0138,PT. TELKOM INDONESIA,Cloud Migration,71,580000000,Closed Won,10/05/2026,Budi Santoso
+DEAL-0139,PT Indofood Sukses Makmur,ERP Implementation,343,2638000000,Closed Won,2026-02-14,Dewi Anggraini
+DEAL-0140,PT Astra International,Managed Services,178,1030000000,Proposal,2027-02-08,Dewi Anggraini
+DEAL-0141,PT Mayora Indah,Cloud Migration,70,518000000,Closed Won,24/07/2026,Citra Lestari
+DEAL-0142,PT. SILOAM HOSPITALS,ERP Implementation,360,3039000000,Negotiation,16/12/2026,Andi Pratama
+DEAL-0143,PT.  Kalbe Farma.,Managed Services,78,517000000,Closed Won,03/06/2026,Eko Nugroho
+DEAL-0144,PT Telkom Indonesia,Managed Services,66,345000000,Closed Won,01/01/2026,Hendra Wijaya
+DEAL-0145,PT. XL AXIATA,ERP Implementation,269,2260000000,Closed Won,05/04/2026,Andi Pratama
+DEAL-0146,PT United Tractors,Custom App Dev,194,1408000000,Closed Won,2026-01-06,Budi Santoso
+DEAL-0147,PT. XL AXIATA,Managed Services,170,866000000,Closed Won,25/03/2026,Gilang Ramadhan
+DEAL-0148,PT Astra International,Custom App Dev,148,1037000000,Closed Won,15/04/2026,Budi Santoso
+DEAL-0149,PT Mayora Indah,ERP Implementation,357,3198000000,Closed Won,2026-07-01,Hendra Wijaya
+DEAL-0150,pt. bank mandiri,Managed Services,59,331000000,Negotiation,2026-12-13,Dewi Anggraini
+DEAL-0151,PT Telkom Indonesia,Cloud Migration,176,1350000000,Closed Won,26/05/2026,Hendra Wijaya
+DEAL-0152,PT Kalbe Farma,Custom App Dev,227,1634000000,Closed Won,2026-07-31,Eko Nugroho
+DEAL-0153,PT.  United Tractors.,Managed Services,148,845000000,Closed Won,2026-01-21,Citra Lestari
+DEAL-0154,PT MAYORA INDAH,Cloud Migration,66,514000000,Closed Won,2026-02-24,Budi Santoso
+DEAL-0155,PT Indofood Sukses Makmur,Cloud Migration,71,450000000,Closed Won,04/05/2026,Farah Hidayati
+DEAL-0156,pt. bukit asam,ERP Implementation,347,2858000000,Negotiation,2026-12-13,Hendra Wijaya
+DEAL-0157,PT. MAYORA INDAH,Managed Services,120,761000000,Closed Won,2026-08-25,Andi Pratama
+DEAL-0158,PT Mitra Adiperkasa,ERP Implementation,135,1053000000,Closed Won,09/10/2026,Hendra Wijaya
+DEAL-0159,pt. unilever indonesia,Cloud Migration,137,1042000000,Negotiation,18/01/2027,Andi Pratama
+DEAL-0160,PT BUKIT ASAM,Cloud Migration,158,999000000,Closed Won,2026-06-04,Citra Lestari
+DEAL-0161,PT. GARUDAFOOD PUTRA PUTRI,ERP Implementation,178,1345000000,Closed Won,2026-01-20,Citra Lestari
+DEAL-0162,PT Indosat Ooredoo,Cloud Migration,159,1097000000,Closed Won,24/01/2026,Eko Nugroho
+DEAL-0163,PT.  Pertamina Persero.,Managed Services,94,647000000,Closed Won,2026-08-19,Hendra Wijaya
+DEAL-0164,PT. GARUDAFOOD PUTRA PUTRI,Custom App Dev,200,1527000000,Closed Won,2026-05-02,Eko Nugroho
+DEAL-0165,pt. indofood sukses makmur,ERP Implementation,182,1442000000,Closed Won,2026-06-03,Citra Lestari
+DEAL-0166,PT Astra International,Cloud Migration,164,1073000000,Closed Won,30/08/2026,Budi Santoso
+DEAL-0167,PT Siloam Hospitals,Managed Services,197,1015000000,Closed Won,2026-04-23,Citra Lestari
+DEAL-0168,PT Mitra Adiperkasa,Cloud Migration,77,521000000,Closed Won,2026-02-23,Citra Lestari
+DEAL-0169,PT.  Telkom Indonesia.,ERP Implementation,275,2157000000,Closed Won,2026-04-20,Citra Lestari
+DEAL-0170,PT Unilever Indonesia,Cloud Migration,65,458000000,Closed Won,15/05/2026,Dewi Anggraini
+DEAL-0171,PT. ADARO ENERGY,Custom App Dev,188,1475000000,Closed Won,16/07/2026,Citra Lestari
+DEAL-0172,pt. bukit asam,Cloud Migration,55,337000000,Closed Won,2026-09-09,Budi Santoso
+DEAL-0173,PT Jasa Marga,ERP Implementation,412,3450000000,Closed Won,2026-01-21,Andi Pratama
+DEAL-0174,PT Indosat Ooredoo,Cloud Migration,168,1181000000,Closed Won,2026-08-02,Gilang Ramadhan
+DEAL-0175,PT Telkom Indonesia,Managed Services,173,1034000000,Closed Won,2026-04-11,Dewi Anggraini
+DEAL-0176,PT.  Garudafood Putra Putri.,Cloud Migration,133,1020000000,Closed Won,2026-03-27,Citra Lestari
+DEAL-0177,PT Bank Central Asia,Managed Services,81,450000000,Closed Won,29/05/2026,Hendra Wijaya
+DEAL-0178,PT Telkom Indonesia,Managed Services,207,1217000000,Closed Won,2026-07-13,Dewi Anggraini
+DEAL-0179,pt. jasa marga,ERP Implementation,201,1718000000,Closed Won,2026-01-20,Hendra Wijaya
+DEAL-0180,PT Siloam Hospitals,Managed Services,179,1067000000,Negotiation,2026-12-24,Dewi Anggraini
+DEAL-0181,PT Telkom Indonesia,Managed Services,202,1384000000,Closed Won,2026-05-09,Hendra Wijaya
+DEAL-0182,PT Bank Central Asia,Cloud Migration,138,1061000000,Closed Won,2026-09-09,Farah Hidayati
+DEAL-0183,PT. JASA MARGA,Cloud Migration,118,744000000,Closed Won,2026-01-17,Gilang Ramadhan
+DEAL-0184,PT Indosat Ooredoo,Custom App Dev,92,617000000,Proposal,2027-02-06,Gilang Ramadhan
+DEAL-0185,PT. GARUDAFOOD PUTRA PUTRI,Cloud Migration,81,554000000,Closed Won,19/01/2026,Gilang Ramadhan
+DEAL-0186,PT Telkom Indonesia,Cloud Migration,166,1358000000,Closed Won,2026-07-18,Hendra Wijaya
+DEAL-0187,PT XL Axiata,Cloud Migration,86,658000000,Closed Won,2026-04-13,Eko Nugroho
+DEAL-0188,PT XL Axiata,Cloud Migration,166,1008000000,Proposal,2027-02-01,Farah Hidayati
+DEAL-0189,PT. UNITED TRACTORS,Custom App Dev,212,1589000000,Closed Won,2026-06-08,Eko Nugroho
+DEAL-0190,PT Jasa Marga,Managed Services,87,585000000,Closed Won,2026-09-16,Dewi Anggraini
+DEAL-0191,PT Bank Central Asia,Managed Services,130,764000000,Closed Won,2026-03-05,Citra Lestari
+DEAL-0192,PT United Tractors,Managed Services,65,421000000,Closed Won,10/01/2026,Citra Lestari
+DEAL-0193,PT GARUDAFOOD PUTRA PUTRI,Managed Services,184,1065000000,Closed Won,2026-07-06,Farah Hidayati
+DEAL-0194,PT Indosat Ooredoo,Cloud Migration,112,899000000,Negotiation,26/12/2026,Dewi Anggraini
+DEAL-0195,PT Adaro Energy,Cloud Migration,118,811000000,Closed Won,2026-04-23,Hendra Wijaya
+DEAL-0196,PT INDOSAT OOREDOO,Cloud Migration,118,768000000,Closed Won,2026-03-14,Gilang Ramadhan
+DEAL-0197,PT Pertamina Persero,Cloud Migration,65,484000000,Closed Won,2026-05-24,Hendra Wijaya
+DEAL-0198,PT Kalbe Farma,Cloud Migration,114,750000000,Closed Won,02/06/2026,Budi Santoso
+DEAL-0199,PT XL Axiata,ERP Implementation,146,1126000000,Closed Won,2026-04-16,Gilang Ramadhan
+DEAL-0200,PT. BANK CENTRAL ASIA,ERP Implementation,122,1056000000,Closed Won,2026-03-08,Citra Lestari
+DEAL-0201,PT Siloam Hospitals,ERP Implementation,267,2182000000,Closed Won,2026-09-02,Eko Nugroho
+DEAL-0202,PT. BANK MANDIRI,ERP Implementation,393,3556000000,Closed Won,2026-07-05,Andi Pratama
+DEAL-0203,PT INDOFOOD SUKSES MAKMUR,Custom App Dev,161,1313000000,Closed Won,2026-06-29,Hendra Wijaya
+DEAL-0204,PT.  Adaro Energy.,Custom App Dev,136,1046000000,Proposal,01/02/2027,Budi Santoso
+DEAL-0205,PT Indosat Ooredoo,ERP Implementation,378,3206000000,Closed Won,2026-06-26,Eko Nugroho
+DEAL-0206,PT Garudafood Putra Putri,Managed Services,215,1191000000,Proposal,2026-12-22,Citra Lestari
+DEAL-0207,PT. ADARO ENERGY,ERP Implementation,209,1835000000,Closed Won,2026-02-26,Gilang Ramadhan
+DEAL-0208,PT Semen Indonesia,Custom App Dev,107,727000000,Closed Won,2026-07-27,Hendra Wijaya
+DEAL-0209,PT Astra International,ERP Implementation,348,3160000000,Closed Won,17/04/2026,Eko Nugroho
+DEAL-0210,PT Jasa Marga,Cloud Migration,105,657000000,Closed Won,06/02/2026,Budi Santoso
+DEAL-0211,PT. SEMEN INDONESIA,Cloud Migration,75,543000000,Closed Won,11/06/2026,Farah Hidayati
+DEAL-0212,PT Pertamina Persero,Managed Services,205,1186000000,Closed Won,2026-02-03,Gilang Ramadhan
+DEAL-0213,pt. kalbe farma,Custom App Dev,194,1443000000,Negotiation,2026-12-15,Farah Hidayati
+DEAL-0214,PT Bank Central Asia,ERP Implementation,413,3562000000,Closed Won,10/07/2026,Citra Lestari
+DEAL-0215,PT XL Axiata,ERP Implementation,418,3564000000,Proposal,2027-02-24,Budi Santoso
+DEAL-0216,PT Telkom Indonesia,Managed Services,166,1026000000,Closed Won,2026-02-08,Andi Pratama
+DEAL-0217,pt. adaro energy,Managed Services,115,772000000,Closed Won,2026-06-13,Andi Pratama
+DEAL-0218,PT Telkom Indonesia,Custom App Dev,198,1312000000,Negotiation,10/01/2027,Budi Santoso
+DEAL-0219,PT United Tractors,ERP Implementation,335,2776000000,Negotiation,2027-01-08,Gilang Ramadhan
+DEAL-0220,PT Semen Indonesia,ERP Implementation,298,2309000000,Closed Won,2026-11-14,Citra Lestari
+DEAL-0221,PT.  Unilever Indonesia.,Custom App Dev,136,1016000000,Closed Won,2026-01-03,Gilang Ramadhan
+DEAL-0222,PT Unilever Indonesia,Cloud Migration,84,601000000,Negotiation,2027-01-26,Dewi Anggraini
+DEAL-0223,pt. telkom indonesia,Managed Services,207,1368000000,Closed Won,01/06/2026,Andi Pratama
+DEAL-0224,PT. BANK CENTRAL ASIA,Managed Services,203,1301000000,Closed Won,2026-05-30,Andi Pratama
+DEAL-0225,PT Semen Indonesia,ERP Implementation,148,1153000000,Closed Won,2026-06-05,Eko Nugroho
+DEAL-0226,PT Jasa Marga,Cloud Migration,105,763000000,Proposal,25/02/2027,Citra Lestari
+DEAL-0227,PT Adaro Energy,ERP Implementation,338,2929000000,Closed Won,2026-11-25,Hendra Wijaya
+DEAL-0228,pt. semen indonesia,Cloud Migration,151,1165000000,Closed Won,2026-05-02,Citra Lestari
+DEAL-0229,PT Indosat Ooredoo,ERP Implementation,273,2538000000,Closed Won,2026-02-07,Citra Lestari
+DEAL-0230,PT Indosat Ooredoo,Managed Services,192,1173000000,Negotiation,04/01/2027,Citra Lestari
+DEAL-0231,PT Kalbe Farma,Custom App Dev,175,1448000000,Proposal,2027-01-01,Farah Hidayati
+DEAL-0232,PT Kalbe Farma,Managed Services,204,1278000000,Closed Won,26/08/2026,Andi Pratama
+DEAL-0233,pt. jasa marga,ERP Implementation,365,2897000000,Closed Won,2026-04-30,Farah Hidayati
+DEAL-0234,PT Astra International,ERP Implementation,180,1632000000,Closed Won,2026-05-31,Hendra Wijaya
+DEAL-0235,PT Kalbe Farma,ERP Implementation,402,3286000000,Closed Won,2026-03-22,Eko Nugroho
+DEAL-0236,PT Mayora Indah,Cloud Migration,176,1423000000,Closed Won,2026-08-13,Hendra Wijaya
+DEAL-0237,pt. siloam hospitals,Cloud Migration,97,733000000,Closed Won,05/03/2026,Farah Hidayati
+DEAL-0238,pt. unilever indonesia,Custom App Dev,126,965000000,Negotiation,29/12/2026,Gilang Ramadhan
+DEAL-0239,PT Garudafood Putra Putri,ERP Implementation,375,3246000000,Closed Won,2026-05-24,Farah Hidayati
+DEAL-0240,PT SILOAM HOSPITALS,Managed Services,167,894000000,Closed Won,08/07/2026,Farah Hidayati
+DEAL-0241,PT Indosat Ooredoo,Custom App Dev,194,1275000000,Closed Won,2026-09-08,Budi Santoso
+DEAL-0242,PT United Tractors,ERP Implementation,154,1383000000,Closed Won,28/09/2026,Citra Lestari
+DEAL-0243,PT Mitra Adiperkasa,Managed Services,218,1313000000,Closed Won,2026-09-29,Andi Pratama
+DEAL-0244,PT United Tractors,Cloud Migration,118,716000000,Closed Won,03/07/2026,Gilang Ramadhan
+DEAL-0245,PT Bank Central Asia,ERP Implementation,218,1918000000,Closed Won,04/04/2026,Eko Nugroho
+DEAL-0246,PT Semen Indonesia,Managed Services,167,1033000000,Closed Won,09/06/2026,Dewi Anggraini
+DEAL-0247,PT. BANK MANDIRI,Custom App Dev,83,610000000,Closed Won,2026-03-23,Gilang Ramadhan
+DEAL-0248,PT. TELKOM INDONESIA,ERP Implementation,162,1385000000,Proposal,2027-02-01,Gilang Ramadhan
+DEAL-0249,PT.  Bank Central Asia.,Custom App Dev,118,819000000,Closed Won,17/05/2026,Hendra Wijaya
+DEAL-0250,PT. BANK MANDIRI,Cloud Migration,53,358000000,Closed Won,2026-09-24,Farah Hidayati
+DEAL-0251,PT Jasa Marga,Managed Services,69,388000000,Closed Won,2026-06-01,Citra Lestari
+DEAL-0252,PT. SEMEN INDONESIA,Cloud Migration,143,942000000,Closed Won,2026-01-19,Budi Santoso
+DEAL-0253,PT Mayora Indah,Managed Services,109,737000000,Proposal,2027-02-02,Budi Santoso
+DEAL-0254,PT BUKIT ASAM,Managed Services,133,673000000,Proposal,2027-02-16,Eko Nugroho
+DEAL-0255,PT. MAYORA INDAH,Managed Services,160,862000000,Negotiation,2026-12-16,Gilang Ramadhan
+DEAL-0256,pt. adaro energy,Custom App Dev,81,572000000,Closed Won,2026-03-22,Citra Lestari
+DEAL-0257,pt. pertamina persero,Cloud Migration,137,883000000,Closed Won,2026-09-30,Budi Santoso
+DEAL-0258,PT Mitra Adiperkasa,Cloud Migration,71,465000000,Negotiation,2026-12-22,Budi Santoso
+DEAL-0259,PT. INDOSAT OOREDOO,Managed Services,76,384000000,Closed Won,2026-04-04,Budi Santoso
+DEAL-0260,PT. BUKIT ASAM,Cloud Migration,143,865000000,Closed Won,2026-03-05,Eko Nugroho
+DEAL-0261,pt. bank mandiri,ERP Implementation,412,3540000000,Closed Won,22/03/2026,Citra Lestari
+DEAL-0262,PT Sinar Mas Agro,Managed Services,87,447000000,Closed Won,22/02/2026,Citra Lestari
+DEAL-0263,PT Adaro Energy,Custom App Dev,152,1068000000,Closed Won,2026-01-22,Dewi Anggraini
+DEAL-0264,PT Kalbe Farma,ERP Implementation,275,2066000000,Closed Won,2026-04-15,Gilang Ramadhan
+DEAL-0265,pt. semen indonesia,Cloud Migration,157,1162000000,Closed Won,25/07/2026,Gilang Ramadhan
+DEAL-0266,PT BUKIT ASAM,ERP Implementation,365,2978000000,Closed Won,2026-03-13,Citra Lestari
+DEAL-0267,pt. adaro energy,Managed Services,197,1308000000,Negotiation,2026-12-31,Dewi Anggraini
+DEAL-0268,PT Semen Indonesia,ERP Implementation,399,3143000000,Closed Won,2026-02-08,Andi Pratama
+DEAL-0269,PT Kalbe Farma,Cloud Migration,62,478000000,Closed Won,2026-07-23,Hendra Wijaya
+DEAL-0270,PT Pertamina Persero,ERP Implementation,336,3076000000,Closed Won,2026-09-29,Gilang Ramadhan
+DEAL-0271,PT Bukit Asam,Managed Services,186,1128000000,Closed Won,28/12/2025,Gilang Ramadhan
+DEAL-0272,pt. mayora indah,Custom App Dev,87,706000000,Closed Won,04/04/2026,Dewi Anggraini
+DEAL-0273,PT Bukit Asam,Managed Services,134,894000000,Closed Won,09/08/2026,Gilang Ramadhan
+DEAL-0274,PT Sinar Mas Agro,ERP Implementation,348,2883000000,Closed Won,2026-02-07,Gilang Ramadhan
+DEAL-0275,PT. JASA MARGA,ERP Implementation,296,2235000000,Closed Won,10/08/2026,Hendra Wijaya
+DEAL-0276,PT Bank Mandiri,ERP Implementation,298,2430000000,Closed Won,2026-02-11,Farah Hidayati
+DEAL-0277,PT XL Axiata,Managed Services,74,438000000,Closed Won,22/04/2026,Hendra Wijaya
+DEAL-0278,pt. telkom indonesia,Custom App Dev,65,538000000,Closed Won,2026-08-08,Farah Hidayati
+DEAL-0279,PT INDOFOOD SUKSES MAKMUR,ERP Implementation,384,3020000000,Closed Won,2026-04-16,Citra Lestari
+DEAL-0280,PT Mitra Adiperkasa,Managed Services,211,1137000000,Closed Won,2026-02-23,Citra Lestari
+DEAL-0281,PT.  Bukit Asam.,Managed Services,201,1186000000,Closed Won,2026-09-30,Gilang Ramadhan
+DEAL-0282,PT Kalbe Farma,Custom App Dev,207,1390000000,Closed Won,29/03/2026,Citra Lestari
+DEAL-0283,PT Mitra Adiperkasa,Managed Services,185,1173000000,Closed Won,2026-03-18,Farah Hidayati
+DEAL-0284,PT Jasa Marga,Cloud Migration,162,1089000000,Closed Won,2026-08-20,Eko Nugroho
+DEAL-0285,PT Garudafood Putra Putri,Cloud Migration,74,501000000,Closed Won,2026-07-22,Farah Hidayati
+DEAL-0286,PT. UNITED TRACTORS,Managed Services,158,852000000,Closed Won,2025-12-31,Hendra Wijaya
+DEAL-0287,PT. INDOFOOD SUKSES MAKMUR,Managed Services,123,651000000,Closed Won,2026-04-24,Citra Lestari
+DEAL-0288,PT Bukit Asam,Cloud Migration,47,378000000,Closed Won,2026-06-25,Citra Lestari
+DEAL-0289,PT Indosat Ooredoo,Managed Services,154,991000000,Closed Won,2026-03-04,Hendra Wijaya
+DEAL-0290,PT Mitra Adiperkasa,Custom App Dev,204,1339000000,Closed Won,06/05/2026,Dewi Anggraini
+DEAL-0291,PT Unilever Indonesia,ERP Implementation,354,3075000000,Closed Won,14/01/2026,Hendra Wijaya
+DEAL-0292,PT Bank Central Asia,Cloud Migration,55,432000000,Closed Won,27/02/2026,Dewi Anggraini
+DEAL-0293,PT Unilever Indonesia,Custom App Dev,175,1234000000,Closed Won,2026-08-19,Farah Hidayati
+DEAL-0294,pt. bank central asia,ERP Implementation,227,2088000000,Closed Won,25/02/2026,Farah Hidayati
+DEAL-0295,pt. pertamina persero,ERP Implementation,150,1304000000,Closed Won,03/01/2026,Farah Hidayati
+DEAL-0296,PT Indosat Ooredoo,Cloud Migration,119,847000000,Closed Won,2026-07-25,Budi Santoso
+DEAL-0297,PT.  United Tractors.,Cloud Migration,77,505000000,Closed Won,2026-07-20,Dewi Anggraini
+DEAL-0298,pt. unilever indonesia,Managed Services,175,927000000,Closed Won,2026-03-04,Eko Nugroho
+DEAL-0299,PT. BANK MANDIRI,Custom App Dev,163,1236000000,Closed Won,2026-03-28,Eko Nugroho
+DEAL-0300,PT Siloam Hospitals,Custom App Dev,258,2135000000,Closed Won,2026-11-12,Budi Santoso
+DEAL-0301,PT.  Mayora Indah.,Managed Services,105,620000000,Closed Won,22/01/2026,Dewi Anggraini
+DEAL-0302,PT Adaro Energy,ERP Implementation,409,3799000000,Closed Won,2026-04-10,Hendra Wijaya
+DEAL-0303,PT Telkom Indonesia,Managed Services,54,284000000,Closed Won,2026-02-19,Citra Lestari
+DEAL-0304,PT United Tractors,ERP Implementation,274,2146000000,Closed Won,2026-08-16,Eko Nugroho
+DEAL-0305,PT Telkom Indonesia,ERP Implementation,146,1216000000,Closed Won,2026-04-15,Eko Nugroho
+DEAL-0306,PT Unilever Indonesia,Custom App Dev,240,1608000000,Closed Won,2026-06-15,Andi Pratama
+DEAL-0307,PT. PERTAMINA PERSERO,Managed Services,52,261000000,Closed Won,2026-08-02,Farah Hidayati
+DEAL-0308,PT. UNITED TRACTORS,Managed Services,68,373000000,Closed Won,2026-08-18,Gilang Ramadhan
+DEAL-0309,PT Semen Indonesia,Cloud Migration,121,796000000,Closed Won,2026-04-08,Gilang Ramadhan
+DEAL-0310,PT Pertamina Persero,Custom App Dev,216,1698000000,Closed Won,2026-02-19,Citra Lestari
+DEAL-0311,PT. KALBE FARMA,ERP Implementation,330,2901000000,Closed Won,13/06/2026,Hendra Wijaya
+DEAL-0312,PT Bank Central Asia,Custom App Dev,210,1686000000,Closed Won,2026-04-06,Gilang Ramadhan
+DEAL-0313,pt. garudafood putra putri,ERP Implementation,261,2310000000,Closed Won,2026-05-28,Budi Santoso
+DEAL-0314,pt. bukit asam,Cloud Migration,51,371000000,Closed Won,2026-01-10,Dewi Anggraini
+DEAL-0315,pt. kalbe farma,Cloud Migration,58,406000000,Proposal,08/02/2027,Hendra Wijaya
+DEAL-0316,PT. SILOAM HOSPITALS,Custom App Dev,195,1631000000,Closed Won,2026-04-01,Andi Pratama
+DEAL-0317,PT Pertamina Persero,Managed Services,143,879000000,Closed Won,2026-02-03,Citra Lestari
+DEAL-0318,PT Bank Mandiri,Custom App Dev,63,444000000,Closed Won,2026-09-12,Dewi Anggraini
+DEAL-0319,PT Semen Indonesia,Managed Services,158,1023000000,Closed Won,2026-08-21,Gilang Ramadhan
+DEAL-0320,PT. INDOSAT OOREDOO,Cloud Migration,66,482000000,Closed Won,2026-01-14,Budi Santoso
+DEAL-0321,PT Pertamina Persero,Managed Services,200,1266000000,Closed Won,2026-04-27,Budi Santoso
+DEAL-0322,PT Unilever Indonesia,Custom App Dev,171,1153000000,Closed Won,04/09/2026,Hendra Wijaya
+DEAL-0323,PT Indofood Sukses Makmur,ERP Implementation,125,980000000,Closed Won,2026-04-08,Hendra Wijaya
+DEAL-0324,PT Telkom Indonesia,ERP Implementation,257,2323000000,Closed Won,10/10/2026,Budi Santoso
+DEAL-0325,PT United Tractors,Custom App Dev,127,1015000000,Negotiation,2027-01-11,Budi Santoso
+DEAL-0326,PT Mayora Indah,ERP Implementation,308,2412000000,Closed Won,2026-08-11,Eko Nugroho
+DEAL-0327,PT Bank Central Asia,Custom App Dev,71,589000000,Closed Won,30/05/2026,Andi Pratama
+DEAL-0328,PT Mayora Indah,ERP Implementation,211,1995000000,Closed Won,02/03/2026,Andi Pratama
+DEAL-0329,PT Unilever Indonesia,Cloud Migration,114,721000000,Proposal,2027-01-05,Farah Hidayati
+DEAL-0330,PT Telkom Indonesia,Custom App Dev,162,1076000000,Negotiation,2026-12-29,Hendra Wijaya
+DEAL-0331,PT Adaro Energy,Managed Services,52,300000000,Closed Won,2026-05-06,Dewi Anggraini
+DEAL-0332,pt. adaro energy,ERP Implementation,357,2953000000,Closed Won,2026-06-24,Hendra Wijaya
+DEAL-0333,pt. indosat ooredoo,ERP Implementation,197,1480000000,Negotiation,12/12/2026,Gilang Ramadhan
+DEAL-0334,PT. MAYORA INDAH,Custom App Dev,145,943000000,Closed Won,28/04/2026,Gilang Ramadhan
+DEAL-0335,PT INDOSAT OOREDOO,Managed Services,175,897000000,Closed Won,18/04/2026,Citra Lestari
+DEAL-0336,PT TELKOM INDONESIA,Managed Services,145,864000000,Closed Won,2026-08-15,Budi Santoso
+DEAL-0337,PT Semen Indonesia,Custom App Dev,171,1349000000,Closed Won,03/06/2026,Citra Lestari
+DEAL-0338,PT GARUDAFOOD PUTRA PUTRI,Managed Services,133,754000000,Closed Won,16/05/2026,Hendra Wijaya
+DEAL-0339,PT Kalbe Farma,Custom App Dev,99,665000000,Closed Won,2026-02-14,Citra Lestari
+DEAL-0340,PT United Tractors,Cloud Migration,98,774000000,Closed Won,07/02/2026,Eko Nugroho
+DEAL-0341,PT Bank Central Asia,Cloud Migration,55,380000000,Closed Won,19/07/2026,Farah Hidayati
+DEAL-0342,PT UNILEVER INDONESIA,Managed Services,181,924000000,Closed Won,2026-05-22,Eko Nugroho
+DEAL-0343,PT Indofood Sukses Makmur,Managed Services,165,1017000000,Closed Won,2026-08-15,Dewi Anggraini
+DEAL-0344,PT Pertamina Persero,Custom App Dev,259,1804000000,Closed Won,2026-06-23,Citra Lestari
+DEAL-0345,PT. MAYORA INDAH,Custom App Dev,209,1615000000,Proposal,30/12/2026,Eko Nugroho
+DEAL-0346,PT Bank Mandiri,Managed Services,82,426000000,Negotiation,18/12/2026,Farah Hidayati
+DEAL-0347,PT Mitra Adiperkasa,Managed Services,151,912000000,Closed Won,2026-03-21,Andi Pratama
+DEAL-0348,PT Indofood Sukses Makmur,ERP Implementation,260,2103000000,Closed Won,18/07/2026,Hendra Wijaya
+DEAL-0349,PT. BUKIT ASAM,Cloud Migration,172,1329000000,Closed Won,01/09/2026,Hendra Wijaya
+DEAL-0350,PT Mitra Adiperkasa,ERP Implementation,389,3121000000,Closed Won,2026-07-12,Andi Pratama
+DEAL-0351,PT Mayora Indah,Managed Services,138,954000000,Closed Won,18/03/2026,Farah Hidayati
+DEAL-0352,PT Astra International,ERP Implementation,135,1266000000,Closed Won,2026-09-03,Eko Nugroho
+DEAL-0353,PT Siloam Hospitals,ERP Implementation,201,1550000000,Closed Won,01/06/2026,Dewi Anggraini
+DEAL-0354,pt. telkom indonesia,ERP Implementation,414,3840000000,Closed Won,2026-04-04,Gilang Ramadhan
+DEAL-0355,PT Indofood Sukses Makmur,Cloud Migration,136,832000000,Closed Won,2026-07-22,Farah Hidayati
+DEAL-0356,PT.  Kalbe Farma.,Managed Services,188,1062000000,Closed Won,24/01/2026,Citra Lestari
+DEAL-0357,PT Telkom Indonesia,ERP Implementation,130,1119000000,Closed Won,02/10/2026,Hendra Wijaya
+DEAL-0358,PT Bukit Asam,ERP Implementation,294,2647000000,Closed Won,20/04/2026,Citra Lestari
+DEAL-0359,PT. PERTAMINA PERSERO,ERP Implementation,176,1632000000,Closed Won,2026-08-26,Farah Hidayati
+DEAL-0360,PT. SEMEN INDONESIA,Cloud Migration,122,897000000,Closed Won,2026-07-14,Citra Lestari
+DEAL-0361,pt. united tractors,Managed Services,216,1224000000,Closed Won,03/04/2026,Citra Lestari
+DEAL-0362,pt. jasa marga,Managed Services,128,837000000,Closed Won,29/07/2026,Eko Nugroho
+DEAL-0363,PT ASTRA INTERNATIONAL,Managed Services,195,988000000,Proposal,2027-01-30,Citra Lestari
+DEAL-0364,PT Bukit Asam,Custom App Dev,187,1271000000,Closed Won,24/08/2026,Farah Hidayati
+DEAL-0365,PT Garudafood Putra Putri,Custom App Dev,241,1905000000,Proposal,16/02/2027,Farah Hidayati
+DEAL-0366,PT Kalbe Farma,Custom App Dev,149,1049000000,Negotiation,26/01/2027,Budi Santoso
+DEAL-0367,PT Semen Indonesia,Managed Services,92,631000000,Closed Won,2026-01-23,Gilang Ramadhan
+DEAL-0368,PT Mayora Indah,Custom App Dev,182,1484000000,Closed Won,2026-07-11,Dewi Anggraini
+DEAL-0369,PT Telkom Indonesia,Cloud Migration,111,715000000,Closed Won,10/04/2026,Budi Santoso
+DEAL-0370,PT Semen Indonesia,Custom App Dev,200,1695000000,Closed Won,2026-04-12,Budi Santoso
+DEAL-0371,PT.  Bukit Asam.,Custom App Dev,170,1441000000,Closed Won,22/02/2026,Citra Lestari
+DEAL-0372,PT Bank Central Asia,ERP Implementation,329,2949000000,Closed Won,11/05/2026,Eko Nugroho
+DEAL-0373,PT Bank Central Asia,Managed Services,89,455000000,Closed Won,2026-10-01,Farah Hidayati
+DEAL-0374,PT.  Adaro Energy.,Managed Services,101,526000000,Closed Won,19/06/2026,Andi Pratama
+DEAL-0375,PT ADARO ENERGY,Managed Services,79,446000000,Closed Won,2026-02-03,Gilang Ramadhan
+DEAL-0376,PT Sinar Mas Agro,Managed Services,97,560000000,Closed Won,27/03/2026,Gilang Ramadhan
+DEAL-0377,PT Telkom Indonesia,Managed Services,117,641000000,Closed Won,01/09/2026,Eko Nugroho
+DEAL-0378,PT Bank Central Asia,Cloud Migration,150,1043000000,Closed Won,2026-03-18,Andi Pratama
+DEAL-0379,PT UNITED TRACTORS,Managed Services,196,1342000000,Closed Won,01/02/2026,Dewi Anggraini
+DEAL-0380,PT.  Semen Indonesia.,Custom App Dev,188,1447000000,Closed Won,2026-08-02,Citra Lestari
+DEAL-0381,PT Mitra Adiperkasa,ERP Implementation,228,2097000000,Closed Won,30/07/2026,Dewi Anggraini
+DEAL-0382,PT BANK MANDIRI,Managed Services,101,679000000,Proposal,23/01/2027,Citra Lestari
+DEAL-0383,PT Bank Mandiri,Managed Services,191,1086000000,Closed Won,2026-01-09,Eko Nugroho
+DEAL-0384,pt. astra international,Managed Services,78,458000000,Closed Won,2026-11-22,Citra Lestari
+DEAL-0385,pt. jasa marga,Custom App Dev,87,668000000,Closed Won,2026-05-09,Budi Santoso
+DEAL-0386,PT.  Mayora Indah.,Cloud Migration,143,1149000000,Closed Won,13/09/2026,Hendra Wijaya
+DEAL-0387,PT Semen Indonesia,Managed Services,59,344000000,Negotiation,24/01/2027,Farah Hidayati
+DEAL-0388,PT SILOAM HOSPITALS,Cloud Migration,50,371000000,Closed Won,26/04/2026,Eko Nugroho
+DEAL-0389,PT.  Siloam Hospitals.,Custom App Dev,118,800000000,Closed Won,2026-02-18,Eko Nugroho
+DEAL-0390,PT Garudafood Putra Putri,Managed Services,204,1296000000,Proposal,2027-01-14,Budi Santoso
+DEAL-0391,pt. united tractors,Cloud Migration,59,482000000,Closed Won,30/08/2026,Citra Lestari
+DEAL-0392,PT XL Axiata,Custom App Dev,104,718000000,Negotiation,14/12/2026,Dewi Anggraini
+DEAL-0393,PT Mitra Adiperkasa,Cloud Migration,95,679000000,Closed Won,2026-02-07,Farah Hidayati
+DEAL-0394,PT. BANK CENTRAL ASIA,ERP Implementation,310,2643000000,Closed Won,2026-07-04,Hendra Wijaya
+DEAL-0395,PT. SILOAM HOSPITALS,Cloud Migration,133,889000000,Proposal,01/01/2027,Eko Nugroho
+DEAL-0396,PT Semen Indonesia,ERP Implementation,233,2064000000,Negotiation,23/01/2027,Dewi Anggraini
+DEAL-0397,PT United Tractors,Custom App Dev,181,1522000000,Closed Won,2026-07-06,Citra Lestari
+DEAL-0398,PT Astra International,Cloud Migration,115,894000000,Closed Won,2026-04-07,Gilang Ramadhan
+DEAL-0399,PT Kalbe Farma,Managed Services,199,1038000000,Closed Won,2026-01-14,Andi Pratama
+DEAL-0400,PT. MAYORA INDAH,Cloud Migration,121,781000000,Closed Won,31/08/2026,Hendra Wijaya
+DEAL-0401,PT. SINAR MAS AGRO,Cloud Migration,111,805000000,Closed Won,2026-07-18,Dewi Anggraini
+DEAL-0402,PT.  Unilever Indonesia.,Managed Services,219,1242000000,Closed Won,2026-09-19,Citra Lestari
+DEAL-0403,PT Adaro Energy,Managed Services,153,890000000,Closed Won,27/06/2026,Andi Pratama
+DEAL-0404,PT. UNILEVER INDONESIA,Managed Services,141,855000000,Proposal,2027-01-11,Eko Nugroho
+DEAL-0405,PT Indosat Ooredoo,Custom App Dev,180,1218000000,Closed Won,2026-07-01,Eko Nugroho
+DEAL-0406,PT. GARUDAFOOD PUTRA PUTRI,ERP Implementation,301,2398000000,Closed Won,2026-03-01,Eko Nugroho
+DEAL-0407,PT Garudafood Putra Putri,Cloud Migration,163,1059000000,Closed Won,2026-09-05,Hendra Wijaya
+DEAL-0408,PT. JASA MARGA,Custom App Dev,180,1506000000,Closed Won,19/01/2026,Dewi Anggraini
+DEAL-0409,PT Semen Indonesia,Managed Services,63,430000000,Closed Won,2026-07-24,Citra Lestari
+DEAL-0410,PT Garudafood Putra Putri,Managed Services,86,487000000,Closed Won,2026-08-22,Citra Lestari
+DEAL-0411,PT Indofood Sukses Makmur,Custom App Dev,61,454000000,Closed Won,2026-06-17,Eko Nugroho
+DEAL-0412,PT. INDOFOOD SUKSES MAKMUR,ERP Implementation,370,3384000000,Closed Won,2026-07-28,Budi Santoso
+DEAL-0413,PT United Tractors,Managed Services,148,741000000,Closed Won,02/01/2026,Andi Pratama
+DEAL-0414,PT MAYORA INDAH,Cloud Migration,180,1224000000,Negotiation,23/01/2027,Andi Pratama
+DEAL-0415,PT Unilever Indonesia,Cloud Migration,124,811000000,Negotiation,2027-01-04,Budi Santoso
+DEAL-0416,PT Adaro Energy,Custom App Dev,136,1155000000,Closed Won,2026-02-11,Eko Nugroho
+DEAL-0417,PT Bukit Asam,Managed Services,84,480000000,Proposal,2027-02-04,Hendra Wijaya
+DEAL-0418,PT INDOFOOD SUKSES MAKMUR,Managed Services,54,296000000,Negotiation,2027-01-26,Dewi Anggraini
+DEAL-0419,pt. kalbe farma,ERP Implementation,183,1513000000,Closed Won,2026-03-24,Andi Pratama
+DEAL-0420,pt. sinar mas agro,Custom App Dev,212,1399000000,Closed Won,22/09/2026,Budi Santoso
+DEAL-0421,PT Bank Central Asia,Managed Services,81,498000000,Closed Won,2026-02-02,Eko Nugroho
+DEAL-0422,PT. KALBE FARMA,Custom App Dev,137,1011000000,Closed Won,09/01/2026,Budi Santoso
+DEAL-0423,pt. united tractors,Managed Services,76,462000000,Closed Won,06/08/2026,Budi Santoso
+DEAL-0424,PT Bank Central Asia,ERP Implementation,254,2348000000,Closed Won,2026-04-02,Dewi Anggraini
+DEAL-0425,PT Adaro Energy,Managed Services,103,664000000,Closed Won,16/04/2026,Hendra Wijaya
+DEAL-0426,PT. ASTRA INTERNATIONAL,Custom App Dev,206,1628000000,Closed Won,2026-07-18,Hendra Wijaya
+DEAL-0427,PT XL Axiata,Custom App Dev,125,981000000,Closed Won,2026-02-11,Dewi Anggraini
+DEAL-0428,PT Adaro Energy,Custom App Dev,85,697000000,Closed Won,2026-09-12,Citra Lestari
+DEAL-0429,pt. mayora indah,Cloud Migration,154,999000000,Closed Won,09/09/2026,Budi Santoso
+DEAL-0430,PT. PERTAMINA PERSERO,ERP Implementation,288,2376000000,Closed Won,2026-05-18,Hendra Wijaya
+DEAL-0431,PT Bank Mandiri,Cloud Migration,91,589000000,Closed Won,2026-03-12,Gilang Ramadhan
+DEAL-0432,PT.  Sinar Mas Agro.,Managed Services,157,999000000,Closed Won,06/08/2026,Citra Lestari
+DEAL-0433,PT TELKOM INDONESIA,ERP Implementation,173,1448000000,Closed Won,20/02/2026,Hendra Wijaya
+DEAL-0434,pt. semen indonesia,Custom App Dev,235,1961000000,Closed Won,2026-01-28,Citra Lestari
+DEAL-0435,PT.  Bank Central Asia.,Managed Services,61,313000000,Closed Won,25/04/2026,Eko Nugroho
+DEAL-0436,pt. xl axiata,ERP Implementation,293,2516000000,Closed Won,2026-02-23,Budi Santoso
+DEAL-0437,PT Unilever Indonesia,Managed Services,88,595000000,Closed Won,2026-09-27,Andi Pratama
+DEAL-0438,PT Indofood Sukses Makmur,Managed Services,176,1201000000,Closed Won,2026-08-25,Citra Lestari
+DEAL-0439,PT Garudafood Putra Putri,Cloud Migration,57,463000000,Closed Won,2026-03-23,Dewi Anggraini
+DEAL-0440,PT Pertamina Persero,Managed Services,196,1164000000,Closed Won,2026-06-12,Budi Santoso
+DEAL-0441,PT BANK CENTRAL ASIA,Custom App Dev,86,632000000,Closed Won,2026-09-14,Gilang Ramadhan
+DEAL-0442,PT.  Astra International.,Cloud Migration,175,1202000000,Closed Won,2026-04-11,Hendra Wijaya
+DEAL-0443,pt. telkom indonesia,Managed Services,134,827000000,Closed Won,2026-03-30,Hendra Wijaya
+DEAL-0444,PT Bank Central Asia,ERP Implementation,121,994000000,Closed Won,2026-05-06,Farah Hidayati
+DEAL-0445,pt. mayora indah,Custom App Dev,102,768000000,Closed Won,07/03/2026,Citra Lestari
+DEAL-0446,PT Bukit Asam,Custom App Dev,160,1112000000,Closed Won,2026-06-27,Hendra Wijaya
+DEAL-0447,pt. bank central asia,Custom App Dev,222,1833000000,Closed Won,2026-02-14,Budi Santoso
+DEAL-0448,PT JASA MARGA,ERP Implementation,375,2816000000,Closed Won,2026-02-23,Andi Pratama
+DEAL-0449,PT SILOAM HOSPITALS,ERP Implementation,416,3271000000,Proposal,2027-01-03,Citra Lestari
+DEAL-0450,PT. BUKIT ASAM,Cloud Migration,174,1325000000,Proposal,21/01/2027,Gilang Ramadhan
+DEAL-0451,PT GARUDAFOOD PUTRA PUTRI,Managed Services,84,444000000,Closed Won,13/01/2026,Gilang Ramadhan
+DEAL-0452,PT.  Indosat Ooredoo.,ERP Implementation,222,1763000000,Closed Won,2026-04-09,Eko Nugroho
+DEAL-0453,PT PERTAMINA PERSERO,ERP Implementation,377,3256000000,Closed Won,2026-08-04,Farah Hidayati
+DEAL-0454,PT Indosat Ooredoo,Managed Services,186,1042000000,Closed Won,2026-09-26,Gilang Ramadhan
+DEAL-0455,PT Astra International,Custom App Dev,231,1529000000,Negotiation,2026-12-28,Dewi Anggraini
+DEAL-0456,PT INDOFOOD SUKSES MAKMUR,Cloud Migration,82,513000000,Closed Won,2026-06-20,Eko Nugroho
+DEAL-0457,PT Telkom Indonesia,Managed Services,76,478000000,Proposal,08/02/2027,Dewi Anggraini
+DEAL-0458,PT. ADARO ENERGY,Custom App Dev,157,1148000000,Closed Won,2026-04-25,Gilang Ramadhan
+DEAL-0459,PT Telkom Indonesia,Cloud Migration,96,754000000,Closed Won,2026-03-28,Dewi Anggraini
+DEAL-0460,pt. indosat ooredoo,ERP Implementation,219,1778000000,Closed Won,2026-07-04,Hendra Wijaya
+DEAL-0461,PT Bank Mandiri,ERP Implementation,383,2968000000,Closed Won,2026-09-12,Gilang Ramadhan
+DEAL-0462,PT Indosat Ooredoo,ERP Implementation,419,3886000000,Closed Won,16/10/2026,Eko Nugroho
+DEAL-0463,PT Pertamina Persero,Cloud Migration,58,421000000,Negotiation,2027-01-30,Hendra Wijaya
+DEAL-0464,PT Mayora Indah,Cloud Migration,179,1239000000,Closed Won,09/01/2026,Citra Lestari
+DEAL-0465,PT XL Axiata,Managed Services,73,418000000,Closed Won,2026-06-15,Dewi Anggraini
+DEAL-0466,PT Garudafood Putra Putri,ERP Implementation,391,3322000000,Closed Won,2026-08-05,Andi Pratama
+DEAL-0467,PT Mitra Adiperkasa,ERP Implementation,140,1250000000,Closed Won,2026-03-21,Farah Hidayati
+DEAL-0468,PT Bank Central Asia,Cloud Migration,51,417000000,Closed Won,2026-01-12,Farah Hidayati
+DEAL-0469,PT Mitra Adiperkasa,Cloud Migration,94,690000000,Closed Won,14/08/2026,Budi Santoso
+DEAL-0470,PT Indosat Ooredoo,Custom App Dev,113,893000000,Proposal,2027-02-13,Dewi Anggraini
+DEAL-0471,PT Kalbe Farma,Managed Services,215,1443000000,Closed Won,16/07/2026,Budi Santoso
+DEAL-0472,PT Garudafood Putra Putri,Custom App Dev,73,502000000,Closed Won,2026-08-27,Eko Nugroho
+DEAL-0473,PT.  Unilever Indonesia.,Managed Services,149,886000000,Closed Won,23/02/2026,Gilang Ramadhan
+DEAL-0474,PT. SEMEN INDONESIA,Custom App Dev,224,1794000000,Closed Won,2026-09-09,Budi Santoso
+DEAL-0475,PT Bank Mandiri,Custom App Dev,134,1092000000,Closed Won,19/08/2026,Eko Nugroho
+DEAL-0476,PT Bukit Asam,Custom App Dev,181,1236000000,Closed Won,2026-09-13,Dewi Anggraini
+DEAL-0477,PT Indosat Ooredoo,ERP Implementation,272,2426000000,Closed Won,2026-09-27,Farah Hidayati
+DEAL-0478,PT Indosat Ooredoo,Custom App Dev,61,470000000,Closed Won,2025-12-31,Gilang Ramadhan
+DEAL-0479,PT Bank Mandiri,Cloud Migration,99,765000000,Closed Won,12/07/2026,Citra Lestari
+DEAL-0480,PT.  Bukit Asam.,ERP Implementation,178,1403000000,Closed Won,2026-02-08,Andi Pratama
+DEAL-0481,PT Bank Mandiri,Custom App Dev,124,832000000,Closed Won,2026-01-26,Dewi Anggraini
+DEAL-0482,PT Sinar Mas Agro,ERP Implementation,171,1385000000,Closed Won,29/08/2026,Budi Santoso
+DEAL-0483,PT Bukit Asam,Cloud Migration,84,632000000,Closed Won,30/06/2026,Farah Hidayati
+DEAL-0484,PT Garudafood Putra Putri,ERP Implementation,343,2772000000,Closed Won,2026-07-26,Farah Hidayati
+DEAL-0485,PT.  Garudafood Putra Putri.,Managed Services,164,943000000,Closed Won,2026-01-26,Eko Nugroho
+DEAL-0486,PT. INDOFOOD SUKSES MAKMUR,Custom App Dev,131,1087000000,Closed Won,31/12/2025,Citra Lestari
+DEAL-0487,pt. bank mandiri,Custom App Dev,189,1479000000,Closed Won,2026-03-09,Andi Pratama
+DEAL-0488,PT.  Kalbe Farma.,Cloud Migration,165,1093000000,Negotiation,05/01/2027,Farah Hidayati
+DEAL-0489,pt. jasa marga,Cloud Migration,79,628000000,Proposal,2027-02-09,Budi Santoso
+DEAL-0490,PT. ASTRA INTERNATIONAL,ERP Implementation,383,2985000000,Closed Won,13/07/2026,Hendra Wijaya
+DEAL-0491,PT. JASA MARGA,ERP Implementation,367,3475000000,Closed Won,12/09/2026,Farah Hidayati
+DEAL-0492,PT Siloam Hospitals,Cloud Migration,139,970000000,Closed Won,2026-06-19,Andi Pratama
+DEAL-0493,PT Mayora Indah,Managed Services,61,310000000,Closed Won,2026-08-11,Farah Hidayati
+DEAL-0494,PT. XL AXIATA,Cloud Migration,112,754000000,Closed Won,2026-03-23,Gilang Ramadhan
+DEAL-0495,PT Bank Mandiri,Managed Services,107,651000000,Closed Won,2026-04-05,Gilang Ramadhan
+DEAL-0496,PT Mayora Indah,Managed Services,204,1023000000,Closed Won,19/02/2026,Citra Lestari
+DEAL-0497,PT Bank Mandiri,Cloud Migration,99,656000000,Closed Won,2026-07-14,Citra Lestari
+DEAL-0498,PT. SEMEN INDONESIA,Managed Services,134,872000000,Closed Won,2026-06-16,Budi Santoso
+DEAL-0499,PT Siloam Hospitals,ERP Implementation,330,2491000000,Closed Won,10/09/2026,Dewi Anggraini
+DEAL-0500,PT Jasa Marga,Custom App Dev,206,1402000000,Closed Won,09/07/2026,Andi Pratama
