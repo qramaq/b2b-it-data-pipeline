@@ -1,0 +1,5 @@
+rate_card_id,service_line,daily_cost_rate_idr,target_gross_margin_pct,min_acceptable_margin_pct,effective_date,currency
+RC-001,ERP Implementation,5000000,35.0,15.0,2026-01-01,IDR
+RC-002,Custom App Dev,4200000,38.0,15.0,2026-01-01,IDR
+RC-003,Cloud Migration,4000000,38.0,15.0,2026-01-01,IDR
+RC-004,Managed Services,3200000,40.0,15.0,2026-01-01,IDR

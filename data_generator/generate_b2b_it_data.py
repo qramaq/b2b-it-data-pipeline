@@ -1,9 +1,10 @@
 """
 Synthetic B2B IT Enterprise Data Generator.
 
-Generates two realistic enterprise CSV datasets in data/raw/:
+Generates three realistic enterprise CSV datasets in data/raw/:
   - crm_deals.csv (500 rows)
   - erp_billing_bast.csv (450 rows)
+  - service_rate_cards.csv (4 rows: COGS daily delivery cost rates & target gross margins)
 
 Intentionally injects realistic operational data issues:
   - ~5% orphan Closed Won deals in CRM with no matching deal_id in ERP (>30 days old)
@@ -40,6 +41,46 @@ SERVICE_LINE_CONFIG = {
     "Cloud Migration": {"min_md": 45, "max_md": 180, "rate_idr": (6_000_000, 8_200_000), "cash_days": (18, 42)},
     "Managed Services": {"min_md": 50, "max_md": 220, "rate_idr": (5_000_000, 7_000_000), "cash_days": (14, 34)},
 }
+
+# Standard internal delivery COGS per man-day (IDR) and target gross margin thresholds
+SERVICE_RATE_CARDS = [
+    {
+        "rate_card_id": "RC-001",
+        "service_line": "ERP Implementation",
+        "daily_cost_rate_idr": 5_000_000,
+        "target_gross_margin_pct": 35.0,
+        "min_acceptable_margin_pct": 15.0,
+        "effective_date": "2026-01-01",
+        "currency": "IDR",
+    },
+    {
+        "rate_card_id": "RC-002",
+        "service_line": "Custom App Dev",
+        "daily_cost_rate_idr": 4_200_000,
+        "target_gross_margin_pct": 38.0,
+        "min_acceptable_margin_pct": 15.0,
+        "effective_date": "2026-01-01",
+        "currency": "IDR",
+    },
+    {
+        "rate_card_id": "RC-003",
+        "service_line": "Cloud Migration",
+        "daily_cost_rate_idr": 4_000_000,
+        "target_gross_margin_pct": 38.0,
+        "min_acceptable_margin_pct": 15.0,
+        "effective_date": "2026-01-01",
+        "currency": "IDR",
+    },
+    {
+        "rate_card_id": "RC-004",
+        "service_line": "Managed Services",
+        "daily_cost_rate_idr": 3_200_000,
+        "target_gross_margin_pct": 40.0,
+        "min_acceptable_margin_pct": 15.0,
+        "effective_date": "2026-01-01",
+        "currency": "IDR",
+    },
+]
 
 CANONICAL_CLIENTS = [
     "PT Astra International",
@@ -510,12 +551,34 @@ def generate_datasets(output_dir: Path) -> tuple[Path, Path]:
     return crm_path, erp_path
 
 
+def generate_rate_cards(output_dir: Path) -> Path:
+    """Write standardized COGS daily delivery cost rates and target margins per service line."""
+    output_dir.mkdir(parents=True, exist_ok=True)
+    rate_card_path = output_dir / "service_rate_cards.csv"
+    fields = [
+        "rate_card_id",
+        "service_line",
+        "daily_cost_rate_idr",
+        "target_gross_margin_pct",
+        "min_acceptable_margin_pct",
+        "effective_date",
+        "currency",
+    ]
+    with rate_card_path.open("w", newline="", encoding="utf-8") as f:
+        writer = csv.DictWriter(f, fieldnames=fields)
+        writer.writeheader()
+        writer.writerows(SERVICE_RATE_CARDS)
+    return rate_card_path
+
+
 def main() -> None:
     project_root = Path(__file__).resolve().parents[1]
     raw_dir = project_root / "data" / "raw"
     crm_path, erp_path = generate_datasets(raw_dir)
+    rate_card_path = generate_rate_cards(raw_dir)
     print(f"[OK] Generated CRM deals dataset: {crm_path} ({CRM_ROW_COUNT} rows)")
     print(f"[OK] Generated ERP billing/BAST dataset: {erp_path} ({ERP_ROW_COUNT} rows)")
+    print(f"[OK] Generated Service Rate Cards dataset: {rate_card_path} ({len(SERVICE_RATE_CARDS)} rows)")
 
 
 if __name__ == "__main__":

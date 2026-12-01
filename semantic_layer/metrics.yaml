@@ -1,4 +1,4 @@
-version: "1.0.0"
+version: "1.1.0"
 domain: "B2B IT Revenue & Operations"
 owner: "Data & Analytics Engineering"
 currency: "IDR"
@@ -7,6 +7,7 @@ governance:
   leakage_grace_days: 30
   service_line_overrun_threshold_pct: 25.0
   client_severe_overrun_threshold_pct: 30.0
+  margin_erosion_threshold_pct: 15.0
   premature_billing_sop_threshold_count: 5
   bast_to_cash_warning_days: 45.0
   quarantine_rate_warning_pct: 5.0
@@ -59,3 +60,23 @@ metrics:
       - "payment_status = 'Paid'"
       - "bast_date IS NOT NULL"
       - "paid_date IS NOT NULL"
+
+  actual_delivery_cost_idr:
+    display_name: "Actual Delivery Cost (IDR)"
+    description: "Total internal delivery COGS calculated as actual_man_days * daily_cost_rate_idr."
+    unit: "IDR"
+    format: "currency_idr"
+    source_table: "silver_clean_projects"
+    grain: "invoice"
+    row_expression: "COALESCE(actual_man_days, 0) * daily_cost_rate_idr"
+    sql_expression: "COALESCE(SUM(COALESCE(actual_man_days, 0) * daily_cost_rate_idr), 0)"
+
+  actual_gross_margin_pct:
+    display_name: "Actual Gross Margin (%)"
+    description: "Gross margin percentage comparing recognized revenue against actual delivery cost."
+    unit: "percent"
+    format: "percentage_2dp"
+    source_table: "silver_clean_projects"
+    grain: "project_or_aggregate"
+    sql_expression: "ROUND(((recognized_revenue_idr - actual_delivery_cost_idr) * 100.0 / NULLIF(recognized_revenue_idr, 0)), 2)"
+    margin_erosion_threshold_pct: 15.0

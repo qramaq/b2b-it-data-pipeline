@@ -24,12 +24,13 @@ def run_pipeline() -> dict[str, int]:
     project_root = Path(__file__).resolve().parents[1]
     raw_crm = project_root / "data" / "raw" / "crm_deals.csv"
     raw_erp = project_root / "data" / "raw" / "erp_billing_bast.csv"
+    raw_rate_cards = project_root / "data" / "raw" / "service_rate_cards.csv"
     metrics_path = project_root / "semantic_layer" / "metrics.yaml"
     warehouse_dir = project_root / "warehouse"
     warehouse_dir.mkdir(parents=True, exist_ok=True)
     db_path = warehouse_dir / "b2b_it.duckdb"
 
-    if not raw_crm.exists() or not raw_erp.exists():
+    if not raw_crm.exists() or not raw_erp.exists() or not raw_rate_cards.exists():
         raise FileNotFoundError(
             "Raw CSV files not found in data/raw/. Run data_generator/generate_b2b_it_data.py first."
         )
@@ -41,10 +42,14 @@ def run_pipeline() -> dict[str, int]:
     leakage_grace_days = int(gov["leakage_grace_days"])
     service_line_overrun_threshold = float(gov["service_line_overrun_threshold_pct"])
     client_severe_overrun_threshold = float(gov["client_severe_overrun_threshold_pct"])
+    margin_erosion_threshold = float(gov["margin_erosion_threshold_pct"])
 
     recognized_revenue_expr = metrics["recognized_revenue_idr"]["sql_expression"]
     bast_to_cash_expr = metrics["bast_to_cash_days"]["sql_expression"]
     overrun_rate_expr = metrics["man_days_overrun_rate"]["sql_expression"]
+    delivery_cost_row_expr = metrics["actual_delivery_cost_idr"]["row_expression"]
+    delivery_cost_agg_expr = metrics["actual_delivery_cost_idr"]["sql_expression"]
+    gross_margin_expr = metrics["actual_gross_margin_pct"]["sql_expression"]
 
     con = duckdb.connect(str(db_path))
     try:
@@ -96,6 +101,7 @@ def run_pipeline() -> dict[str, int]:
         # ------------------------------------------------------------------
         crm_posix = raw_crm.as_posix()
         erp_posix = raw_erp.as_posix()
+        rate_cards_posix = raw_rate_cards.as_posix()
 
         con.execute(
             f"""
@@ -116,6 +122,17 @@ def run_pipeline() -> dict[str, int]:
                 ROW_NUMBER() OVER () AS _source_row_num,
                 CURRENT_TIMESTAMP AS _ingested_at
             FROM read_csv('{erp_posix}', header=true, all_varchar=true);
+            """
+        )
+
+        con.execute(
+            f"""
+            CREATE OR REPLACE TABLE bronze_rate_cards AS
+            SELECT
+                *,
+                ROW_NUMBER() OVER () AS _source_row_num,
+                CURRENT_TIMESTAMP AS _ingested_at
+            FROM read_csv('{rate_cards_posix}', header=true, all_varchar=true);
             """
         )
 
@@ -207,6 +224,68 @@ def run_pipeline() -> dict[str, int]:
             """
         )
 
+        con.execute(
+            """
+            CREATE OR REPLACE TEMP TABLE _staged_rate_cards AS
+            WITH evaluated AS (
+                SELECT
+                    *,
+                    ROW_NUMBER() OVER (PARTITION BY TRIM(service_line) ORDER BY _source_row_num) AS _rn,
+                    TRY_CAST(daily_cost_rate_idr AS BIGINT) AS parsed_daily_cost_rate_idr,
+                    TRY_CAST(target_gross_margin_pct AS DOUBLE) AS parsed_target_gross_margin_pct,
+                    TRY_CAST(min_acceptable_margin_pct AS DOUBLE) AS parsed_min_acceptable_margin_pct,
+                    parse_mixed_date(effective_date) AS parsed_effective_date
+                FROM bronze_rate_cards
+            )
+            SELECT
+                *,
+                array_to_string(
+                    list_filter(
+                        [
+                            CASE WHEN _rn > 1 THEN 'DUPLICATE_SERVICE_LINE_RATE_CARD' END,
+                            CASE
+                                WHEN parsed_daily_cost_rate_idr IS NULL OR parsed_daily_cost_rate_idr <= 0
+                                THEN 'INVALID_DAILY_COST_RATE'
+                            END,
+                            CASE
+                                WHEN parsed_target_gross_margin_pct IS NULL
+                                     OR parsed_target_gross_margin_pct <= 0
+                                     OR parsed_target_gross_margin_pct >= 100
+                                THEN 'INVALID_TARGET_MARGIN'
+                            END,
+                            CASE
+                                WHEN NULLIF(TRIM(effective_date), '') IS NOT NULL AND parsed_effective_date IS NULL
+                                THEN 'UNPARSEABLE_EFFECTIVE_DATE'
+                            END
+                        ],
+                        lambda x: x IS NOT NULL
+                    ),
+                    '; '
+                ) AS quarantine_reason
+            FROM evaluated;
+            """
+        )
+
+        # Clean Silver Rate Cards reference table
+        con.execute(
+            """
+            CREATE OR REPLACE TABLE silver_rate_cards AS
+            SELECT
+                TRIM(rate_card_id) AS rate_card_id,
+                TRIM(service_line) AS service_line,
+                parsed_daily_cost_rate_idr AS daily_cost_rate_idr,
+                ROUND(parsed_target_gross_margin_pct, 2) AS target_gross_margin_pct,
+                ROUND(COALESCE(parsed_min_acceptable_margin_pct, 15.0), 2) AS min_acceptable_margin_pct,
+                parsed_effective_date AS effective_date,
+                UPPER(TRIM(COALESCE(currency, 'IDR'))) AS currency,
+                _ingested_at,
+                CURRENT_TIMESTAMP AS _silver_loaded_at
+            FROM _staged_rate_cards
+            WHERE quarantine_reason = ''
+            ORDER BY rate_card_id;
+            """
+        )
+
         # Unified Silver Quarantine Table (never deletes invalid or duplicate data)
         con.execute(
             """
@@ -252,11 +331,33 @@ def run_pipeline() -> dict[str, int]:
                 _ingested_at,
                 CURRENT_TIMESTAMP AS _quarantined_at
             FROM _staged_erp
+            WHERE quarantine_reason <> ''
+
+            UNION ALL
+
+            SELECT
+                'bronze_rate_cards' AS source_table,
+                TRIM(rate_card_id) AS record_id,
+                NULL::VARCHAR AS deal_id,
+                quarantine_reason,
+                to_json({
+                    'rate_card_id': rate_card_id,
+                    'service_line': service_line,
+                    'daily_cost_rate_idr': daily_cost_rate_idr,
+                    'target_gross_margin_pct': target_gross_margin_pct,
+                    'min_acceptable_margin_pct': min_acceptable_margin_pct,
+                    'effective_date': effective_date,
+                    'currency': currency
+                }) AS raw_payload,
+                _ingested_at,
+                CURRENT_TIMESTAMP AS _quarantined_at
+            FROM _staged_rate_cards
             WHERE quarantine_reason <> '';
             """
         )
 
-        # Silver Clean Projects (standardized YYYY-MM-DD dates, normalized client_name, deduplicated left join)
+        # Silver Clean Projects (standardized YYYY-MM-DD dates, normalized client_name,
+        # deduplicated left join + Rate Card COGS & Project P&L profitability)
         con.execute(
             f"""
             CREATE OR REPLACE TABLE silver_clean_projects AS
@@ -289,40 +390,67 @@ def run_pipeline() -> dict[str, int]:
                     _ingested_at AS erp_ingested_at
                 FROM _staged_erp
                 WHERE quarantine_reason = ''
+            ),
+            joined_base AS (
+                SELECT
+                    c.deal_id,
+                    c.client_name,
+                    c.raw_client_name,
+                    c.service_line,
+                    c.estimated_man_days,
+                    c.deal_value_idr,
+                    c.deal_stage,
+                    c.closed_date,
+                    c.bde_owner,
+                    e.invoice_id,
+                    e.po_number,
+                    e.bast_status,
+                    e.bast_date,
+                    e.actual_man_days,
+                    e.billed_amount_idr,
+                    e.payment_status,
+                    e.paid_date,
+                    r.daily_cost_rate_idr,
+                    r.target_gross_margin_pct,
+                    CASE
+                        WHEN e.bast_status = 'Signed' THEN COALESCE(e.billed_amount_idr, 0)
+                        ELSE 0
+                    END::BIGINT AS recognized_revenue_idr,
+                    ({delivery_cost_row_expr})::BIGINT AS actual_delivery_cost_idr,
+                    CASE
+                        WHEN c.deal_stage = 'Closed Won'
+                             AND e.invoice_id IS NULL
+                             AND DATEDIFF('day', c.closed_date, CURRENT_DATE) > {leakage_grace_days}
+                        THEN TRUE
+                        ELSE FALSE
+                    END AS is_unbilled_leakage
+                FROM clean_crm c
+                LEFT JOIN clean_erp e
+                    ON c.deal_id = e.deal_id
+                LEFT JOIN silver_rate_cards r
+                    ON c.service_line = r.service_line
+            ),
+            with_pnl AS (
+                SELECT
+                    *,
+                    (recognized_revenue_idr - actual_delivery_cost_idr)::BIGINT AS gross_profit_idr,
+                    {gross_margin_expr} AS actual_gross_margin_pct
+                FROM joined_base
             )
             SELECT
-                c.deal_id,
-                c.client_name,
-                c.raw_client_name,
-                c.service_line,
-                c.estimated_man_days,
-                c.deal_value_idr,
-                c.deal_stage,
-                c.closed_date,
-                c.bde_owner,
-                e.invoice_id,
-                e.po_number,
-                e.bast_status,
-                e.bast_date,
-                e.actual_man_days,
-                e.billed_amount_idr,
-                e.payment_status,
-                e.paid_date,
+                *,
                 CASE
-                    WHEN c.deal_stage = 'Closed Won'
-                         AND e.invoice_id IS NULL
-                         AND DATEDIFF('day', c.closed_date, CURRENT_DATE) > {leakage_grace_days}
-                    THEN TRUE
-                    ELSE FALSE
-                END AS is_unbilled_leakage,
+                    WHEN actual_gross_margin_pct IS NOT NULL
+                         AND actual_gross_margin_pct < {margin_erosion_threshold}
+                    THEN 'MARGIN_EROSION_RISK'
+                    ELSE 'OK'
+                END AS margin_risk_flag,
                 CURRENT_TIMESTAMP AS _silver_loaded_at
-            FROM clean_crm c
-            LEFT JOIN clean_erp e
-                ON c.deal_id = e.deal_id;
+            FROM with_pnl;
             """
         )
 
-        # Row-conservation integrity check (zero silent data loss)
+        # Row-conservation integrity check (zero silent data loss across all Bronze sources)
         reconciliation = con.execute(
             """
             SELECT
@@ -331,18 +459,22 @@ def run_pipeline() -> dict[str, int]:
                 (SELECT COUNT(*) FROM silver_quarantine WHERE source_table = 'bronze_crm_deals') AS quar_crm,
                 (SELECT COUNT(*) FROM bronze_erp_billing) AS bronze_erp,
                 (SELECT COUNT(*) FROM _staged_erp WHERE quarantine_reason = '') AS clean_erp,
-                (SELECT COUNT(*) FROM silver_quarantine WHERE source_table = 'bronze_erp_billing') AS quar_erp
+                (SELECT COUNT(*) FROM silver_quarantine WHERE source_table = 'bronze_erp_billing') AS quar_erp,
+                (SELECT COUNT(*) FROM bronze_rate_cards) AS bronze_rc,
+                (SELECT COUNT(*) FROM silver_rate_cards) AS clean_rc,
+                (SELECT COUNT(*) FROM silver_quarantine WHERE source_table = 'bronze_rate_cards') AS quar_rc
             """
         ).fetchone()
         assert reconciliation is not None
-        b_crm, c_crm, q_crm, b_erp, c_erp, q_erp = reconciliation
-        if b_crm != c_crm + q_crm or b_erp != c_erp + q_erp:
+        b_crm, c_crm, q_crm, b_erp, c_erp, q_erp, b_rc, c_rc, q_rc = reconciliation
+        if b_crm != c_crm + q_crm or b_erp != c_erp + q_erp or b_rc != c_rc + q_rc:
             raise RuntimeError(
-                f"Row conservation violation! CRM: {b_crm} != {c_crm}+{q_crm}; ERP: {b_erp} != {c_erp}+{q_erp}"
+                f"Row conservation violation! CRM: {b_crm}!={c_crm}+{q_crm}; "
+                f"ERP: {b_erp}!={c_erp}+{q_erp}; RateCards: {b_rc}!={c_rc}+{q_rc}"
             )
 
         # ------------------------------------------------------------------
-        # 3. GOLD LAYER: Semantic-Layer Aggregations
+        # 3. GOLD LAYER: Semantic-Layer Aggregations (Revenue + P&L)
         # ------------------------------------------------------------------
         con.execute(
             f"""
@@ -389,28 +521,67 @@ def run_pipeline() -> dict[str, int]:
                 SELECT
                     service_line,
                     ({recognized_revenue_expr})::BIGINT AS recognized_revenue_idr,
+                    ({delivery_cost_agg_expr})::BIGINT AS actual_delivery_cost_idr,
                     {bast_to_cash_expr} AS bast_to_cash_days
                 FROM silver_clean_projects
                 GROUP BY service_line
+            ),
+            combined AS (
+                SELECT
+                    d.service_line,
+                    d.total_deals,
+                    d.closed_won_deals,
+                    d.billed_deals,
+                    d.unbilled_leakage_deals,
+                    i.recognized_revenue_idr,
+                    d.unbilled_revenue_leakage_idr,
+                    r.daily_cost_rate_idr,
+                    r.target_gross_margin_pct,
+                    i.actual_delivery_cost_idr,
+                    (i.recognized_revenue_idr - i.actual_delivery_cost_idr)::BIGINT AS gross_profit_idr,
+                    d.total_estimated_man_days,
+                    d.total_actual_man_days,
+                    d.man_days_overrun_rate,
+                    i.bast_to_cash_days
+                FROM service_deal_agg d
+                JOIN service_invoice_agg i
+                    ON d.service_line = i.service_line
+                JOIN silver_rate_cards r
+                    ON d.service_line = r.service_line
+            ),
+            with_margin AS (
+                SELECT
+                    *,
+                    {gross_margin_expr} AS actual_gross_margin_pct
+                FROM combined
             )
             SELECT
-                d.service_line,
-                d.total_deals,
-                d.closed_won_deals,
-                d.billed_deals,
-                d.unbilled_leakage_deals,
-                i.recognized_revenue_idr,
-                d.unbilled_revenue_leakage_idr,
-                d.total_estimated_man_days,
-                d.total_actual_man_days,
-                d.man_days_overrun_rate,
-                i.bast_to_cash_days,
-                (d.man_days_overrun_rate > {service_line_overrun_threshold}) AS overrun_anomaly_flag,
+                service_line,
+                total_deals,
+                closed_won_deals,
+                billed_deals,
+                unbilled_leakage_deals,
+                recognized_revenue_idr,
+                unbilled_revenue_leakage_idr,
+                daily_cost_rate_idr,
+                target_gross_margin_pct,
+                actual_delivery_cost_idr,
+                gross_profit_idr,
+                actual_gross_margin_pct,
+                total_estimated_man_days,
+                total_actual_man_days,
+                man_days_overrun_rate,
+                bast_to_cash_days,
+                (man_days_overrun_rate > {service_line_overrun_threshold}) AS overrun_anomaly_flag,
+                (actual_gross_margin_pct IS NOT NULL AND actual_gross_margin_pct < {margin_erosion_threshold}) AS margin_erosion_flag,
+                CASE
+                    WHEN actual_gross_margin_pct IS NOT NULL AND actual_gross_margin_pct < {margin_erosion_threshold}
+                    THEN 'MARGIN_EROSION_RISK'
+                    ELSE 'OK'
+                END AS margin_risk_flag,
                 CURRENT_TIMESTAMP AS _gold_loaded_at
-            FROM service_deal_agg d
-            JOIN service_invoice_agg i
-                ON d.service_line = i.service_line
-            ORDER BY i.recognized_revenue_idr DESC;
+            FROM with_margin
+            ORDER BY recognized_revenue_idr DESC;
             """
         )
 
@@ -457,28 +628,66 @@ def run_pipeline() -> dict[str, int]:
                 SELECT
                     client_name,
                     ({recognized_revenue_expr})::BIGINT AS recognized_revenue_idr,
+                    ({delivery_cost_agg_expr})::BIGINT AS actual_delivery_cost_idr,
                     {bast_to_cash_expr} AS bast_to_cash_days
                 FROM silver_clean_projects
                 GROUP BY client_name
+            ),
+            combined AS (
+                SELECT
+                    d.client_name,
+                    d.total_deals,
+                    d.closed_won_deals,
+                    i.recognized_revenue_idr,
+                    d.unbilled_revenue_leakage_idr,
+                    d.unbilled_leakage_deal_count,
+                    i.actual_delivery_cost_idr,
+                    (i.recognized_revenue_idr - i.actual_delivery_cost_idr)::BIGINT AS gross_profit_idr,
+                    d.total_estimated_man_days,
+                    d.total_actual_man_days,
+                    d.man_days_overrun_rate,
+                    i.bast_to_cash_days
+                FROM client_deal_agg d
+                JOIN client_invoice_agg i
+                    ON d.client_name = i.client_name
+            ),
+            with_margin AS (
+                SELECT
+                    *,
+                    {gross_margin_expr} AS actual_gross_margin_pct
+                FROM combined
+            ),
+            with_flags AS (
+                SELECT
+                    *,
+                    (man_days_overrun_rate > {client_severe_overrun_threshold}) AS has_severe_overrun,
+                    (unbilled_revenue_leakage_idr > 0) AS has_unbilled_leakage,
+                    (actual_gross_margin_pct IS NOT NULL AND actual_gross_margin_pct < {margin_erosion_threshold}) AS has_margin_erosion
+                FROM with_margin
             )
             SELECT
-                d.client_name,
-                d.total_deals,
-                d.closed_won_deals,
-                i.recognized_revenue_idr,
-                d.unbilled_revenue_leakage_idr,
-                d.unbilled_leakage_deal_count,
-                d.total_estimated_man_days,
-                d.total_actual_man_days,
-                d.man_days_overrun_rate,
-                i.bast_to_cash_days,
-                (d.man_days_overrun_rate > {client_severe_overrun_threshold}) AS has_severe_overrun,
-                (d.unbilled_revenue_leakage_idr > 0) AS has_unbilled_leakage,
+                client_name,
+                total_deals,
+                closed_won_deals,
+                recognized_revenue_idr,
+                unbilled_revenue_leakage_idr,
+                unbilled_leakage_deal_count,
+                actual_delivery_cost_idr,
+                gross_profit_idr,
+                actual_gross_margin_pct,
+                total_estimated_man_days,
+                total_actual_man_days,
+                man_days_overrun_rate,
+                bast_to_cash_days,
+                has_severe_overrun,
+                has_unbilled_leakage,
+                has_margin_erosion,
                 CASE
-                    WHEN d.man_days_overrun_rate > {client_severe_overrun_threshold}
-                         AND d.unbilled_revenue_leakage_idr > 0 THEN 'CRITICAL'
-                    WHEN d.man_days_overrun_rate > {client_severe_overrun_threshold}
-                         OR d.unbilled_revenue_leakage_idr > 0 THEN 'HIGH'
+                    WHEN (has_severe_overrun AND has_unbilled_leakage)
+                         OR (has_margin_erosion AND (has_severe_overrun OR has_unbilled_leakage))
+                    THEN 'CRITICAL'
+                    WHEN has_severe_overrun OR has_unbilled_leakage OR has_margin_erosion
+                    THEN 'HIGH'
                     ELSE 'NORMAL'
                 END AS risk_level,
                 COALESCE(
@@ -486,14 +695,9 @@ def run_pipeline() -> dict[str, int]:
                         array_to_string(
                             list_filter(
                                 [
-                                    CASE
-                                        WHEN d.man_days_overrun_rate > {client_severe_overrun_threshold}
-                                        THEN 'SEVERE_MAN_DAYS_OVERRUN'
-                                    END,
-                                    CASE
-                                        WHEN d.unbilled_revenue_leakage_idr > 0
-                                        THEN 'UNBILLED_DEAL_LEAKAGE'
-                                    END
+                                    CASE WHEN has_severe_overrun THEN 'SEVERE_MAN_DAYS_OVERRUN' END,
+                                    CASE WHEN has_unbilled_leakage THEN 'UNBILLED_DEAL_LEAKAGE' END,
+                                    CASE WHEN has_margin_erosion THEN 'MARGIN_EROSION_RISK' END
                                 ],
                                 lambda x: x IS NOT NULL
                             ),
@@ -504,19 +708,20 @@ def run_pipeline() -> dict[str, int]:
                     'NONE'
                 ) AS risk_flags,
                 CURRENT_TIMESTAMP AS _gold_loaded_at
-            FROM client_deal_agg d
-            JOIN client_invoice_agg i
-                ON d.client_name = i.client_name
+            FROM with_flags
             ORDER BY
                 CASE risk_level WHEN 'CRITICAL' THEN 1 WHEN 'HIGH' THEN 2 ELSE 3 END,
-                d.unbilled_revenue_leakage_idr DESC,
-                d.man_days_overrun_rate DESC;
+                has_margin_erosion DESC,
+                unbilled_revenue_leakage_idr DESC,
+                man_days_overrun_rate DESC;
             """
         )
 
         tables = [
             "bronze_crm_deals",
             "bronze_erp_billing",
+            "bronze_rate_cards",
+            "silver_rate_cards",
             "silver_clean_projects",
             "silver_quarantine",
             "gold_service_line_summary",

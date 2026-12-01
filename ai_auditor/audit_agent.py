@@ -2,11 +2,11 @@
 Self-Auditing AI & Statistical Governance Agent.
 
 Reads Gold tables, Silver Quarantine metrics, and semantic_layer/metrics.yaml
-from warehouse/b2b_it.duckdb, detects SOP violations and statistical anomalies,
-generates reports/daily_audit_report.md (using google-genai if GEMINI_API_KEY
-is configured, with a deterministic executive fallback), and runs a strict
-programmatic Verification Guardrail against DuckDB before appending
-VERIFICATION_STATUS: PASSED or FAILED.
+from warehouse/b2b_it.duckdb, detects SOP violations, margin erosion (<15% GM),
+and statistical anomalies, generates reports/daily_audit_report.md (using
+google-genai if GEMINI_API_KEY is configured, with a deterministic executive
+fallback), and runs a strict programmatic Verification Guardrail against DuckDB
+before appending VERIFICATION_STATUS: PASSED or FAILED.
 """
 
 from __future__ import annotations
@@ -30,15 +30,20 @@ def load_semantic_layer(metrics_path: Path) -> dict[str, Any]:
 
 
 def fmt_idr(amount: int | float) -> str:
-    return f"Rp {int(round(amount)):,}"
+    val = int(round(amount))
+    if val < 0:
+        return f"-Rp {abs(val):,}"
+    return f"Rp {val:,}"
 
 
 def fetch_ground_truth(db_path: Path, semantic_cfg: dict[str, Any]) -> dict[str, Any]:
-    """Query DuckDB directly for all executive KPIs, Gold tables, and Quarantine stats."""
+    """Query DuckDB directly for all executive KPIs, P&L profitability, Gold tables, and Quarantine stats."""
     metrics = semantic_cfg["metrics"]
     recognized_expr = metrics["recognized_revenue_idr"]["sql_expression"]
     bast_to_cash_expr = metrics["bast_to_cash_days"]["sql_expression"]
     overrun_expr = metrics["man_days_overrun_rate"]["sql_expression"]
+    delivery_cost_expr = metrics["actual_delivery_cost_idr"]["sql_expression"]
+    gross_margin_expr = metrics["actual_gross_margin_pct"]["sql_expression"]
 
     con = duckdb.connect(str(db_path), read_only=True)
     try:
@@ -47,6 +52,8 @@ def fetch_ground_truth(db_path: Path, semantic_cfg: dict[str, Any]) -> dict[str,
         for tbl in [
             "bronze_crm_deals",
             "bronze_erp_billing",
+            "bronze_rate_cards",
+            "silver_rate_cards",
             "silver_clean_projects",
             "silver_quarantine",
             "gold_service_line_summary",
@@ -54,7 +61,7 @@ def fetch_ground_truth(db_path: Path, semantic_cfg: dict[str, Any]) -> dict[str,
         ]:
             table_counts[tbl] = int(con.execute(f"SELECT COUNT(*) FROM {tbl}").fetchone()[0])
 
-        # Overall Executive KPIs computed directly from Silver/Gold via semantic layer
+        # Overall Executive KPIs + P&L computed directly from Silver via semantic layer
         exec_row = con.execute(
             f"""
             WITH deal_grain AS (
@@ -84,19 +91,42 @@ def fetch_ground_truth(db_path: Path, semantic_cfg: dict[str, Any]) -> dict[str,
             invoice_totals AS (
                 SELECT
                     ({recognized_expr})::BIGINT AS recognized_revenue_idr,
+                    ({delivery_cost_expr})::BIGINT AS actual_delivery_cost_idr,
                     {bast_to_cash_expr} AS bast_to_cash_days
                 FROM silver_clean_projects
+            ),
+            pnl_totals AS (
+                SELECT
+                    recognized_revenue_idr,
+                    actual_delivery_cost_idr,
+                    (recognized_revenue_idr - actual_delivery_cost_idr)::BIGINT AS gross_profit_idr,
+                    {gross_margin_expr} AS actual_gross_margin_pct,
+                    bast_to_cash_days
+                FROM invoice_totals
             )
             SELECT
-                i.recognized_revenue_idr,
+                p.recognized_revenue_idr,
                 d.unbilled_revenue_leakage_idr,
                 d.unbilled_leakage_deal_count,
                 d.man_days_overrun_rate,
-                i.bast_to_cash_days
-            FROM invoice_totals i
+                p.bast_to_cash_days,
+                p.actual_delivery_cost_idr,
+                p.gross_profit_idr,
+                p.actual_gross_margin_pct
+            FROM pnl_totals p
             CROSS JOIN deal_totals d;
             """
         ).fetchone()
+
+        margin_erosion_projects_count = int(
+            con.execute(
+                """
+                SELECT COUNT(DISTINCT deal_id)
+                FROM silver_clean_projects
+                WHERE margin_risk_flag = 'MARGIN_EROSION_RISK'
+                """
+            ).fetchone()[0]
+        )
 
         # Quarantine breakdown
         quar_reasons_rows = con.execute(
@@ -131,7 +161,7 @@ def fetch_ground_truth(db_path: Path, semantic_cfg: dict[str, Any]) -> dict[str,
             ).fetchone()[0]
         )
 
-        # Gold Service Line Summary
+        # Gold Service Line Summary (including P&L & Margin Risk)
         sl_rows = con.execute(
             """
             SELECT
@@ -142,11 +172,18 @@ def fetch_ground_truth(db_path: Path, semantic_cfg: dict[str, Any]) -> dict[str,
                 unbilled_leakage_deals,
                 recognized_revenue_idr,
                 unbilled_revenue_leakage_idr,
+                daily_cost_rate_idr,
+                target_gross_margin_pct,
+                actual_delivery_cost_idr,
+                gross_profit_idr,
+                actual_gross_margin_pct,
                 total_estimated_man_days,
                 total_actual_man_days,
                 man_days_overrun_rate,
                 bast_to_cash_days,
-                overrun_anomaly_flag
+                overrun_anomaly_flag,
+                margin_erosion_flag,
+                margin_risk_flag
             FROM gold_service_line_summary
             ORDER BY recognized_revenue_idr DESC;
             """
@@ -161,16 +198,23 @@ def fetch_ground_truth(db_path: Path, semantic_cfg: dict[str, Any]) -> dict[str,
                 "unbilled_leakage_deals": int(r[4]),
                 "recognized_revenue_idr": int(r[5]),
                 "unbilled_revenue_leakage_idr": int(r[6]),
-                "total_estimated_man_days": int(r[7]),
-                "total_actual_man_days": int(r[8]),
-                "man_days_overrun_rate": round(float(r[9]), 2),
-                "bast_to_cash_days": round(float(r[10]), 2),
-                "overrun_anomaly_flag": bool(r[11]),
+                "daily_cost_rate_idr": int(r[7]),
+                "target_gross_margin_pct": round(float(r[8]), 2),
+                "actual_delivery_cost_idr": int(r[9]),
+                "gross_profit_idr": int(r[10]),
+                "actual_gross_margin_pct": round(float(r[11]), 2) if r[11] is not None else 0.0,
+                "total_estimated_man_days": int(r[12]),
+                "total_actual_man_days": int(r[13]),
+                "man_days_overrun_rate": round(float(r[14]), 2),
+                "bast_to_cash_days": round(float(r[15]), 2),
+                "overrun_anomaly_flag": bool(r[16]),
+                "margin_erosion_flag": bool(r[17]),
+                "margin_risk_flag": str(r[18]),
             }
             for r in sl_rows
         ]
 
-        # Gold Client Risk Summary
+        # Gold Client Risk Summary (including P&L & Margin Risk)
         client_rows = con.execute(
             """
             SELECT
@@ -180,15 +224,20 @@ def fetch_ground_truth(db_path: Path, semantic_cfg: dict[str, Any]) -> dict[str,
                 recognized_revenue_idr,
                 unbilled_revenue_leakage_idr,
                 unbilled_leakage_deal_count,
+                actual_delivery_cost_idr,
+                gross_profit_idr,
+                actual_gross_margin_pct,
                 man_days_overrun_rate,
                 bast_to_cash_days,
                 has_severe_overrun,
                 has_unbilled_leakage,
+                has_margin_erosion,
                 risk_level,
                 risk_flags
             FROM gold_client_risk_summary
             ORDER BY
                 CASE risk_level WHEN 'CRITICAL' THEN 1 WHEN 'HIGH' THEN 2 ELSE 3 END,
+                has_margin_erosion DESC,
                 unbilled_revenue_leakage_idr DESC,
                 man_days_overrun_rate DESC;
             """
@@ -202,17 +251,23 @@ def fetch_ground_truth(db_path: Path, semantic_cfg: dict[str, Any]) -> dict[str,
                 "recognized_revenue_idr": int(r[3]),
                 "unbilled_revenue_leakage_idr": int(r[4]),
                 "unbilled_leakage_deal_count": int(r[5]),
-                "man_days_overrun_rate": round(float(r[6]), 2),
-                "bast_to_cash_days": round(float(r[7]), 2),
-                "has_severe_overrun": bool(r[8]),
-                "has_unbilled_leakage": bool(r[9]),
-                "risk_level": r[10],
-                "risk_flags": r[11],
+                "actual_delivery_cost_idr": int(r[6]),
+                "gross_profit_idr": int(r[7]),
+                "actual_gross_margin_pct": round(float(r[8]), 2) if r[8] is not None else 0.0,
+                "man_days_overrun_rate": round(float(r[9]), 2),
+                "bast_to_cash_days": round(float(r[10]), 2),
+                "has_severe_overrun": bool(r[11]),
+                "has_unbilled_leakage": bool(r[12]),
+                "has_margin_erosion": bool(r[13]),
+                "risk_level": r[14],
+                "risk_flags": r[15],
             }
             for r in client_rows
         ]
 
         flagged_clients = [c for c in clients if c["risk_level"] in ("CRITICAL", "HIGH")]
+        margin_erosion_clients = [c for c in clients if c["has_margin_erosion"]]
+
         erp_quarantine_count = int(
             con.execute(
                 "SELECT COUNT(*) FROM silver_quarantine WHERE source_table = 'bronze_erp_billing'"
@@ -226,6 +281,9 @@ def fetch_ground_truth(db_path: Path, semantic_cfg: dict[str, Any]) -> dict[str,
             "table_counts": table_counts,
             "executive_kpis": {
                 "recognized_revenue_idr": int(exec_row[0]),
+                "actual_delivery_cost_idr": int(exec_row[5]),
+                "gross_profit_idr": int(exec_row[6]),
+                "actual_gross_margin_pct": round(float(exec_row[7]), 2),
                 "unbilled_revenue_leakage_idr": int(exec_row[1]),
                 "unbilled_leakage_deal_count": int(exec_row[2]),
                 "man_days_overrun_rate": round(float(exec_row[3]), 2),
@@ -235,6 +293,8 @@ def fetch_ground_truth(db_path: Path, semantic_cfg: dict[str, Any]) -> dict[str,
                 "duplicate_invoice_count": duplicate_invoice_count,
                 "erp_quarantine_rate_pct": erp_quarantine_rate_pct,
                 "flagged_high_risk_clients": len(flagged_clients),
+                "margin_erosion_clients_count": len(margin_erosion_clients),
+                "margin_erosion_projects_count": margin_erosion_projects_count,
             },
             "quarantine_breakdown": [
                 {"source_table": r[0], "quarantine_reason": r[1], "record_count": int(r[2])}
@@ -242,6 +302,7 @@ def fetch_ground_truth(db_path: Path, semantic_cfg: dict[str, Any]) -> dict[str,
             ],
             "service_lines": service_lines,
             "flagged_clients": flagged_clients,
+            "margin_erosion_clients": margin_erosion_clients,
             "total_clients": len(clients),
         }
     finally:
@@ -251,9 +312,10 @@ def fetch_ground_truth(db_path: Path, semantic_cfg: dict[str, Any]) -> dict[str,
 def detect_anomalies_and_violations(
     truth: dict[str, Any], semantic_cfg: dict[str, Any]
 ) -> list[dict[str, str]]:
-    """Detect SOP violations and statistical anomalies using semantic_layer governance rules."""
+    """Detect SOP violations, severe margin erosion (<15% GM), and statistical anomalies."""
     gov = semantic_cfg["governance"]
     sl_overrun_thresh = float(gov["service_line_overrun_threshold_pct"])
+    margin_thresh = float(gov["margin_erosion_threshold_pct"])
     premature_thresh = int(gov["premature_billing_sop_threshold_count"])
     cash_warn_days = float(gov["bast_to_cash_warning_days"])
     quar_warn_pct = float(gov["quarantine_rate_warning_pct"])
@@ -261,7 +323,42 @@ def detect_anomalies_and_violations(
     findings: list[dict[str, str]] = []
     kpis = truth["executive_kpis"]
 
-    # 1. Service Line Man-Days Overrun > 25%
+    # 1. Service Line Margin Erosion (<15% Gross Margin) driven by Man-Days Overrun
+    for sl in truth["service_lines"]:
+        if sl["margin_erosion_flag"]:
+            findings.append(
+                {
+                    "severity": "CRITICAL",
+                    "category": "Service-Line Margin Erosion (MARGIN_EROSION_RISK)",
+                    "detail": (
+                        f"Service line **{sl['service_line']}** fell to **{sl['actual_gross_margin_pct']:.2f}%** "
+                        f"gross margin (floor: <{margin_thresh:.2f}%, target: {sl['target_gross_margin_pct']:.2f}%), "
+                        f"generating only **{fmt_idr(sl['gross_profit_idr'])}** gross profit on "
+                        f"**{fmt_idr(sl['recognized_revenue_idr'])}** recognized revenue due to "
+                        f"**{sl['man_days_overrun_rate']:.2f}%** man-days overrun."
+                    ),
+                }
+            )
+
+    # 2. Client-Level Margin Erosion (<15% Gross Margin)
+    if truth["margin_erosion_clients"]:
+        client_summaries = "; ".join(
+            f"{c['client_name']} ({c['actual_gross_margin_pct']:.2f}% GM, {c['man_days_overrun_rate']:.2f}% overrun)"
+            for c in truth["margin_erosion_clients"]
+        )
+        findings.append(
+            {
+                "severity": "CRITICAL",
+                "category": "Client Margin Erosion (MARGIN_EROSION_RISK)",
+                "detail": (
+                    f"**{len(truth['margin_erosion_clients'])}** enterprise client(s) breached the "
+                    f"<{margin_thresh:.0f}% gross margin floor (alongside **{kpis['margin_erosion_projects_count']}** "
+                    f"flagged project records): {client_summaries}."
+                ),
+            }
+        )
+
+    # 3. Service Line Man-Days Overrun > 25%
     for sl in truth["service_lines"]:
         if sl["man_days_overrun_rate"] > sl_overrun_thresh:
             findings.append(
@@ -277,7 +374,7 @@ def detect_anomalies_and_violations(
                 }
             )
 
-    # 2. Premature Billing SOP Violations
+    # 4. Premature Billing SOP Violations
     if kpis["premature_billing_count"] >= premature_thresh:
         findings.append(
             {
@@ -291,7 +388,7 @@ def detect_anomalies_and_violations(
             }
         )
 
-    # 3. Unbilled Revenue Leakage (> 30 days post Closed Won)
+    # 5. Unbilled Revenue Leakage (> 30 days post Closed Won)
     if kpis["unbilled_revenue_leakage_idr"] > 0:
         findings.append(
             {
@@ -305,7 +402,7 @@ def detect_anomalies_and_violations(
             }
         )
 
-    # 4. ERP Quarantine Rate Anomaly
+    # 6. ERP Quarantine Rate Anomaly
     if kpis["erp_quarantine_rate_pct"] > quar_warn_pct:
         findings.append(
             {
@@ -319,7 +416,7 @@ def detect_anomalies_and_violations(
             }
         )
 
-    # 5. Statistical BAST-to-Cash Cycle Outlier (z-score / threshold check)
+    # 7. Statistical BAST-to-Cash Cycle Outlier (z-score / threshold check)
     cash_vals = [sl["bast_to_cash_days"] for sl in truth["service_lines"]]
     mean_cash = sum(cash_vals) / max(1, len(cash_vals))
     std_cash = math.sqrt(sum((x - mean_cash) ** 2 for x in cash_vals) / max(1, len(cash_vals)))
@@ -338,17 +435,17 @@ def detect_anomalies_and_violations(
                 }
             )
 
-    # 6. High-Risk Client Concentration
+    # 8. Compound High-Risk Client Concentration
     critical_clients = [c for c in truth["flagged_clients"] if c["risk_level"] == "CRITICAL"]
     if critical_clients:
         names = ", ".join(c["client_name"] for c in critical_clients)
         findings.append(
             {
                 "severity": "CRITICAL",
-                "category": "Compound Client Risk (Overrun + Unbilled Leakage)",
+                "category": "Compound Client Risk (Overrun / Leakage / Margin Erosion)",
                 "detail": (
-                    f"**{len(critical_clients)}** enterprise client(s) triggered both severe man-days overrun "
-                    f"(>{gov['client_severe_overrun_threshold_pct']:.0f}%) and unbilled deal leakage: {names}."
+                    f"**{len(critical_clients)}** enterprise client(s) triggered compound `CRITICAL` risk flags: "
+                    f"{names}."
                 ),
             }
         )
@@ -362,7 +459,6 @@ def generate_executive_narrative(
     """
     Generate executive commentary and remediation recommendations.
     Uses google-genai if GEMINI_API_KEY is available; otherwise uses a deterministic template.
-    Returns (narrative_markdown, generation_mode).
     """
     api_key = os.environ.get("GEMINI_API_KEY", "").strip()
     if api_key:
@@ -371,12 +467,12 @@ def generate_executive_narrative(
 
             client = genai.Client(api_key=api_key)
             prompt = (
-                "You are a Senior Revenue Operations & Data Governance Auditor for an enterprise B2B IT services firm.\n"
+                "You are a Senior Revenue Operations, FP&A & Data Governance Auditor for an enterprise B2B IT services firm.\n"
                 "Write a concise 2-section Markdown commentary:\n"
                 "### Executive Commentary\n"
-                "(3-4 crisp bullet points summarizing revenue health, delivery margin risk, and data integrity)\n"
+                "(4 crisp bullet points summarizing revenue health, P&L gross margin erosion, delivery overrun risk, and data integrity)\n"
                 "### Recommended Remediation Actions\n"
-                "(3-4 prioritized actions assigned to Finance, Delivery PMO, or RevOps)\n\n"
+                "(4 prioritized actions assigned to Finance/FP&A, Delivery PMO, or RevOps)\n\n"
                 "CRITICAL RULE: Only cite exact numbers from the JSON payload below. Do NOT invent or alter numbers.\n\n"
                 f"Ground Truth JSON:\n{json.dumps({'executive_kpis': truth['executive_kpis'], 'findings': findings}, indent=2)}"
             )
@@ -400,26 +496,31 @@ def build_deterministic_narrative(
     kpis = truth["executive_kpis"]
     gov = semantic_cfg["governance"]
     overrun_lines = [sl["service_line"] for sl in truth["service_lines"] if sl["overrun_anomaly_flag"]]
+    erosion_lines = [sl["service_line"] for sl in truth["service_lines"] if sl["margin_erosion_flag"]]
     overrun_line_str = ", ".join(overrun_lines) if overrun_lines else "None"
+    erosion_line_str = ", ".join(erosion_lines) if erosion_lines else "None"
 
     return "\n".join(
         [
             "### Executive Commentary",
-            f"- **Revenue Recognition & Leakage:** Clean recognized revenue stands at **{fmt_idr(kpis['recognized_revenue_idr'])}**, "
-            f"while **{fmt_idr(kpis['unbilled_revenue_leakage_idr'])}** across **{kpis['unbilled_leakage_deal_count']}** "
-            f"`Closed Won` deals remains unbilled beyond the {gov['leakage_grace_days']}-day SLA window.",
-            f"- **Delivery Margin Pressure:** Overall man-days overrun is **{kpis['man_days_overrun_rate']:.2f}%**. "
-            f"Service line(s) breaching the {gov['service_line_overrun_threshold_pct']:.0f}% governance threshold: **{overrun_line_str}**.",
-            f"- **Cash Conversion & Controls:** Average BAST-to-Cash cycle is **{kpis['bast_to_cash_days']:.2f} days**. "
-            f"Data governance isolated **{kpis['total_quarantined_records']}** defective/duplicate records in `silver_quarantine` "
-            f"(including **{kpis['premature_billing_count']}** premature billing attempts and **{kpis['duplicate_invoice_count']}** duplicate invoices) with zero silent data loss.",
-            f"- **Client Portfolio Risk:** **{kpis['flagged_high_risk_clients']}** out of **{truth['total_clients']}** "
-            f"normalized enterprise accounts are flagged as `CRITICAL` or `HIGH` risk.",
+            f"- **Revenue & P&L Profitability:** Clean recognized revenue stands at **{fmt_idr(kpis['recognized_revenue_idr'])}** "
+            f"against **{fmt_idr(kpis['actual_delivery_cost_idr'])}** in actual delivery COGS, yielding "
+            f"**{fmt_idr(kpis['gross_profit_idr'])}** gross profit (**{kpis['actual_gross_margin_pct']:.2f}%** portfolio gross margin).",
+            f"- **Margin Erosion & Scope Creep:** Overall man-days overrun is **{kpis['man_days_overrun_rate']:.2f}%**. "
+            f"Service line(s) breaching the >{gov['service_line_overrun_threshold_pct']:.0f}% overrun threshold: **{overrun_line_str}**; "
+            f"service line(s) in `<{gov['margin_erosion_threshold_pct']:.0f}%` `MARGIN_EROSION_RISK`: **{erosion_line_str}**.",
+            f"- **Unbilled Leakage & Cash Cycle:** **{fmt_idr(kpis['unbilled_revenue_leakage_idr'])}** across "
+            f"**{kpis['unbilled_leakage_deal_count']}** `Closed Won` deals remains unbilled past {gov['leakage_grace_days']} days, "
+            f"while average BAST-to-Cash cycle is **{kpis['bast_to_cash_days']:.2f} days**.",
+            f"- **Controls & Client Portfolio Risk:** Data governance isolated **{kpis['total_quarantined_records']}** defective/duplicate "
+            f"records in `silver_quarantine` with zero silent data loss. **{kpis['flagged_high_risk_clients']}** out of "
+            f"**{truth['total_clients']}** enterprise accounts are flagged (`CRITICAL`/`HIGH`), including "
+            f"**{kpis['margin_erosion_clients_count']}** client(s) with `<{gov['margin_erosion_threshold_pct']:.0f}%` gross margin.",
             "",
             "### Recommended Remediation Actions",
-            "1. **[Finance / ERP Controls]** Enforce a hard ERP billing gate blocking invoice creation whenever `bast_status = 'Pending'`, and add a unique constraint on `invoice_id` to eliminate duplicate submissions.",
-            "2. **[RevOps / Billing Operations]** Trigger immediate invoicing follow-ups with BDE owners for all Closed Won deals past the 30-day billing grace period to recover unbilled leakage.",
-            "3. **[Delivery PMO]** Conduct scope-change and timesheet governance reviews for service lines exceeding 25% man-days overrun and clients exceeding 30% overrun, requiring formal Change Requests (CRs) before additional effort.",
+            "1. **[FP&A / Delivery PMO — Margin Protection]** Freeze unapproved scope additions on service lines and clients with `MARGIN_EROSION_RISK` (<15% gross margin); require commercial Change Requests (CRs) and rate-card repricing on renewal.",
+            "2. **[Finance / ERP Controls]** Enforce a hard ERP billing gate blocking invoice creation whenever `bast_status = 'Pending'`, and add a unique constraint on `invoice_id` to eliminate duplicate submissions.",
+            "3. **[RevOps / Billing Operations]** Trigger immediate invoicing follow-ups with BDE owners for all Closed Won deals past the 30-day billing grace period to recover unbilled leakage.",
             "4. **[Accounts Receivable]** Escalate collections on slow-paying service lines to compress the BAST-to-Cash cycle below the 45-day working-capital target.",
         ]
     )
@@ -444,31 +545,41 @@ def render_report_body(
         f"- **Semantic Layer:** `semantic_layer/metrics.yaml` (v{semantic_cfg['version']})",
         f"- **Audit Engine Mode:** `{generation_mode}`",
         "",
-        "## 1. Executive KPI Summary",
+        "## 1. Executive KPI & P&L Summary",
         "",
         "| KPI Metric | Value | Semantic Definition |",
         "| :--- | ---: | :--- |",
         f"| Recognized Revenue (IDR) | {fmt_idr(kpis['recognized_revenue_idr'])} | Total `billed_amount_idr` where `bast_status = 'Signed'` |",
+        f"| Actual Delivery Cost (IDR) | {fmt_idr(kpis['actual_delivery_cost_idr'])} | Total `actual_man_days * daily_cost_rate_idr` (COGS) |",
+        f"| Gross Profit (IDR) | {fmt_idr(kpis['gross_profit_idr'])} | `recognized_revenue_idr - actual_delivery_cost_idr` |",
+        f"| Actual Gross Margin (%) | {kpis['actual_gross_margin_pct']:.2f}% | `(gross_profit_idr / recognized_revenue_idr) * 100` |",
         f"| Unbilled Revenue Leakage (IDR) | {fmt_idr(kpis['unbilled_revenue_leakage_idr'])} | `Closed Won` deals unbilled > {semantic_cfg['governance']['leakage_grace_days']} days ({kpis['unbilled_leakage_deal_count']} deals) |",
         f"| Man-Days Overrun Rate (%) | {kpis['man_days_overrun_rate']:.2f}% | `(actual_man_days - estimated_man_days) / estimated_man_days` |",
         f"| BAST-to-Cash Cycle (Days) | {kpis['bast_to_cash_days']:.2f} | Avg days from `bast_date` to `paid_date` for `Paid` invoices |",
         f"| Silver Quarantine Records | {kpis['total_quarantined_records']} | Defective/duplicate rows isolated without deletion |",
         f"| Premature Billing Violations | {kpis['premature_billing_count']} | ERP rows with `billed_amount_idr > 0` while `bast_status = 'Pending'` |",
         f"| Duplicate Invoice Submissions | {kpis['duplicate_invoice_count']} | Duplicate `invoice_id` rows quarantined from Bronze ERP |",
-        f"| Flagged High-Risk Clients | {kpis['flagged_high_risk_clients']} | Clients with >30% overrun or unbilled deal leakage |",
+        f"| Flagged High-Risk Clients | {kpis['flagged_high_risk_clients']} | Clients with >30% overrun, unbilled leakage, or <15% margin |",
+        f"| Margin Erosion Clients (<15% GM) | {kpis['margin_erosion_clients_count']} | Clients flagged `MARGIN_EROSION_RISK` ({kpis['margin_erosion_projects_count']} projects) |",
         "",
-        "## 2. Service Line Performance (`gold_service_line_summary`)",
+        "## 2. Service Line Performance & P&L (`gold_service_line_summary`)",
         "",
-        "| Service Line | Deals | Recognized Revenue (IDR) | Unbilled Leakage (IDR) | Man-Days Overrun (%) | BAST-to-Cash (Days) | SOP Status |",
-        "| :--- | ---: | ---: | ---: | ---: | ---: | :---: |",
+        "| Service Line | Deals | Recognized Revenue (IDR) | Delivery Cost (IDR) | Gross Profit (IDR) | Gross Margin (%) | Unbilled Leakage (IDR) | Man-Days Overrun (%) | BAST-to-Cash (Days) | SOP / Margin Status |",
+        "| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :---: |",
     ]
 
     for sl in truth["service_lines"]:
-        status = "ANOMALY (>25%)" if sl["overrun_anomaly_flag"] else "OK"
+        statuses = []
+        if sl["margin_erosion_flag"]:
+            statuses.append("MARGIN_EROSION_RISK")
+        if sl["overrun_anomaly_flag"]:
+            statuses.append("OVERRUN >25%")
+        status_label = "; ".join(statuses) if statuses else "OK"
         lines.append(
             f"| {sl['service_line']} | {sl['total_deals']} | {fmt_idr(sl['recognized_revenue_idr'])} | "
-            f"{fmt_idr(sl['unbilled_revenue_leakage_idr'])} | {sl['man_days_overrun_rate']:.2f}% | "
-            f"{sl['bast_to_cash_days']:.2f} | {status} |"
+            f"{fmt_idr(sl['actual_delivery_cost_idr'])} | {fmt_idr(sl['gross_profit_idr'])} | "
+            f"{sl['actual_gross_margin_pct']:.2f}% | {fmt_idr(sl['unbilled_revenue_leakage_idr'])} | "
+            f"{sl['man_days_overrun_rate']:.2f}% | {sl['bast_to_cash_days']:.2f} | {status_label} |"
         )
 
     lines.extend(
@@ -489,14 +600,15 @@ def render_report_body(
             "",
             "## 4. High-Risk Client Watchlist (`gold_client_risk_summary`)",
             "",
-            "| Client Name | Risk Level | Recognized Revenue (IDR) | Unbilled Leakage (IDR) | Man-Days Overrun (%) | Risk Flags |",
-            "| :--- | :---: | ---: | ---: | ---: | :--- |",
+            "| Client Name | Risk Level | Recognized Revenue (IDR) | Gross Margin (%) | Unbilled Leakage (IDR) | Man-Days Overrun (%) | Risk Flags |",
+            "| :--- | :---: | ---: | ---: | ---: | ---: | :--- |",
         ]
     )
     for c in truth["flagged_clients"][:12]:
         lines.append(
             f"| {c['client_name']} | `{c['risk_level']}` | {fmt_idr(c['recognized_revenue_idr'])} | "
-            f"{fmt_idr(c['unbilled_revenue_leakage_idr'])} | {c['man_days_overrun_rate']:.2f}% | `{c['risk_flags']}` |"
+            f"{c['actual_gross_margin_pct']:.2f}% | {fmt_idr(c['unbilled_revenue_leakage_idr'])} | "
+            f"{c['man_days_overrun_rate']:.2f}% | `{c['risk_flags']}` |"
         )
 
     lines.extend(
@@ -504,8 +616,8 @@ def render_report_body(
             "",
             "## 5. Data Quality & Quarantine Breakdown (`silver_quarantine`)",
             "",
-            f"- **Bronze CRM Deals:** `{counts['bronze_crm_deals']}` | **Bronze ERP Billing:** `{counts['bronze_erp_billing']}`",
-            f"- **Silver Clean Projects:** `{counts['silver_clean_projects']}` | **Silver Quarantine:** `{counts['silver_quarantine']}`",
+            f"- **Bronze CRM Deals:** `{counts['bronze_crm_deals']}` | **Bronze ERP Billing:** `{counts['bronze_erp_billing']}` | **Bronze Rate Cards:** `{counts['bronze_rate_cards']}`",
+            f"- **Silver Rate Cards:** `{counts['silver_rate_cards']}` | **Silver Clean Projects:** `{counts['silver_clean_projects']}` | **Silver Quarantine:** `{counts['silver_quarantine']}`",
             "",
             "| Source Table | Quarantine Reason | Record Count |",
             "| :--- | :--- | ---: |",
@@ -537,8 +649,8 @@ def run_verification_guardrail(
 ) -> tuple[bool, str]:
     """
     Independent Verification Guardrail:
-    Re-queries DuckDB fresh and cross-checks EVERY numeric KPI in the report
-    against exact SQL results. Returns (passed, guardrail_markdown_section).
+    Re-queries DuckDB fresh and cross-checks EVERY numeric KPI (including all P&L
+    profitability & gross margin metrics) in the report against exact SQL results.
     """
     fresh_truth = fetch_ground_truth(db_path, semantic_cfg)
     kpis = fresh_truth["executive_kpis"]
@@ -555,8 +667,11 @@ def run_verification_guardrail(
         ok = abs(reported - expected) <= tol
         checks.append((label, expected, reported, tol, ok))
 
-    # Verify Executive KPIs
+    # Verify Executive KPIs & P&L Metrics
     check_exec_row("Recognized Revenue (IDR)", float(kpis["recognized_revenue_idr"]), 0.0)
+    check_exec_row("Actual Delivery Cost (IDR)", float(kpis["actual_delivery_cost_idr"]), 0.0)
+    check_exec_row("Gross Profit (IDR)", float(kpis["gross_profit_idr"]), 0.0)
+    check_exec_row("Actual Gross Margin (%)", float(kpis["actual_gross_margin_pct"]), 0.01)
     check_exec_row("Unbilled Revenue Leakage (IDR)", float(kpis["unbilled_revenue_leakage_idr"]), 0.0)
     check_exec_row("Man-Days Overrun Rate (%)", float(kpis["man_days_overrun_rate"]), 0.01)
     check_exec_row("BAST-to-Cash Cycle (Days)", float(kpis["bast_to_cash_days"]), 0.01)
@@ -564,12 +679,14 @@ def run_verification_guardrail(
     check_exec_row("Premature Billing Violations", float(kpis["premature_billing_count"]), 0.0)
     check_exec_row("Duplicate Invoice Submissions", float(kpis["duplicate_invoice_count"]), 0.0)
     check_exec_row("Flagged High-Risk Clients", float(kpis["flagged_high_risk_clients"]), 0.0)
+    check_exec_row("Margin Erosion Clients (<15% GM)", float(kpis["margin_erosion_clients_count"]), 0.0)
 
-    # Verify every Service Line row in Section 2
+    # Verify every Service Line row in Section 2 (Revenue, Cost, Profit, Gross Margin, Leakage, Overrun, Cash)
     for sl in fresh_truth["service_lines"]:
         sl_name = sl["service_line"]
         sl_pattern = (
-            rf"^\|\s*{re.escape(sl_name)}\s*\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|"
+            rf"^\|\s*{re.escape(sl_name)}\s*\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|"
+            rf"\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|\s*([^|]+?)\s*\|"
         )
         m = re.search(sl_pattern, report_body, flags=re.MULTILINE)
         if not m:
@@ -578,9 +695,12 @@ def run_verification_guardrail(
 
         rep_deals = _parse_numeric(m.group(1))
         rep_rev = _parse_numeric(m.group(2))
-        rep_leak = _parse_numeric(m.group(3))
-        rep_overrun = _parse_numeric(m.group(4))
-        rep_cash = _parse_numeric(m.group(5))
+        rep_cost = _parse_numeric(m.group(3))
+        rep_gp = _parse_numeric(m.group(4))
+        rep_gm = _parse_numeric(m.group(5))
+        rep_leak = _parse_numeric(m.group(6))
+        rep_overrun = _parse_numeric(m.group(7))
+        rep_cash = _parse_numeric(m.group(8))
 
         checks.append((f"{sl_name} - Deals", float(sl["total_deals"]), rep_deals, 0.0, rep_deals == sl["total_deals"]))
         checks.append(
@@ -590,6 +710,33 @@ def run_verification_guardrail(
                 rep_rev,
                 0.0,
                 rep_rev == sl["recognized_revenue_idr"],
+            )
+        )
+        checks.append(
+            (
+                f"{sl_name} - Delivery Cost",
+                float(sl["actual_delivery_cost_idr"]),
+                rep_cost,
+                0.0,
+                rep_cost == sl["actual_delivery_cost_idr"],
+            )
+        )
+        checks.append(
+            (
+                f"{sl_name} - Gross Profit",
+                float(sl["gross_profit_idr"]),
+                rep_gp,
+                0.0,
+                rep_gp == sl["gross_profit_idr"],
+            )
+        )
+        checks.append(
+            (
+                f"{sl_name} - Gross Margin (%)",
+                float(sl["actual_gross_margin_pct"]),
+                rep_gm,
+                0.01,
+                abs(rep_gm - sl["actual_gross_margin_pct"]) <= 0.01,
             )
         )
         checks.append(
@@ -629,7 +776,7 @@ def run_verification_guardrail(
         "",
         "## 7. Programmatic Verification Guardrail",
         "",
-        f"Cross-checked **{len(checks)}** reported KPI values directly against fresh SQL queries on `warehouse/b2b_it.duckdb` "
+        f"Cross-checked **{len(checks)}** reported KPI & P&L values directly against fresh SQL queries on `warehouse/b2b_it.duckdb` "
         f"(**{passed_count}/{len(checks)}** exact matches).",
         "",
         "| Verified Metric | DuckDB Ground Truth | Reported Value | Check |",
