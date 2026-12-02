@@ -1,6 +1,6 @@
 # Daily B2B IT Revenue & Operations Self-Audit Report
 
-- **Generated At:** `2026-12-01 20:40:51`
+- **Generated At:** `2026-12-01 21:51:35`
 - **Warehouse:** `warehouse/b2b_it.duckdb`
 - **Semantic Layer:** `semantic_layer/metrics.yaml` (v1.3.0)
 - **Audit Engine Mode:** `deterministic-template (no GEMINI_API_KEY)`

@@ -1,0 +1,4472 @@
+{
+  "meta": {
+    "generated_at": "2026-12-01T14:51:42Z",
+    "report_generated_at": "2026-12-01 21:51:35",
+    "warehouse_path": "warehouse/b2b_it.duckdb",
+    "semantic_layer_version": "1.3.0",
+    "verification_status": "PASSED",
+    "verification_badge": "VERIFICATION_STATUS: PASSED",
+    "verification_checks_passed": 66,
+    "verification_checks_total": 66,
+    "table_counts": {
+      "bronze_crm_deals": 500,
+      "bronze_erp_billing": 450,
+      "bronze_erp_billing_day2": 76,
+      "bronze_rate_cards": 4,
+      "silver_rate_cards": 4,
+      "silver_clean_projects": 528,
+      "silver_project_status_history": 472,
+      "silver_quarantine": 56,
+      "gold_service_line_summary": 4,
+      "gold_client_risk_summary": 20,
+      "gold_bast_bottleneck_summary": 4,
+      "gold_alert_dispatch_log": 22
+    }
+  },
+  "governance": {
+    "leakage_grace_days": 30,
+    "service_line_overrun_threshold_pct": 25.0,
+    "client_severe_overrun_threshold_pct": 30.0,
+    "margin_erosion_threshold_pct": 15.0,
+    "bast_approval_bottleneck_days": 14.0,
+    "trapped_pending_bast_threshold_idr": 15000000000,
+    "premature_billing_sop_threshold_count": 5,
+    "bast_to_cash_warning_days": 45.0,
+    "quarantine_rate_warning_pct": 5.0
+  },
+  "alert_routing": {
+    "PREMATURE_BILLING": {
+      "channel": "#finance-ar-controls",
+      "owner": "Finance Controller",
+      "sla_hours": 24
+    },
+    "BAST_BOTTLENECK": {
+      "channel": "#finance-ar-controls",
+      "owner": "Finance Controller",
+      "sla_hours": 48
+    },
+    "MARGIN_EROSION_RISK": {
+      "channel": "#pmo-delivery-ops",
+      "owner": "Head of PMO",
+      "sla_hours": 48
+    },
+    "DELIVERY_OVERRUN": {
+      "channel": "#pmo-delivery-ops",
+      "owner": "Head of PMO",
+      "sla_hours": 48
+    },
+    "UNBILLED_DEAL_LEAKAGE": {
+      "channel": "#revops-bde-alerts",
+      "owner": "VP of Sales / RevOps",
+      "sla_hours": 24
+    }
+  },
+  "executive_kpis": {
+    "recognized_revenue_idr": 423060000000,
+    "actual_delivery_cost_idr": 342859400000,
+    "gross_profit_idr": 80200600000,
+    "actual_gross_margin_pct": 18.96,
+    "unbilled_revenue_leakage_idr": 69014000000,
+    "unbilled_leakage_deal_count": 54,
+    "man_days_overrun_rate": 19.91,
+    "bast_to_cash_days": 34.1,
+    "avg_bast_approval_days": 13.65,
+    "completed_bast_transitions": 20,
+    "stuck_bast_invoice_count": 55,
+    "trapped_pending_bast_idr": 73770000000,
+    "scd2_total_rows": 472,
+    "scd2_current_rows": 411,
+    "scd2_historical_rows": 61,
+    "scd2_changed_invoices": 61,
+    "total_quarantined_records": 56,
+    "premature_billing_count": 18,
+    "duplicate_invoice_count": 20,
+    "flagged_high_risk_clients": 12,
+    "margin_erosion_clients_count": 7,
+    "total_clients": 20,
+    "dispatched_alerts_total": 22
+  },
+  "service_lines": [
+    {
+      "service_line": "ERP Implementation",
+      "total_deals": 123,
+      "closed_won_deals": 114,
+      "billed_deals": 100,
+      "unbilled_leakage_deals": 14,
+      "recognized_revenue_idr": 206258000000,
+      "unbilled_revenue_leakage_idr": 30692000000,
+      "daily_cost_rate_idr": 5000000,
+      "target_gross_margin_pct": 35.0,
+      "actual_delivery_cost_idr": 185490000000,
+      "gross_profit_idr": 20768000000,
+      "actual_gross_margin_pct": 10.07,
+      "total_estimated_man_days": 28271,
+      "total_actual_man_days": 37098,
+      "man_days_overrun_rate": 31.22,
+      "bast_to_cash_days": 51.95,
+      "overrun_anomaly_flag": true,
+      "margin_erosion_flag": true,
+      "margin_risk_flag": "MARGIN_EROSION_RISK"
+    },
+    {
+      "service_line": "Managed Services",
+      "total_deals": 148,
+      "closed_won_deals": 129,
+      "billed_deals": 111,
+      "unbilled_leakage_deals": 18,
+      "recognized_revenue_idr": 79397000000,
+      "unbilled_revenue_leakage_idr": 16221000000,
+      "daily_cost_rate_idr": 3200000,
+      "target_gross_margin_pct": 40.0,
+      "actual_delivery_cost_idr": 53785600000,
+      "gross_profit_idr": 25611400000,
+      "actual_gross_margin_pct": 32.26,
+      "total_estimated_man_days": 15198,
+      "total_actual_man_days": 16808,
+      "man_days_overrun_rate": 10.59,
+      "bast_to_cash_days": 23.48,
+      "overrun_anomaly_flag": false,
+      "margin_erosion_flag": false,
+      "margin_risk_flag": "OK"
+    },
+    {
+      "service_line": "Custom App Dev",
+      "total_deals": 102,
+      "closed_won_deals": 86,
+      "billed_deals": 78,
+      "unbilled_leakage_deals": 8,
+      "recognized_revenue_idr": 78226000000,
+      "unbilled_revenue_leakage_idr": 10079000000,
+      "daily_cost_rate_idr": 4200000,
+      "target_gross_margin_pct": 38.0,
+      "actual_delivery_cost_idr": 59299800000,
+      "gross_profit_idr": 18926200000,
+      "actual_gross_margin_pct": 24.19,
+      "total_estimated_man_days": 12449,
+      "total_actual_man_days": 14119,
+      "man_days_overrun_rate": 13.41,
+      "bast_to_cash_days": 34.93,
+      "overrun_anomaly_flag": false,
+      "margin_erosion_flag": false,
+      "margin_risk_flag": "OK"
+    },
+    {
+      "service_line": "Cloud Migration",
+      "total_deals": 125,
+      "closed_won_deals": 106,
+      "billed_deals": 92,
+      "unbilled_leakage_deals": 14,
+      "recognized_revenue_idr": 59179000000,
+      "unbilled_revenue_leakage_idr": 12022000000,
+      "daily_cost_rate_idr": 4000000,
+      "target_gross_margin_pct": 38.0,
+      "actual_delivery_cost_idr": 44284000000,
+      "gross_profit_idr": 14895000000,
+      "actual_gross_margin_pct": 25.17,
+      "total_estimated_man_days": 10046,
+      "total_actual_man_days": 11071,
+      "man_days_overrun_rate": 10.2,
+      "bast_to_cash_days": 30.5,
+      "overrun_anomaly_flag": false,
+      "margin_erosion_flag": false,
+      "margin_risk_flag": "OK"
+    }
+  ],
+  "clients": [
+    {
+      "client_name": "PT Indosat Ooredoo",
+      "total_deals": 30,
+      "closed_won_deals": 25,
+      "recognized_revenue_idr": 20191000000,
+      "unbilled_revenue_leakage_idr": 8700000000,
+      "unbilled_leakage_deal_count": 6,
+      "actual_delivery_cost_idr": 17410600000,
+      "gross_profit_idr": 2780400000,
+      "actual_gross_margin_pct": 13.77,
+      "man_days_overrun_rate": 18.2,
+      "bast_to_cash_days": 34.64,
+      "has_severe_overrun": false,
+      "has_unbilled_leakage": true,
+      "has_margin_erosion": true,
+      "risk_level": "CRITICAL",
+      "risk_flags": "UNBILLED_DEAL_LEAKAGE; MARGIN_EROSION_RISK"
+    },
+    {
+      "client_name": "PT Pertamina Persero",
+      "total_deals": 25,
+      "closed_won_deals": 23,
+      "recognized_revenue_idr": 14347000000,
+      "unbilled_revenue_leakage_idr": 6933000000,
+      "unbilled_leakage_deal_count": 7,
+      "actual_delivery_cost_idr": 17406200000,
+      "gross_profit_idr": -3059200000,
+      "actual_gross_margin_pct": -21.32,
+      "man_days_overrun_rate": 20.63,
+      "bast_to_cash_days": 32.56,
+      "has_severe_overrun": false,
+      "has_unbilled_leakage": true,
+      "has_margin_erosion": true,
+      "risk_level": "CRITICAL",
+      "risk_flags": "UNBILLED_DEAL_LEAKAGE; MARGIN_EROSION_RISK"
+    },
+    {
+      "client_name": "PT Semen Indonesia",
+      "total_deals": 26,
+      "closed_won_deals": 23,
+      "recognized_revenue_idr": 17564000000,
+      "unbilled_revenue_leakage_idr": 6916000000,
+      "unbilled_leakage_deal_count": 7,
+      "actual_delivery_cost_idr": 17466000000,
+      "gross_profit_idr": 98000000,
+      "actual_gross_margin_pct": 0.56,
+      "man_days_overrun_rate": 35.48,
+      "bast_to_cash_days": 36.13,
+      "has_severe_overrun": true,
+      "has_unbilled_leakage": true,
+      "has_margin_erosion": true,
+      "risk_level": "CRITICAL",
+      "risk_flags": "SEVERE_MAN_DAYS_OVERRUN; UNBILLED_DEAL_LEAKAGE; MARGIN_EROSION_RISK"
+    },
+    {
+      "client_name": "PT Sinar Mas Agro",
+      "total_deals": 12,
+      "closed_won_deals": 12,
+      "recognized_revenue_idr": 4461000000,
+      "unbilled_revenue_leakage_idr": 6378000000,
+      "unbilled_leakage_deal_count": 4,
+      "actual_delivery_cost_idr": 7330800000,
+      "gross_profit_idr": -2869800000,
+      "actual_gross_margin_pct": -64.33,
+      "man_days_overrun_rate": 21.53,
+      "bast_to_cash_days": 26.4,
+      "has_severe_overrun": false,
+      "has_unbilled_leakage": true,
+      "has_margin_erosion": true,
+      "risk_level": "CRITICAL",
+      "risk_flags": "UNBILLED_DEAL_LEAKAGE; MARGIN_EROSION_RISK"
+    },
+    {
+      "client_name": "PT Jasa Marga",
+      "total_deals": 25,
+      "closed_won_deals": 23,
+      "recognized_revenue_idr": 28474000000,
+      "unbilled_revenue_leakage_idr": 1300000000,
+      "unbilled_leakage_deal_count": 2,
+      "actual_delivery_cost_idr": 24910600000,
+      "gross_profit_idr": 3563400000,
+      "actual_gross_margin_pct": 12.51,
+      "man_days_overrun_rate": 29.65,
+      "bast_to_cash_days": 36.0,
+      "has_severe_overrun": false,
+      "has_unbilled_leakage": true,
+      "has_margin_erosion": true,
+      "risk_level": "CRITICAL",
+      "risk_flags": "UNBILLED_DEAL_LEAKAGE; MARGIN_EROSION_RISK"
+    },
+    {
+      "client_name": "PT Adaro Energy",
+      "total_deals": 28,
+      "closed_won_deals": 25,
+      "recognized_revenue_idr": 26072000000,
+      "unbilled_revenue_leakage_idr": 6189000000,
+      "unbilled_leakage_deal_count": 4,
+      "actual_delivery_cost_idr": 20037400000,
+      "gross_profit_idr": 6034600000,
+      "actual_gross_margin_pct": 23.15,
+      "man_days_overrun_rate": 33.06,
+      "bast_to_cash_days": 36.69,
+      "has_severe_overrun": true,
+      "has_unbilled_leakage": true,
+      "has_margin_erosion": false,
+      "risk_level": "CRITICAL",
+      "risk_flags": "SEVERE_MAN_DAYS_OVERRUN; UNBILLED_DEAL_LEAKAGE"
+    },
+    {
+      "client_name": "PT Garudafood Putra Putri",
+      "total_deals": 28,
+      "closed_won_deals": 25,
+      "recognized_revenue_idr": 29938000000,
+      "unbilled_revenue_leakage_idr": 0,
+      "unbilled_leakage_deal_count": 0,
+      "actual_delivery_cost_idr": 25762000000,
+      "gross_profit_idr": 4176000000,
+      "actual_gross_margin_pct": 13.95,
+      "man_days_overrun_rate": 26.52,
+      "bast_to_cash_days": 38.81,
+      "has_severe_overrun": false,
+      "has_unbilled_leakage": false,
+      "has_margin_erosion": true,
+      "risk_level": "HIGH",
+      "risk_flags": "MARGIN_EROSION_RISK"
+    },
+    {
+      "client_name": "PT Mayora Indah",
+      "total_deals": 30,
+      "closed_won_deals": 26,
+      "recognized_revenue_idr": 21853000000,
+      "unbilled_revenue_leakage_idr": 0,
+      "unbilled_leakage_deal_count": 0,
+      "actual_delivery_cost_idr": 20178000000,
+      "gross_profit_idr": 1675000000,
+      "actual_gross_margin_pct": 7.66,
+      "man_days_overrun_rate": 19.21,
+      "bast_to_cash_days": 30.2,
+      "has_severe_overrun": false,
+      "has_unbilled_leakage": false,
+      "has_margin_erosion": true,
+      "risk_level": "HIGH",
+      "risk_flags": "MARGIN_EROSION_RISK"
+    },
+    {
+      "client_name": "PT Mitra Adiperkasa",
+      "total_deals": 18,
+      "closed_won_deals": 17,
+      "recognized_revenue_idr": 12649000000,
+      "unbilled_revenue_leakage_idr": 10630000000,
+      "unbilled_leakage_deal_count": 6,
+      "actual_delivery_cost_idr": 9790800000,
+      "gross_profit_idr": 2858200000,
+      "actual_gross_margin_pct": 22.6,
+      "man_days_overrun_rate": 14.18,
+      "bast_to_cash_days": 30.25,
+      "has_severe_overrun": false,
+      "has_unbilled_leakage": true,
+      "has_margin_erosion": false,
+      "risk_level": "HIGH",
+      "risk_flags": "UNBILLED_DEAL_LEAKAGE"
+    },
+    {
+      "client_name": "PT Telkom Indonesia",
+      "total_deals": 33,
+      "closed_won_deals": 29,
+      "recognized_revenue_idr": 25533000000,
+      "unbilled_revenue_leakage_idr": 9576000000,
+      "unbilled_leakage_deal_count": 7,
+      "actual_delivery_cost_idr": 17397000000,
+      "gross_profit_idr": 8136000000,
+      "actual_gross_margin_pct": 31.86,
+      "man_days_overrun_rate": 19.46,
+      "bast_to_cash_days": 33.58,
+      "has_severe_overrun": false,
+      "has_unbilled_leakage": true,
+      "has_margin_erosion": false,
+      "risk_level": "HIGH",
+      "risk_flags": "UNBILLED_DEAL_LEAKAGE"
+    },
+    {
+      "client_name": "PT Bukit Asam",
+      "total_deals": 28,
+      "closed_won_deals": 23,
+      "recognized_revenue_idr": 17775000000,
+      "unbilled_revenue_leakage_idr": 7444000000,
+      "unbilled_leakage_deal_count": 6,
+      "actual_delivery_cost_idr": 14297400000,
+      "gross_profit_idr": 3477600000,
+      "actual_gross_margin_pct": 19.56,
+      "man_days_overrun_rate": 19.05,
+      "bast_to_cash_days": 32.88,
+      "has_severe_overrun": false,
+      "has_unbilled_leakage": true,
+      "has_margin_erosion": false,
+      "risk_level": "HIGH",
+      "risk_flags": "UNBILLED_DEAL_LEAKAGE"
+    },
+    {
+      "client_name": "PT United Tractors",
+      "total_deals": 29,
+      "closed_won_deals": 26,
+      "recognized_revenue_idr": 19586000000,
+      "unbilled_revenue_leakage_idr": 4948000000,
+      "unbilled_leakage_deal_count": 5,
+      "actual_delivery_cost_idr": 12228200000,
+      "gross_profit_idr": 7357800000,
+      "actual_gross_margin_pct": 37.57,
+      "man_days_overrun_rate": 4.61,
+      "bast_to_cash_days": 29.43,
+      "has_severe_overrun": false,
+      "has_unbilled_leakage": true,
+      "has_margin_erosion": false,
+      "risk_level": "HIGH",
+      "risk_flags": "UNBILLED_DEAL_LEAKAGE"
+    },
+    {
+      "client_name": "PT XL Axiata",
+      "total_deals": 15,
+      "closed_won_deals": 12,
+      "recognized_revenue_idr": 14179000000,
+      "unbilled_revenue_leakage_idr": 0,
+      "unbilled_leakage_deal_count": 0,
+      "actual_delivery_cost_idr": 10973000000,
+      "gross_profit_idr": 3206000000,
+      "actual_gross_margin_pct": 22.61,
+      "man_days_overrun_rate": 28.19,
+      "bast_to_cash_days": 35.67,
+      "has_severe_overrun": false,
+      "has_unbilled_leakage": false,
+      "has_margin_erosion": false,
+      "risk_level": "NORMAL",
+      "risk_flags": "NONE"
+    },
+    {
+      "client_name": "PT Unilever Indonesia",
+      "total_deals": 27,
+      "closed_won_deals": 21,
+      "recognized_revenue_idr": 22557000000,
+      "unbilled_revenue_leakage_idr": 0,
+      "unbilled_leakage_deal_count": 0,
+      "actual_delivery_cost_idr": 18819600000,
+      "gross_profit_idr": 3737400000,
+      "actual_gross_margin_pct": 16.57,
+      "man_days_overrun_rate": 19.66,
+      "bast_to_cash_days": 31.07,
+      "has_severe_overrun": false,
+      "has_unbilled_leakage": false,
+      "has_margin_erosion": false,
+      "risk_level": "NORMAL",
+      "risk_flags": "NONE"
+    },
+    {
+      "client_name": "PT Astra International",
+      "total_deals": 17,
+      "closed_won_deals": 14,
+      "recognized_revenue_idr": 20411000000,
+      "unbilled_revenue_leakage_idr": 0,
+      "unbilled_leakage_deal_count": 0,
+      "actual_delivery_cost_idr": 14735800000,
+      "gross_profit_idr": 5675200000,
+      "actual_gross_margin_pct": 27.8,
+      "man_days_overrun_rate": 16.35,
+      "bast_to_cash_days": 35.33,
+      "has_severe_overrun": false,
+      "has_unbilled_leakage": false,
+      "has_margin_erosion": false,
+      "risk_level": "NORMAL",
+      "risk_flags": "NONE"
+    },
+    {
+      "client_name": "PT Bank Mandiri",
+      "total_deals": 26,
+      "closed_won_deals": 23,
+      "recognized_revenue_idr": 29929000000,
+      "unbilled_revenue_leakage_idr": 0,
+      "unbilled_leakage_deal_count": 0,
+      "actual_delivery_cost_idr": 20501000000,
+      "gross_profit_idr": 9428000000,
+      "actual_gross_margin_pct": 31.5,
+      "man_days_overrun_rate": 15.3,
+      "bast_to_cash_days": 31.33,
+      "has_severe_overrun": false,
+      "has_unbilled_leakage": false,
+      "has_margin_erosion": false,
+      "risk_level": "NORMAL",
+      "risk_flags": "NONE"
+    },
+    {
+      "client_name": "PT Indofood Sukses Makmur",
+      "total_deals": 21,
+      "closed_won_deals": 20,
+      "recognized_revenue_idr": 22729000000,
+      "unbilled_revenue_leakage_idr": 0,
+      "unbilled_leakage_deal_count": 0,
+      "actual_delivery_cost_idr": 17681600000,
+      "gross_profit_idr": 5047400000,
+      "actual_gross_margin_pct": 22.21,
+      "man_days_overrun_rate": 15.0,
+      "bast_to_cash_days": 34.5,
+      "has_severe_overrun": false,
+      "has_unbilled_leakage": false,
+      "has_margin_erosion": false,
+      "risk_level": "NORMAL",
+      "risk_flags": "NONE"
+    },
+    {
+      "client_name": "PT Kalbe Farma",
+      "total_deals": 25,
+      "closed_won_deals": 20,
+      "recognized_revenue_idr": 21087000000,
+      "unbilled_revenue_leakage_idr": 0,
+      "unbilled_leakage_deal_count": 0,
+      "actual_delivery_cost_idr": 16939200000,
+      "gross_profit_idr": 4147800000,
+      "actual_gross_margin_pct": 19.67,
+      "man_days_overrun_rate": 14.87,
+      "bast_to_cash_days": 37.93,
+      "has_severe_overrun": false,
+      "has_unbilled_leakage": false,
+      "has_margin_erosion": false,
+      "risk_level": "NORMAL",
+      "risk_flags": "NONE"
+    },
+    {
+      "client_name": "PT Siloam Hospitals",
+      "total_deals": 21,
+      "closed_won_deals": 16,
+      "recognized_revenue_idr": 20194000000,
+      "unbilled_revenue_leakage_idr": 0,
+      "unbilled_leakage_deal_count": 0,
+      "actual_delivery_cost_idr": 14631800000,
+      "gross_profit_idr": 5562200000,
+      "actual_gross_margin_pct": 27.54,
+      "man_days_overrun_rate": 14.08,
+      "bast_to_cash_days": 38.82,
+      "has_severe_overrun": false,
+      "has_unbilled_leakage": false,
+      "has_margin_erosion": false,
+      "risk_level": "NORMAL",
+      "risk_flags": "NONE"
+    },
+    {
+      "client_name": "PT Bank Central Asia",
+      "total_deals": 34,
+      "closed_won_deals": 32,
+      "recognized_revenue_idr": 33531000000,
+      "unbilled_revenue_leakage_idr": 0,
+      "unbilled_leakage_deal_count": 0,
+      "actual_delivery_cost_idr": 24362400000,
+      "gross_profit_idr": 9168600000,
+      "actual_gross_margin_pct": 27.34,
+      "man_days_overrun_rate": 13.67,
+      "bast_to_cash_days": 35.9,
+      "has_severe_overrun": false,
+      "has_unbilled_leakage": false,
+      "has_margin_erosion": false,
+      "risk_level": "NORMAL",
+      "risk_flags": "NONE"
+    }
+  ],
+  "bast_bottlenecks": [
+    {
+      "service_line": "ERP Implementation",
+      "completed_bast_transitions": 6,
+      "avg_bast_approval_days": 22.0,
+      "stuck_bast_invoice_count": 14,
+      "stuck_pending_count": 7,
+      "stuck_revised_count": 7,
+      "trapped_pending_bast_idr": 33657000000,
+      "duration_bottleneck_flag": true,
+      "trapped_value_bottleneck_flag": true,
+      "bottleneck_status": "BOTTLENECK_CRITICAL"
+    },
+    {
+      "service_line": "Custom App Dev",
+      "completed_bast_transitions": 3,
+      "avg_bast_approval_days": 16.0,
+      "stuck_bast_invoice_count": 14,
+      "stuck_pending_count": 7,
+      "stuck_revised_count": 7,
+      "trapped_pending_bast_idr": 16772000000,
+      "duration_bottleneck_flag": true,
+      "trapped_value_bottleneck_flag": true,
+      "bottleneck_status": "BOTTLENECK_CRITICAL"
+    },
+    {
+      "service_line": "Cloud Migration",
+      "completed_bast_transitions": 3,
+      "avg_bast_approval_days": 9.67,
+      "stuck_bast_invoice_count": 14,
+      "stuck_pending_count": 9,
+      "stuck_revised_count": 5,
+      "trapped_pending_bast_idr": 12204000000,
+      "duration_bottleneck_flag": false,
+      "trapped_value_bottleneck_flag": false,
+      "bottleneck_status": "OK"
+    },
+    {
+      "service_line": "Managed Services",
+      "completed_bast_transitions": 8,
+      "avg_bast_approval_days": 8.0,
+      "stuck_bast_invoice_count": 13,
+      "stuck_pending_count": 3,
+      "stuck_revised_count": 10,
+      "trapped_pending_bast_idr": 11137000000,
+      "duration_bottleneck_flag": false,
+      "trapped_value_bottleneck_flag": false,
+      "bottleneck_status": "OK"
+    }
+  ],
+  "scd2_lineage": {
+    "summary": {
+      "total_rows": 472,
+      "current_rows": 411,
+      "historical_rows": 61,
+      "changed_invoices": 61,
+      "day1_rows": 396,
+      "day2_rows": 76
+    },
+    "recent_transitions": [
+      {
+        "invoice_id": "INV-2026-0083",
+        "deal_id": "DEAL-0092",
+        "client_name": "PT Garudafood Putra Putri",
+        "service_line": "ERP Implementation",
+        "prev_status": "Revised",
+        "curr_status": "Signed",
+        "prev_man_days": 519,
+        "curr_man_days": 519,
+        "prev_margin_pct": null,
+        "curr_margin_pct": 20.01,
+        "duration_days": 27,
+        "prev_valid_from": "2026-11-04",
+        "curr_valid_from": "2026-12-01",
+        "change_type": "BAST_TRANSITION"
+      },
+      {
+        "invoice_id": "INV-2026-0389",
+        "deal_id": "DEAL-0448",
+        "client_name": "PT Jasa Marga",
+        "service_line": "ERP Implementation",
+        "prev_status": "Pending",
+        "curr_status": "Signed",
+        "prev_man_days": 473,
+        "curr_man_days": 473,
+        "prev_margin_pct": null,
+        "curr_margin_pct": 16.02,
+        "duration_days": 27,
+        "prev_valid_from": "2026-11-04",
+        "curr_valid_from": "2026-12-01",
+        "change_type": "BAST_TRANSITION"
+      },
+      {
+        "invoice_id": "INV-2026-0416",
+        "deal_id": "DEAL-0484",
+        "client_name": "PT Garudafood Putra Putri",
+        "service_line": "ERP Implementation",
+        "prev_status": "Pending",
+        "curr_status": "Signed",
+        "prev_man_days": 518,
+        "curr_man_days": 518,
+        "prev_margin_pct": null,
+        "curr_margin_pct": 6.57,
+        "duration_days": 22,
+        "prev_valid_from": "2026-11-09",
+        "curr_valid_from": "2026-12-01",
+        "change_type": "BAST_TRANSITION"
+      },
+      {
+        "invoice_id": "INV-2026-0228",
+        "deal_id": "DEAL-0266",
+        "client_name": "PT Bukit Asam",
+        "service_line": "ERP Implementation",
+        "prev_status": "Revised",
+        "curr_status": "Signed",
+        "prev_man_days": 444,
+        "curr_man_days": 444,
+        "prev_margin_pct": null,
+        "curr_margin_pct": 25.45,
+        "duration_days": 21,
+        "prev_valid_from": "2026-11-10",
+        "curr_valid_from": "2026-12-01",
+        "change_type": "BAST_TRANSITION"
+      },
+      {
+        "invoice_id": "INV-2026-0023",
+        "deal_id": "DEAL-0024",
+        "client_name": "PT Siloam Hospitals",
+        "service_line": "Custom App Dev",
+        "prev_status": "Revised",
+        "curr_status": "Signed",
+        "prev_man_days": 154,
+        "curr_man_days": 154,
+        "prev_margin_pct": null,
+        "curr_margin_pct": 37.75,
+        "duration_days": 19,
+        "prev_valid_from": "2026-11-12",
+        "curr_valid_from": "2026-12-01",
+        "change_type": "BAST_TRANSITION"
+      },
+      {
+        "invoice_id": "INV-2026-0127",
+        "deal_id": "DEAL-0139",
+        "client_name": "PT Indofood Sukses Makmur",
+        "service_line": "ERP Implementation",
+        "prev_status": "Revised",
+        "curr_status": "Signed",
+        "prev_man_days": 391,
+        "curr_man_days": 391,
+        "prev_margin_pct": null,
+        "curr_margin_pct": 25.89,
+        "duration_days": 18,
+        "prev_valid_from": "2026-11-13",
+        "curr_valid_from": "2026-12-01",
+        "change_type": "BAST_TRANSITION"
+      },
+      {
+        "invoice_id": "INV-2026-0062",
+        "deal_id": "DEAL-0067",
+        "client_name": "PT Semen Indonesia",
+        "service_line": "ERP Implementation",
+        "prev_status": "Revised",
+        "curr_status": "Signed",
+        "prev_man_days": 433,
+        "curr_man_days": 433,
+        "prev_margin_pct": null,
+        "curr_margin_pct": 23.39,
+        "duration_days": 17,
+        "prev_valid_from": "2026-11-14",
+        "curr_valid_from": "2026-12-01",
+        "change_type": "BAST_TRANSITION"
+      },
+      {
+        "invoice_id": "INV-2026-0018",
+        "deal_id": "DEAL-0018",
+        "client_name": "PT United Tractors",
+        "service_line": "Custom App Dev",
+        "prev_status": "Revised",
+        "curr_status": "Signed",
+        "prev_man_days": 253,
+        "curr_man_days": 253,
+        "prev_margin_pct": null,
+        "curr_margin_pct": 45.92,
+        "duration_days": 16,
+        "prev_valid_from": "2026-11-15",
+        "curr_valid_from": "2026-12-01",
+        "change_type": "BAST_TRANSITION"
+      },
+      {
+        "invoice_id": "INV-2026-0096",
+        "deal_id": "DEAL-0104",
+        "client_name": "PT United Tractors",
+        "service_line": "Custom App Dev",
+        "prev_status": "Revised",
+        "curr_status": "Signed",
+        "prev_man_days": 130,
+        "curr_man_days": 130,
+        "prev_margin_pct": null,
+        "curr_margin_pct": 47.09,
+        "duration_days": 13,
+        "prev_valid_from": "2026-11-18",
+        "curr_valid_from": "2026-12-01",
+        "change_type": "BAST_TRANSITION"
+      },
+      {
+        "invoice_id": "INV-2026-0254",
+        "deal_id": "DEAL-0292",
+        "client_name": "PT Bank Central Asia",
+        "service_line": "Cloud Migration",
+        "prev_status": "Revised",
+        "curr_status": "Signed",
+        "prev_man_days": 56,
+        "curr_man_days": 56,
+        "prev_margin_pct": null,
+        "curr_margin_pct": 48.15,
+        "duration_days": 13,
+        "prev_valid_from": "2026-11-18",
+        "curr_valid_from": "2026-12-01",
+        "change_type": "BAST_TRANSITION"
+      },
+      {
+        "invoice_id": "INV-2026-0248",
+        "deal_id": "DEAL-0286",
+        "client_name": "PT United Tractors",
+        "service_line": "Managed Services",
+        "prev_status": "Pending",
+        "curr_status": "Signed",
+        "prev_man_days": 152,
+        "curr_man_days": 152,
+        "prev_margin_pct": null,
+        "curr_margin_pct": 42.91,
+        "duration_days": 10,
+        "prev_valid_from": "2026-11-21",
+        "curr_valid_from": "2026-12-01",
+        "change_type": "BAST_TRANSITION"
+      },
+      {
+        "invoice_id": "INV-2026-0160",
+        "deal_id": "DEAL-0178",
+        "client_name": "PT Telkom Indonesia",
+        "service_line": "Managed Services",
+        "prev_status": "Pending",
+        "curr_status": "Signed",
+        "prev_man_days": 238,
+        "curr_man_days": 238,
+        "prev_margin_pct": null,
+        "curr_margin_pct": 37.42,
+        "duration_days": 9,
+        "prev_valid_from": "2026-11-22",
+        "curr_valid_from": "2026-12-01",
+        "change_type": "BAST_TRANSITION"
+      },
+      {
+        "invoice_id": "INV-2026-0408",
+        "deal_id": "DEAL-0473",
+        "client_name": "PT Unilever Indonesia",
+        "service_line": "Managed Services",
+        "prev_status": "Pending",
+        "curr_status": "Signed",
+        "prev_man_days": 151,
+        "curr_man_days": 151,
+        "prev_margin_pct": null,
+        "curr_margin_pct": 45.46,
+        "duration_days": 9,
+        "prev_valid_from": "2026-11-22",
+        "curr_valid_from": "2026-12-01",
+        "change_type": "BAST_TRANSITION"
+      },
+      {
+        "invoice_id": "INV-2026-0054",
+        "deal_id": "DEAL-0058",
+        "client_name": "PT Garudafood Putra Putri",
+        "service_line": "Managed Services",
+        "prev_status": "Revised",
+        "curr_status": "Signed",
+        "prev_man_days": 194,
+        "curr_man_days": 194,
+        "prev_margin_pct": null,
+        "curr_margin_pct": 49.03,
+        "duration_days": 8,
+        "prev_valid_from": "2026-11-23",
+        "curr_valid_from": "2026-12-01",
+        "change_type": "BAST_TRANSITION"
+      },
+      {
+        "invoice_id": "INV-2026-0144",
+        "deal_id": "DEAL-0162",
+        "client_name": "PT Indosat Ooredoo",
+        "service_line": "Cloud Migration",
+        "prev_status": "Revised",
+        "curr_status": "Signed",
+        "prev_man_days": 172,
+        "curr_man_days": 172,
+        "prev_margin_pct": null,
+        "curr_margin_pct": 37.28,
+        "duration_days": 8,
+        "prev_valid_from": "2026-11-23",
+        "curr_valid_from": "2026-12-01",
+        "change_type": "BAST_TRANSITION"
+      },
+      {
+        "invoice_id": "INV-2026-0168",
+        "deal_id": "DEAL-0187",
+        "client_name": "PT XL Axiata",
+        "service_line": "Cloud Migration",
+        "prev_status": "Pending",
+        "curr_status": "Signed",
+        "prev_man_days": 88,
+        "curr_man_days": 88,
+        "prev_margin_pct": null,
+        "curr_margin_pct": 46.5,
+        "duration_days": 8,
+        "prev_valid_from": "2026-11-23",
+        "curr_valid_from": "2026-12-01",
+        "change_type": "BAST_TRANSITION"
+      },
+      {
+        "invoice_id": "INV-2026-0344",
+        "deal_id": "DEAL-0400",
+        "client_name": "PT Mayora Indah",
+        "service_line": "Cloud Migration",
+        "prev_status": "Pending",
+        "curr_status": "Revised",
+        "prev_man_days": 132,
+        "curr_man_days": 132,
+        "prev_margin_pct": null,
+        "curr_margin_pct": null,
+        "duration_days": 8,
+        "prev_valid_from": "2026-11-23",
+        "curr_valid_from": "2026-12-01",
+        "change_type": "BAST_TRANSITION"
+      },
+      {
+        "invoice_id": "INV-2026-0020",
+        "deal_id": "DEAL-0020",
+        "client_name": "PT United Tractors",
+        "service_line": "Managed Services",
+        "prev_status": "Revised",
+        "curr_status": "Signed",
+        "prev_man_days": 131,
+        "curr_man_days": 131,
+        "prev_margin_pct": null,
+        "curr_margin_pct": 51.87,
+        "duration_days": 7,
+        "prev_valid_from": "2026-11-24",
+        "curr_valid_from": "2026-12-01",
+        "change_type": "BAST_TRANSITION"
+      },
+      {
+        "invoice_id": "INV-2026-0029",
+        "deal_id": "DEAL-0032",
+        "client_name": "PT Sinar Mas Agro",
+        "service_line": "Managed Services",
+        "prev_status": "Revised",
+        "curr_status": "Signed",
+        "prev_man_days": 185,
+        "curr_man_days": 185,
+        "prev_margin_pct": null,
+        "curr_margin_pct": 40.74,
+        "duration_days": 7,
+        "prev_valid_from": "2026-11-24",
+        "curr_valid_from": "2026-12-01",
+        "change_type": "BAST_TRANSITION"
+      },
+      {
+        "invoice_id": "INV-2026-0159",
+        "deal_id": "DEAL-0177",
+        "client_name": "PT Bank Central Asia",
+        "service_line": "Managed Services",
+        "prev_status": "Revised",
+        "curr_status": "Signed",
+        "prev_man_days": 80,
+        "curr_man_days": 80,
+        "prev_margin_pct": null,
+        "curr_margin_pct": 43.11,
+        "duration_days": 7,
+        "prev_valid_from": "2026-11-24",
+        "curr_valid_from": "2026-12-01",
+        "change_type": "BAST_TRANSITION"
+      },
+      {
+        "invoice_id": "INV-2026-0314",
+        "deal_id": "DEAL-0361",
+        "client_name": "PT United Tractors",
+        "service_line": "Managed Services",
+        "prev_status": "Revised",
+        "curr_status": "Signed",
+        "prev_man_days": 229,
+        "curr_man_days": 229,
+        "prev_margin_pct": null,
+        "curr_margin_pct": 40.13,
+        "duration_days": 7,
+        "prev_valid_from": "2026-11-24",
+        "curr_valid_from": "2026-12-01",
+        "change_type": "BAST_TRANSITION"
+      },
+      {
+        "invoice_id": "INV-2026-0357",
+        "deal_id": "DEAL-0413",
+        "client_name": "PT United Tractors",
+        "service_line": "Managed Services",
+        "prev_status": "Signed",
+        "curr_status": "Signed",
+        "prev_man_days": 141,
+        "curr_man_days": 153,
+        "prev_margin_pct": 39.11,
+        "curr_margin_pct": 33.93,
+        "duration_days": 314,
+        "prev_valid_from": "2026-01-21",
+        "curr_valid_from": "2026-12-01",
+        "change_type": "MAN_DAYS_UPDATE"
+      },
+      {
+        "invoice_id": "INV-2026-0111",
+        "deal_id": "DEAL-0119",
+        "client_name": "PT Unilever Indonesia",
+        "service_line": "ERP Implementation",
+        "prev_status": "Signed",
+        "curr_status": "Signed",
+        "prev_man_days": 200,
+        "curr_man_days": 223,
+        "prev_margin_pct": 26.63,
+        "curr_margin_pct": 18.2,
+        "duration_days": 309,
+        "prev_valid_from": "2026-01-26",
+        "curr_valid_from": "2026-12-01",
+        "change_type": "MAN_DAYS_UPDATE"
+      },
+      {
+        "invoice_id": "INV-2026-0399",
+        "deal_id": "DEAL-0464",
+        "client_name": "PT Mayora Indah",
+        "service_line": "Cloud Migration",
+        "prev_status": "Signed",
+        "curr_status": "Signed",
+        "prev_man_days": 121,
+        "curr_man_days": 129,
+        "prev_margin_pct": 34.86,
+        "curr_margin_pct": 30.55,
+        "duration_days": 309,
+        "prev_valid_from": "2026-01-26",
+        "curr_valid_from": "2026-12-01",
+        "change_type": "MAN_DAYS_UPDATE"
+      },
+      {
+        "invoice_id": "INV-2026-0332",
+        "deal_id": "DEAL-0383",
+        "client_name": "PT Bank Mandiri",
+        "service_line": "Managed Services",
+        "prev_status": "Signed",
+        "curr_status": "Signed",
+        "prev_man_days": 194,
+        "curr_man_days": 206,
+        "prev_margin_pct": 42.84,
+        "curr_margin_pct": 39.3,
+        "duration_days": 302,
+        "prev_valid_from": "2026-02-02",
+        "curr_valid_from": "2026-12-01",
+        "change_type": "MAN_DAYS_UPDATE"
+      },
+      {
+        "invoice_id": "INV-2026-0028",
+        "deal_id": "DEAL-0031",
+        "client_name": "PT Mayora Indah",
+        "service_line": "Managed Services",
+        "prev_status": "Signed",
+        "curr_status": "Signed",
+        "prev_man_days": 87,
+        "curr_man_days": 99,
+        "prev_margin_pct": 47.07,
+        "curr_margin_pct": 39.77,
+        "duration_days": 291,
+        "prev_valid_from": "2026-02-13",
+        "curr_valid_from": "2026-12-01",
+        "change_type": "MAN_DAYS_UPDATE"
+      },
+      {
+        "invoice_id": "INV-2026-0156",
+        "deal_id": "DEAL-0173",
+        "client_name": "PT Jasa Marga",
+        "service_line": "ERP Implementation",
+        "prev_status": "Signed",
+        "curr_status": "Signed",
+        "prev_man_days": 517,
+        "curr_man_days": 590,
+        "prev_margin_pct": 25.07,
+        "curr_margin_pct": 14.49,
+        "duration_days": 291,
+        "prev_valid_from": "2026-02-13",
+        "curr_valid_from": "2026-12-01",
+        "change_type": "MAN_DAYS_UPDATE"
+      },
+      {
+        "invoice_id": "INV-2026-0165",
+        "deal_id": "DEAL-0185",
+        "client_name": "PT Garudafood Putra Putri",
+        "service_line": "Cloud Migration",
+        "prev_status": "Signed",
+        "curr_status": "Signed",
+        "prev_man_days": 52,
+        "curr_man_days": 58,
+        "prev_margin_pct": 37.35,
+        "curr_margin_pct": 30.12,
+        "duration_days": 289,
+        "prev_valid_from": "2026-02-15",
+        "curr_valid_from": "2026-12-01",
+        "change_type": "MAN_DAYS_UPDATE"
+      },
+      {
+        "invoice_id": "INV-2026-0114",
+        "deal_id": "DEAL-0124",
+        "client_name": "PT Telkom Indonesia",
+        "service_line": "Cloud Migration",
+        "prev_status": "Signed",
+        "curr_status": "Signed",
+        "prev_man_days": 69,
+        "curr_man_days": 74,
+        "prev_margin_pct": 32.35,
+        "curr_margin_pct": 27.45,
+        "duration_days": 281,
+        "prev_valid_from": "2026-02-23",
+        "curr_valid_from": "2026-12-01",
+        "change_type": "MAN_DAYS_UPDATE"
+      },
+      {
+        "invoice_id": "INV-2026-0010",
+        "deal_id": "DEAL-0009",
+        "client_name": "PT Unilever Indonesia",
+        "service_line": "ERP Implementation",
+        "prev_status": "Signed",
+        "curr_status": "Signed",
+        "prev_man_days": 155,
+        "curr_man_days": 169,
+        "prev_margin_pct": 22.73,
+        "curr_margin_pct": 15.75,
+        "duration_days": 276,
+        "prev_valid_from": "2026-02-28",
+        "curr_valid_from": "2026-12-01",
+        "change_type": "MAN_DAYS_UPDATE"
+      }
+    ]
+  },
+  "quarantine": {
+    "total_records": 56,
+    "summary_by_reason": [
+      {
+        "source_table": "bronze_erp_billing",
+        "quarantine_reason": "DUPLICATE_INVOICE_ID",
+        "record_count": 20
+      },
+      {
+        "source_table": "bronze_erp_billing",
+        "quarantine_reason": "PREMATURE_BILLING_PENDING_BAST",
+        "record_count": 18
+      },
+      {
+        "source_table": "bronze_erp_billing",
+        "quarantine_reason": "NEGATIVE_BILLED_AMOUNT",
+        "record_count": 6
+      },
+      {
+        "source_table": "bronze_erp_billing",
+        "quarantine_reason": "NULL_BILLED_AMOUNT",
+        "record_count": 4
+      },
+      {
+        "source_table": "bronze_erp_billing",
+        "quarantine_reason": "UNPARSEABLE_BAST_DATE",
+        "record_count": 4
+      },
+      {
+        "source_table": "bronze_crm_deals",
+        "quarantine_reason": "UNPARSEABLE_CLOSED_DATE",
+        "record_count": 2
+      },
+      {
+        "source_table": "bronze_erp_billing",
+        "quarantine_reason": "UNPARSEABLE_PAID_DATE",
+        "record_count": 2
+      }
+    ],
+    "records": [
+      {
+        "source_table": "bronze_erp_billing",
+        "record_id": "INV-2026-0004",
+        "deal_id": "DEAL-0004",
+        "quarantine_reason": "DUPLICATE_INVOICE_ID",
+        "raw_payload": {
+          "invoice_id": "INV-2026-0004",
+          "deal_id": "DEAL-0004",
+          "po_number": "PO-2026-32973",
+          "bast_status": "Signed",
+          "bast_date": "31/05/2026",
+          "actual_man_days": "162",
+          "billed_amount_idr": "1270000000",
+          "payment_status": "Unpaid",
+          "paid_date": null,
+          "status_updated_at": "2026-05-31"
+        },
+        "ingested_at": "2026-12-01 21:51:23",
+        "quarantined_at": "2026-12-01 21:51:25"
+      },
+      {
+        "source_table": "bronze_erp_billing",
+        "record_id": "INV-2026-0017",
+        "deal_id": "DEAL-0017",
+        "quarantine_reason": "DUPLICATE_INVOICE_ID",
+        "raw_payload": {
+          "invoice_id": "INV-2026-0017",
+          "deal_id": "DEAL-0017",
+          "po_number": "PO-2026-82686",
+          "bast_status": "Pending",
+          "bast_date": null,
+          "actual_man_days": "134",
+          "billed_amount_idr": "0",
+          "payment_status": "Unpaid",
+          "paid_date": null,
+          "status_updated_at": "2026-11-23"
+        },
+        "ingested_at": "2026-12-01 21:51:23",
+        "quarantined_at": "2026-12-01 21:51:25"
+      },
+      {
+        "source_table": "bronze_erp_billing",
+        "record_id": "INV-2026-0026",
+        "deal_id": "DEAL-0029",
+        "quarantine_reason": "DUPLICATE_INVOICE_ID",
+        "raw_payload": {
+          "invoice_id": "INV-2026-0026",
+          "deal_id": "DEAL-0029",
+          "po_number": "PO-2026-99959",
+          "bast_status": "Signed",
+          "bast_date": "2026-02-16",
+          "actual_man_days": "75",
+          "billed_amount_idr": "463000000",
+          "payment_status": "Paid",
+          "paid_date": "20/03/2026",
+          "status_updated_at": "2026-02-16"
+        },
+        "ingested_at": "2026-12-01 21:51:23",
+        "quarantined_at": "2026-12-01 21:51:25"
+      },
+      {
+        "source_table": "bronze_erp_billing",
+        "record_id": "INV-2026-0045",
+        "deal_id": "DEAL-0048",
+        "quarantine_reason": "DUPLICATE_INVOICE_ID",
+        "raw_payload": {
+          "invoice_id": "INV-2026-0045",
+          "deal_id": "DEAL-0048",
+          "po_number": "PO-2026-96972",
+          "bast_status": "Signed",
+          "bast_date": "2026-10-21",
+          "actual_man_days": "187",
+          "billed_amount_idr": "1209000000",
+          "payment_status": "Paid",
+          "paid_date": "2026-11-21",
+          "status_updated_at": "2026-10-21"
+        },
+        "ingested_at": "2026-12-01 21:51:23",
+        "quarantined_at": "2026-12-01 21:51:25"
+      },
+      {
+        "source_table": "bronze_erp_billing",
+        "record_id": "INV-2026-0061",
+        "deal_id": "DEAL-0066",
+        "quarantine_reason": "DUPLICATE_INVOICE_ID",
+        "raw_payload": {
+          "invoice_id": "INV-2026-0061",
+          "deal_id": "DEAL-0066",
+          "po_number": "PO-2026-29148",
+          "bast_status": "Signed",
+          "bast_date": "14/03/2026",
+          "actual_man_days": "441",
+          "billed_amount_idr": "2505000000",
+          "payment_status": "Paid",
+          "paid_date": "2026-04-30",
+          "status_updated_at": "2026-03-14"
+        },
+        "ingested_at": "2026-12-01 21:51:23",
+        "quarantined_at": "2026-12-01 21:51:25"
+      },
+      {
+        "source_table": "bronze_erp_billing",
+        "record_id": "INV-2026-0087",
+        "deal_id": "DEAL-0096",
+        "quarantine_reason": "DUPLICATE_INVOICE_ID",
+        "raw_payload": {
+          "invoice_id": "INV-2026-0087",
+          "deal_id": "DEAL-0096",
+          "po_number": "PO-2026-23644",
+          "bast_status": "Signed",
+          "bast_date": "2026-02-13",
+          "actual_man_days": "189",
+          "billed_amount_idr": "1137000000",
+          "payment_status": "Paid",
+          "paid_date": "24/03/2026",
+          "status_updated_at": "2026-02-13"
+        },
+        "ingested_at": "2026-12-01 21:51:23",
+        "quarantined_at": "2026-12-01 21:51:25"
+      },
+      {
+        "source_table": "bronze_erp_billing",
+        "record_id": "INV-2026-0150",
+        "deal_id": "DEAL-0168",
+        "quarantine_reason": "DUPLICATE_INVOICE_ID",
+        "raw_payload": {
+          "invoice_id": "INV-2026-0150",
+          "deal_id": "DEAL-0168",
+          "po_number": "PO-2026-72352",
+          "bast_status": "Signed",
+          "bast_date": "2026-03-24",
+          "actual_man_days": "49",
+          "billed_amount_idr": "313000000",
+          "payment_status": "Paid",
+          "paid_date": "2026-04-24",
+          "status_updated_at": "2026-03-24"
+        },
+        "ingested_at": "2026-12-01 21:51:23",
+        "quarantined_at": "2026-12-01 21:51:25"
+      },
+      {
+        "source_table": "bronze_erp_billing",
+        "record_id": "INV-2026-0178",
+        "deal_id": "DEAL-0199",
+        "quarantine_reason": "DUPLICATE_INVOICE_ID",
+        "raw_payload": {
+          "invoice_id": "INV-2026-0178",
+          "deal_id": "DEAL-0199",
+          "po_number": "PO-2026-23513",
+          "bast_status": "Signed",
+          "bast_date": "20/05/2026",
+          "actual_man_days": "184",
+          "billed_amount_idr": "1126000000",
+          "payment_status": "Unpaid",
+          "paid_date": null,
+          "status_updated_at": "2026-05-20"
+        },
+        "ingested_at": "2026-12-01 21:51:23",
+        "quarantined_at": "2026-12-01 21:51:25"
+      },
+      {
+        "source_table": "bronze_erp_billing",
+        "record_id": "INV-2026-0181",
+        "deal_id": "DEAL-0202",
+        "quarantine_reason": "DUPLICATE_INVOICE_ID",
+        "raw_payload": {
+          "invoice_id": "INV-2026-0181",
+          "deal_id": "DEAL-0202",
+          "po_number": "PO-2026-51744",
+          "bast_status": "Signed",
+          "bast_date": "2026-08-07",
+          "actual_man_days": "462",
+          "billed_amount_idr": "3556000000",
+          "payment_status": "Paid",
+          "paid_date": "2026-09-30",
+          "status_updated_at": "2026-08-07"
+        },
+        "ingested_at": "2026-12-01 21:51:23",
+        "quarantined_at": "2026-12-01 21:51:25"
+      },
+      {
+        "source_table": "bronze_erp_billing",
+        "record_id": "INV-2026-0204",
+        "deal_id": "DEAL-0237",
+        "quarantine_reason": "DUPLICATE_INVOICE_ID",
+        "raw_payload": {
+          "invoice_id": "INV-2026-0204",
+          "deal_id": "DEAL-0237",
+          "po_number": "PO-2026-27796",
+          "bast_status": "Signed",
+          "bast_date": "2026-04-15",
+          "actual_man_days": "111",
+          "billed_amount_idr": "733000000",
+          "payment_status": "Overdue",
+          "paid_date": null,
+          "status_updated_at": "2026-04-15"
+        },
+        "ingested_at": "2026-12-01 21:51:23",
+        "quarantined_at": "2026-12-01 21:51:25"
+      },
+      {
+        "source_table": "bronze_erp_billing",
+        "record_id": "INV-2026-0250",
+        "deal_id": "DEAL-0288",
+        "quarantine_reason": "DUPLICATE_INVOICE_ID",
+        "raw_payload": {
+          "invoice_id": "INV-2026-0250",
+          "deal_id": "DEAL-0288",
+          "po_number": "PO-2026-92941",
+          "bast_status": "Signed",
+          "bast_date": "22/07/2026",
+          "actual_man_days": "48",
+          "billed_amount_idr": "378000000",
+          "payment_status": "Paid",
+          "paid_date": "2026-09-01",
+          "status_updated_at": "2026-07-22"
+        },
+        "ingested_at": "2026-12-01 21:51:23",
+        "quarantined_at": "2026-12-01 21:51:25"
+      },
+      {
+        "source_table": "bronze_erp_billing",
+        "record_id": "INV-2026-0254",
+        "deal_id": "DEAL-0292",
+        "quarantine_reason": "DUPLICATE_INVOICE_ID",
+        "raw_payload": {
+          "invoice_id": "INV-2026-0254",
+          "deal_id": "DEAL-0292",
+          "po_number": "PO-2026-37745",
+          "bast_status": "Revised",
+          "bast_date": "2026-11-18",
+          "actual_man_days": "56",
+          "billed_amount_idr": "432000000",
+          "payment_status": "Unpaid",
+          "paid_date": null,
+          "status_updated_at": "2026-11-18"
+        },
+        "ingested_at": "2026-12-01 21:51:23",
+        "quarantined_at": "2026-12-01 21:51:25"
+      },
+      {
+        "source_table": "bronze_erp_billing",
+        "record_id": "INV-2026-0265",
+        "deal_id": "DEAL-0303",
+        "quarantine_reason": "DUPLICATE_INVOICE_ID",
+        "raw_payload": {
+          "invoice_id": "INV-2026-0265",
+          "deal_id": "DEAL-0303",
+          "po_number": "PO-2026-26632",
+          "bast_status": "Signed",
+          "bast_date": "2026-03-23",
+          "actual_man_days": "59",
+          "billed_amount_idr": "284000000",
+          "payment_status": "Paid",
+          "paid_date": "2026-04-11",
+          "status_updated_at": "2026-03-23"
+        },
+        "ingested_at": "2026-12-01 21:51:23",
+        "quarantined_at": "2026-12-01 21:51:25"
+      },
+      {
+        "source_table": "bronze_erp_billing",
+        "record_id": "INV-2026-0331",
+        "deal_id": "DEAL-0381",
+        "quarantine_reason": "DUPLICATE_INVOICE_ID",
+        "raw_payload": {
+          "invoice_id": "INV-2026-0331",
+          "deal_id": "DEAL-0381",
+          "po_number": "PO-2026-28837",
+          "bast_status": "Signed",
+          "bast_date": "16/09/2026",
+          "actual_man_days": "332",
+          "billed_amount_idr": "2097000000",
+          "payment_status": "Unpaid",
+          "paid_date": null,
+          "status_updated_at": "2026-09-16"
+        },
+        "ingested_at": "2026-12-01 21:51:23",
+        "quarantined_at": "2026-12-01 21:51:25"
+      },
+      {
+        "source_table": "bronze_erp_billing",
+        "record_id": "INV-2026-0333",
+        "deal_id": "DEAL-0385",
+        "quarantine_reason": "DUPLICATE_INVOICE_ID",
+        "raw_payload": {
+          "invoice_id": "INV-2026-0333",
+          "deal_id": "DEAL-0385",
+          "po_number": "PO-2026-83224",
+          "bast_status": "Signed",
+          "bast_date": "2026-06-26",
+          "actual_man_days": "116",
+          "billed_amount_idr": "668000000",
+          "payment_status": "Paid",
+          "paid_date": "2026-08-07",
+          "status_updated_at": "2026-06-26"
+        },
+        "ingested_at": "2026-12-01 21:51:23",
+        "quarantined_at": "2026-12-01 21:51:25"
+      },
+      {
+        "source_table": "bronze_erp_billing",
+        "record_id": "INV-2026-0352",
+        "deal_id": "DEAL-0409",
+        "quarantine_reason": "DUPLICATE_INVOICE_ID",
+        "raw_payload": {
+          "invoice_id": "INV-2026-0352",
+          "deal_id": "DEAL-0409",
+          "po_number": "PO-2026-62510",
+          "bast_status": "Signed",
+          "bast_date": "2026-08-14",
+          "actual_man_days": "86",
+          "billed_amount_idr": "430000000",
+          "payment_status": "Overdue",
+          "paid_date": null,
+          "status_updated_at": "2026-08-14"
+        },
+        "ingested_at": "2026-12-01 21:51:23",
+        "quarantined_at": "2026-12-01 21:51:25"
+      },
+      {
+        "source_table": "bronze_erp_billing",
+        "record_id": "INV-2026-0367",
+        "deal_id": "DEAL-0428",
+        "quarantine_reason": "DUPLICATE_INVOICE_ID",
+        "raw_payload": {
+          "invoice_id": "INV-2026-0367",
+          "deal_id": "DEAL-0428",
+          "po_number": "PO-2026-42011",
+          "bast_status": "Signed",
+          "bast_date": "2026-10-16",
+          "actual_man_days": "101",
+          "billed_amount_idr": "697000000",
+          "payment_status": "Overdue",
+          "paid_date": null,
+          "status_updated_at": "2026-10-16"
+        },
+        "ingested_at": "2026-12-01 21:51:23",
+        "quarantined_at": "2026-12-01 21:51:25"
+      },
+      {
+        "source_table": "bronze_erp_billing",
+        "record_id": "INV-2026-0368",
+        "deal_id": "DEAL-0429",
+        "quarantine_reason": "DUPLICATE_INVOICE_ID",
+        "raw_payload": {
+          "invoice_id": "INV-2026-0368",
+          "deal_id": "DEAL-0429",
+          "po_number": "PO-2026-49965",
+          "bast_status": "Signed",
+          "bast_date": "04/10/2026",
+          "actual_man_days": "144",
+          "billed_amount_idr": "999000000",
+          "payment_status": "Paid",
+          "paid_date": "2026-11-05",
+          "status_updated_at": "2026-10-04"
+        },
+        "ingested_at": "2026-12-01 21:51:23",
+        "quarantined_at": "2026-12-01 21:51:25"
+      },
+      {
+        "source_table": "bronze_erp_billing",
+        "record_id": "INV-2026-0369",
+        "deal_id": "DEAL-0430",
+        "quarantine_reason": "DUPLICATE_INVOICE_ID",
+        "raw_payload": {
+          "invoice_id": "INV-2026-0369",
+          "deal_id": "DEAL-0430",
+          "po_number": "PO-2026-77470",
+          "bast_status": "Revised",
+          "bast_date": "11/11/2026",
+          "actual_man_days": "342",
+          "billed_amount_idr": "2376000000",
+          "payment_status": "Unpaid",
+          "paid_date": null,
+          "status_updated_at": "2026-11-11"
+        },
+        "ingested_at": "2026-12-01 21:51:23",
+        "quarantined_at": "2026-12-01 21:51:25"
+      },
+      {
+        "source_table": "bronze_erp_billing",
+        "record_id": "INV-2026-0394",
+        "deal_id": "DEAL-0456",
+        "quarantine_reason": "DUPLICATE_INVOICE_ID",
+        "raw_payload": {
+          "invoice_id": "INV-2026-0394",
+          "deal_id": "DEAL-0456",
+          "po_number": "PO-2026-79922",
+          "bast_status": "Signed",
+          "bast_date": "12/07/2026",
+          "actual_man_days": "76",
+          "billed_amount_idr": "513000000",
+          "payment_status": "Paid",
+          "paid_date": "20/08/2026",
+          "status_updated_at": "2026-07-12"
+        },
+        "ingested_at": "2026-12-01 21:51:23",
+        "quarantined_at": "2026-12-01 21:51:25"
+      },
+      {
+        "source_table": "bronze_erp_billing",
+        "record_id": "INV-2026-0069",
+        "deal_id": "DEAL-0075",
+        "quarantine_reason": "NEGATIVE_BILLED_AMOUNT",
+        "raw_payload": {
+          "invoice_id": "INV-2026-0069",
+          "deal_id": "DEAL-0075",
+          "po_number": "PO-2026-72294",
+          "bast_status": "Signed",
+          "bast_date": "2026-03-15",
+          "actual_man_days": "151",
+          "billed_amount_idr": "-110000000",
+          "payment_status": "Unpaid",
+          "paid_date": null,
+          "status_updated_at": "2026-03-15"
+        },
+        "ingested_at": "2026-12-01 21:51:23",
+        "quarantined_at": "2026-12-01 21:51:25"
+      },
+      {
+        "source_table": "bronze_erp_billing",
+        "record_id": "INV-2026-0115",
+        "deal_id": "DEAL-0125",
+        "quarantine_reason": "NEGATIVE_BILLED_AMOUNT",
+        "raw_payload": {
+          "invoice_id": "INV-2026-0115",
+          "deal_id": "DEAL-0125",
+          "po_number": "PO-2026-24141",
+          "bast_status": "Signed",
+          "bast_date": "03/02/2026",
+          "actual_man_days": "348",
+          "billed_amount_idr": "-113000000",
+          "payment_status": "Unpaid",
+          "paid_date": null,
+          "status_updated_at": "2026-02-03"
+        },
+        "ingested_at": "2026-12-01 21:51:23",
+        "quarantined_at": "2026-12-01 21:51:25"
+      },
+      {
+        "source_table": "bronze_erp_billing",
+        "record_id": "INV-2026-0282",
+        "deal_id": "DEAL-0321",
+        "quarantine_reason": "NEGATIVE_BILLED_AMOUNT",
+        "raw_payload": {
+          "invoice_id": "INV-2026-0282",
+          "deal_id": "DEAL-0321",
+          "po_number": "PO-2026-42329",
+          "bast_status": "Signed",
+          "bast_date": "19/05/2026",
+          "actual_man_days": "218",
+          "billed_amount_idr": "-71000000",
+          "payment_status": "Unpaid",
+          "paid_date": null,
+          "status_updated_at": "2026-05-19"
+        },
+        "ingested_at": "2026-12-01 21:51:23",
+        "quarantined_at": "2026-12-01 21:51:25"
+      },
+      {
+        "source_table": "bronze_erp_billing",
+        "record_id": "INV-2026-0289",
+        "deal_id": "DEAL-0332",
+        "quarantine_reason": "NEGATIVE_BILLED_AMOUNT",
+        "raw_payload": {
+          "invoice_id": "INV-2026-0289",
+          "deal_id": "DEAL-0332",
+          "po_number": "PO-2026-92157",
+          "bast_status": "Signed",
+          "bast_date": "2026-07-23",
+          "actual_man_days": "450",
+          "billed_amount_idr": "-15000000",
+          "payment_status": "Unpaid",
+          "paid_date": null,
+          "status_updated_at": "2026-07-23"
+        },
+        "ingested_at": "2026-12-01 21:51:23",
+        "quarantined_at": "2026-12-01 21:51:25"
+      },
+      {
+        "source_table": "bronze_erp_billing",
+        "record_id": "INV-2026-0320",
+        "deal_id": "DEAL-0370",
+        "quarantine_reason": "NEGATIVE_BILLED_AMOUNT",
+        "raw_payload": {
+          "invoice_id": "INV-2026-0320",
+          "deal_id": "DEAL-0370",
+          "po_number": "PO-2026-93729",
+          "bast_status": "Signed",
+          "bast_date": "26/05/2026",
+          "actual_man_days": "236",
+          "billed_amount_idr": "-59000000",
+          "payment_status": "Unpaid",
+          "paid_date": null,
+          "status_updated_at": "2026-05-26"
+        },
+        "ingested_at": "2026-12-01 21:51:23",
+        "quarantined_at": "2026-12-01 21:51:25"
+      },
+      {
+        "source_table": "bronze_erp_billing",
+        "record_id": "INV-2026-0339",
+        "deal_id": "DEAL-0393",
+        "quarantine_reason": "NEGATIVE_BILLED_AMOUNT",
+        "raw_payload": {
+          "invoice_id": "INV-2026-0339",
+          "deal_id": "DEAL-0393",
+          "po_number": "PO-2026-87748",
+          "bast_status": "Signed",
+          "bast_date": "2026-02-23",
+          "actual_man_days": "102",
+          "billed_amount_idr": "-79000000",
+          "payment_status": "Unpaid",
+          "paid_date": null,
+          "status_updated_at": "2026-02-23"
+        },
+        "ingested_at": "2026-12-01 21:51:23",
+        "quarantined_at": "2026-12-01 21:51:25"
+      },
+      {
+        "source_table": "bronze_erp_billing",
+        "record_id": "INV-2026-0089",
+        "deal_id": "DEAL-0098",
+        "quarantine_reason": "NULL_BILLED_AMOUNT",
+        "raw_payload": {
+          "invoice_id": "INV-2026-0089",
+          "deal_id": "DEAL-0098",
+          "po_number": "PO-2026-52553",
+          "bast_status": "Signed",
+          "bast_date": "2026-06-02",
+          "actual_man_days": "171",
+          "billed_amount_idr": null,
+          "payment_status": "Unpaid",
+          "paid_date": null,
+          "status_updated_at": "2026-06-02"
+        },
+        "ingested_at": "2026-12-01 21:51:23",
+        "quarantined_at": "2026-12-01 21:51:25"
+      },
+      {
+        "source_table": "bronze_erp_billing",
+        "record_id": "INV-2026-0268",
+        "deal_id": "DEAL-0307",
+        "quarantine_reason": "NULL_BILLED_AMOUNT",
+        "raw_payload": {
+          "invoice_id": "INV-2026-0268",
+          "deal_id": "DEAL-0307",
+          "po_number": "PO-2026-22541",
+          "bast_status": "Signed",
+          "bast_date": "2026-09-05",
+          "actual_man_days": "60",
+          "billed_amount_idr": null,
+          "payment_status": "Unpaid",
+          "paid_date": null,
+          "status_updated_at": "2026-09-05"
+        },
+        "ingested_at": "2026-12-01 21:51:23",
+        "quarantined_at": "2026-12-01 21:51:25"
+      },
+      {
+        "source_table": "bronze_erp_billing",
+        "record_id": "INV-2026-0319",
+        "deal_id": "DEAL-0369",
+        "quarantine_reason": "NULL_BILLED_AMOUNT",
+        "raw_payload": {
+          "invoice_id": "INV-2026-0319",
+          "deal_id": "DEAL-0369",
+          "po_number": "PO-2026-87421",
+          "bast_status": "Signed",
+          "bast_date": "2026-05-19",
+          "actual_man_days": "111",
+          "billed_amount_idr": null,
+          "payment_status": "Unpaid",
+          "paid_date": null,
+          "status_updated_at": "2026-05-19"
+        },
+        "ingested_at": "2026-12-01 21:51:23",
+        "quarantined_at": "2026-12-01 21:51:25"
+      },
+      {
+        "source_table": "bronze_erp_billing",
+        "record_id": "INV-2026-0395",
+        "deal_id": "DEAL-0458",
+        "quarantine_reason": "NULL_BILLED_AMOUNT",
+        "raw_payload": {
+          "invoice_id": "INV-2026-0395",
+          "deal_id": "DEAL-0458",
+          "po_number": "PO-2026-28993",
+          "bast_status": "Signed",
+          "bast_date": "2026-05-21",
+          "actual_man_days": "194",
+          "billed_amount_idr": null,
+          "payment_status": "Unpaid",
+          "paid_date": null,
+          "status_updated_at": "2026-05-21"
+        },
+        "ingested_at": "2026-12-01 21:51:23",
+        "quarantined_at": "2026-12-01 21:51:25"
+      },
+      {
+        "source_table": "bronze_erp_billing",
+        "record_id": "INV-2026-0024",
+        "deal_id": "DEAL-0027",
+        "quarantine_reason": "PREMATURE_BILLING_PENDING_BAST",
+        "raw_payload": {
+          "invoice_id": "INV-2026-0024",
+          "deal_id": "DEAL-0027",
+          "po_number": "PO-2026-76995",
+          "bast_status": "Pending",
+          "bast_date": null,
+          "actual_man_days": "284",
+          "billed_amount_idr": "2129000000",
+          "payment_status": "Overdue",
+          "paid_date": null,
+          "status_updated_at": "2026-11-30"
+        },
+        "ingested_at": "2026-12-01 21:51:23",
+        "quarantined_at": "2026-12-01 21:51:25"
+      },
+      {
+        "source_table": "bronze_erp_billing",
+        "record_id": "INV-2026-0055",
+        "deal_id": "DEAL-0059",
+        "quarantine_reason": "PREMATURE_BILLING_PENDING_BAST",
+        "raw_payload": {
+          "invoice_id": "INV-2026-0055",
+          "deal_id": "DEAL-0059",
+          "po_number": "PO-2026-27907",
+          "bast_status": "Pending",
+          "bast_date": null,
+          "actual_man_days": "161",
+          "billed_amount_idr": "1351000000",
+          "payment_status": "Overdue",
+          "paid_date": null,
+          "status_updated_at": "2026-11-30"
+        },
+        "ingested_at": "2026-12-01 21:51:23",
+        "quarantined_at": "2026-12-01 21:51:25"
+      },
+      {
+        "source_table": "bronze_erp_billing",
+        "record_id": "INV-2026-0060",
+        "deal_id": "DEAL-0064",
+        "quarantine_reason": "PREMATURE_BILLING_PENDING_BAST",
+        "raw_payload": {
+          "invoice_id": "INV-2026-0060",
+          "deal_id": "DEAL-0064",
+          "po_number": "PO-2026-14159",
+          "bast_status": "Pending",
+          "bast_date": null,
+          "actual_man_days": "49",
+          "billed_amount_idr": "323000000",
+          "payment_status": "Overdue",
+          "paid_date": null,
+          "status_updated_at": "2026-11-30"
+        },
+        "ingested_at": "2026-12-01 21:51:23",
+        "quarantined_at": "2026-12-01 21:51:25"
+      },
+      {
+        "source_table": "bronze_erp_billing",
+        "record_id": "INV-2026-0072",
+        "deal_id": "DEAL-0078",
+        "quarantine_reason": "PREMATURE_BILLING_PENDING_BAST",
+        "raw_payload": {
+          "invoice_id": "INV-2026-0072",
+          "deal_id": "DEAL-0078",
+          "po_number": "PO-2026-35292",
+          "bast_status": "Pending",
+          "bast_date": null,
+          "actual_man_days": "152",
+          "billed_amount_idr": "731000000",
+          "payment_status": "Unpaid",
+          "paid_date": null,
+          "status_updated_at": "2026-11-30"
+        },
+        "ingested_at": "2026-12-01 21:51:23",
+        "quarantined_at": "2026-12-01 21:51:25"
+      },
+      {
+        "source_table": "bronze_erp_billing",
+        "record_id": "INV-2026-0104",
+        "deal_id": "DEAL-0112",
+        "quarantine_reason": "PREMATURE_BILLING_PENDING_BAST",
+        "raw_payload": {
+          "invoice_id": "INV-2026-0104",
+          "deal_id": "DEAL-0112",
+          "po_number": "PO-2026-27088",
+          "bast_status": "Pending",
+          "bast_date": null,
+          "actual_man_days": "202",
+          "billed_amount_idr": "1177000000",
+          "payment_status": "Unpaid",
+          "paid_date": null,
+          "status_updated_at": "2026-11-30"
+        },
+        "ingested_at": "2026-12-01 21:51:23",
+        "quarantined_at": "2026-12-01 21:51:25"
+      },
+      {
+        "source_table": "bronze_erp_billing",
+        "record_id": "INV-2026-0207",
+        "deal_id": "DEAL-0241",
+        "quarantine_reason": "PREMATURE_BILLING_PENDING_BAST",
+        "raw_payload": {
+          "invoice_id": "INV-2026-0207",
+          "deal_id": "DEAL-0241",
+          "po_number": "PO-2026-85543",
+          "bast_status": "Pending",
+          "bast_date": null,
+          "actual_man_days": "220",
+          "billed_amount_idr": "1275000000",
+          "payment_status": "Overdue",
+          "paid_date": null,
+          "status_updated_at": "2026-11-30"
+        },
+        "ingested_at": "2026-12-01 21:51:23",
+        "quarantined_at": "2026-12-01 21:51:25"
+      },
+      {
+        "source_table": "bronze_erp_billing",
+        "record_id": "INV-2026-0209",
+        "deal_id": "DEAL-0243",
+        "quarantine_reason": "PREMATURE_BILLING_PENDING_BAST",
+        "raw_payload": {
+          "invoice_id": "INV-2026-0209",
+          "deal_id": "DEAL-0243",
+          "po_number": "PO-2026-46624",
+          "bast_status": "Pending",
+          "bast_date": null,
+          "actual_man_days": "237",
+          "billed_amount_idr": "1313000000",
+          "payment_status": "Overdue",
+          "paid_date": null,
+          "status_updated_at": "2026-11-30"
+        },
+        "ingested_at": "2026-12-01 21:51:23",
+        "quarantined_at": "2026-12-01 21:51:25"
+      },
+      {
+        "source_table": "bronze_erp_billing",
+        "record_id": "INV-2026-0212",
+        "deal_id": "DEAL-0246",
+        "quarantine_reason": "PREMATURE_BILLING_PENDING_BAST",
+        "raw_payload": {
+          "invoice_id": "INV-2026-0212",
+          "deal_id": "DEAL-0246",
+          "po_number": "PO-2026-80673",
+          "bast_status": "Pending",
+          "bast_date": null,
+          "actual_man_days": "220",
+          "billed_amount_idr": "1033000000",
+          "payment_status": "Overdue",
+          "paid_date": null,
+          "status_updated_at": "2026-11-30"
+        },
+        "ingested_at": "2026-12-01 21:51:23",
+        "quarantined_at": "2026-12-01 21:51:25"
+      },
+      {
+        "source_table": "bronze_erp_billing",
+        "record_id": "INV-2026-0227",
+        "deal_id": "DEAL-0265",
+        "quarantine_reason": "PREMATURE_BILLING_PENDING_BAST",
+        "raw_payload": {
+          "invoice_id": "INV-2026-0227",
+          "deal_id": "DEAL-0265",
+          "po_number": "PO-2026-56376",
+          "bast_status": "Pending",
+          "bast_date": null,
+          "actual_man_days": "202",
+          "billed_amount_idr": "1162000000",
+          "payment_status": "Overdue",
+          "paid_date": null,
+          "status_updated_at": "2026-11-30"
+        },
+        "ingested_at": "2026-12-01 21:51:23",
+        "quarantined_at": "2026-12-01 21:51:25"
+      },
+      {
+        "source_table": "bronze_erp_billing",
+        "record_id": "INV-2026-0251",
+        "deal_id": "DEAL-0289",
+        "quarantine_reason": "PREMATURE_BILLING_PENDING_BAST",
+        "raw_payload": {
+          "invoice_id": "INV-2026-0251",
+          "deal_id": "DEAL-0289",
+          "po_number": "PO-2026-60956",
+          "bast_status": "Pending",
+          "bast_date": null,
+          "actual_man_days": "150",
+          "billed_amount_idr": "991000000",
+          "payment_status": "Unpaid",
+          "paid_date": null,
+          "status_updated_at": "2026-11-30"
+        },
+        "ingested_at": "2026-12-01 21:51:23",
+        "quarantined_at": "2026-12-01 21:51:25"
+      },
+      {
+        "source_table": "bronze_erp_billing",
+        "record_id": "INV-2026-0257",
+        "deal_id": "DEAL-0295",
+        "quarantine_reason": "PREMATURE_BILLING_PENDING_BAST",
+        "raw_payload": {
+          "invoice_id": "INV-2026-0257",
+          "deal_id": "DEAL-0295",
+          "po_number": "PO-2026-90114",
+          "bast_status": "Pending",
+          "bast_date": null,
+          "actual_man_days": "170",
+          "billed_amount_idr": "1304000000",
+          "payment_status": "Unpaid",
+          "paid_date": null,
+          "status_updated_at": "2026-11-30"
+        },
+        "ingested_at": "2026-12-01 21:51:23",
+        "quarantined_at": "2026-12-01 21:51:25"
+      },
+      {
+        "source_table": "bronze_erp_billing",
+        "record_id": "INV-2026-0266",
+        "deal_id": "DEAL-0304",
+        "quarantine_reason": "PREMATURE_BILLING_PENDING_BAST",
+        "raw_payload": {
+          "invoice_id": "INV-2026-0266",
+          "deal_id": "DEAL-0304",
+          "po_number": "PO-2026-33593",
+          "bast_status": "Pending",
+          "bast_date": null,
+          "actual_man_days": "309",
+          "billed_amount_idr": "2146000000",
+          "payment_status": "Overdue",
+          "paid_date": null,
+          "status_updated_at": "2026-11-30"
+        },
+        "ingested_at": "2026-12-01 21:51:23",
+        "quarantined_at": "2026-12-01 21:51:25"
+      },
+      {
+        "source_table": "bronze_erp_billing",
+        "record_id": "INV-2026-0317",
+        "deal_id": "DEAL-0367",
+        "quarantine_reason": "PREMATURE_BILLING_PENDING_BAST",
+        "raw_payload": {
+          "invoice_id": "INV-2026-0317",
+          "deal_id": "DEAL-0367",
+          "po_number": "PO-2026-65552",
+          "bast_status": "Pending",
+          "bast_date": null,
+          "actual_man_days": "123",
+          "billed_amount_idr": "631000000",
+          "payment_status": "Overdue",
+          "paid_date": null,
+          "status_updated_at": "2026-11-30"
+        },
+        "ingested_at": "2026-12-01 21:51:23",
+        "quarantined_at": "2026-12-01 21:51:25"
+      },
+      {
+        "source_table": "bronze_erp_billing",
+        "record_id": "INV-2026-0324",
+        "deal_id": "DEAL-0374",
+        "quarantine_reason": "PREMATURE_BILLING_PENDING_BAST",
+        "raw_payload": {
+          "invoice_id": "INV-2026-0324",
+          "deal_id": "DEAL-0374",
+          "po_number": "PO-2026-94513",
+          "bast_status": "Pending",
+          "bast_date": null,
+          "actual_man_days": "129",
+          "billed_amount_idr": "526000000",
+          "payment_status": "Unpaid",
+          "paid_date": null,
+          "status_updated_at": "2026-11-30"
+        },
+        "ingested_at": "2026-12-01 21:51:23",
+        "quarantined_at": "2026-12-01 21:51:25"
+      },
+      {
+        "source_table": "bronze_erp_billing",
+        "record_id": "INV-2026-0345",
+        "deal_id": "DEAL-0401",
+        "quarantine_reason": "PREMATURE_BILLING_PENDING_BAST",
+        "raw_payload": {
+          "invoice_id": "INV-2026-0345",
+          "deal_id": "DEAL-0401",
+          "po_number": "PO-2026-76085",
+          "bast_status": "Pending",
+          "bast_date": null,
+          "actual_man_days": "126",
+          "billed_amount_idr": "805000000",
+          "payment_status": "Overdue",
+          "paid_date": null,
+          "status_updated_at": "2026-11-30"
+        },
+        "ingested_at": "2026-12-01 21:51:23",
+        "quarantined_at": "2026-12-01 21:51:25"
+      },
+      {
+        "source_table": "bronze_erp_billing",
+        "record_id": "INV-2026-0360",
+        "deal_id": "DEAL-0420",
+        "quarantine_reason": "PREMATURE_BILLING_PENDING_BAST",
+        "raw_payload": {
+          "invoice_id": "INV-2026-0360",
+          "deal_id": "DEAL-0420",
+          "po_number": "PO-2026-12316",
+          "bast_status": "Pending",
+          "bast_date": null,
+          "actual_man_days": "221",
+          "billed_amount_idr": "1399000000",
+          "payment_status": "Unpaid",
+          "paid_date": null,
+          "status_updated_at": "2026-11-30"
+        },
+        "ingested_at": "2026-12-01 21:51:23",
+        "quarantined_at": "2026-12-01 21:51:25"
+      },
+      {
+        "source_table": "bronze_erp_billing",
+        "record_id": "INV-2026-0403",
+        "deal_id": "DEAL-0467",
+        "quarantine_reason": "PREMATURE_BILLING_PENDING_BAST",
+        "raw_payload": {
+          "invoice_id": "INV-2026-0403",
+          "deal_id": "DEAL-0467",
+          "po_number": "PO-2026-31016",
+          "bast_status": "Pending",
+          "bast_date": null,
+          "actual_man_days": "175",
+          "billed_amount_idr": "1250000000",
+          "payment_status": "Overdue",
+          "paid_date": null,
+          "status_updated_at": "2026-11-30"
+        },
+        "ingested_at": "2026-12-01 21:51:23",
+        "quarantined_at": "2026-12-01 21:51:25"
+      },
+      {
+        "source_table": "bronze_erp_billing",
+        "record_id": "INV-2026-0412",
+        "deal_id": "DEAL-0478",
+        "quarantine_reason": "PREMATURE_BILLING_PENDING_BAST",
+        "raw_payload": {
+          "invoice_id": "INV-2026-0412",
+          "deal_id": "DEAL-0478",
+          "po_number": "PO-2026-39423",
+          "bast_status": "Pending",
+          "bast_date": null,
+          "actual_man_days": "63",
+          "billed_amount_idr": "470000000",
+          "payment_status": "Unpaid",
+          "paid_date": null,
+          "status_updated_at": "2026-11-30"
+        },
+        "ingested_at": "2026-12-01 21:51:23",
+        "quarantined_at": "2026-12-01 21:51:25"
+      },
+      {
+        "source_table": "bronze_erp_billing",
+        "record_id": "INV-2026-0001",
+        "deal_id": "DEAL-0001",
+        "quarantine_reason": "UNPARSEABLE_BAST_DATE",
+        "raw_payload": {
+          "invoice_id": "INV-2026-0001",
+          "deal_id": "DEAL-0001",
+          "po_number": "PO-2026-29048",
+          "bast_status": "Signed",
+          "bast_date": "99/99/2025",
+          "actual_man_days": "152",
+          "billed_amount_idr": "901000000",
+          "payment_status": "Unpaid",
+          "paid_date": null,
+          "status_updated_at": "2026-11-30"
+        },
+        "ingested_at": "2026-12-01 21:51:23",
+        "quarantined_at": "2026-12-01 21:51:25"
+      },
+      {
+        "source_table": "bronze_erp_billing",
+        "record_id": "INV-2026-0008",
+        "deal_id": "DEAL-0007",
+        "quarantine_reason": "UNPARSEABLE_BAST_DATE",
+        "raw_payload": {
+          "invoice_id": "INV-2026-0008",
+          "deal_id": "DEAL-0007",
+          "po_number": "PO-2026-12014",
+          "bast_status": "Signed",
+          "bast_date": "2025-13-45",
+          "actual_man_days": "157",
+          "billed_amount_idr": "966000000",
+          "payment_status": "Unpaid",
+          "paid_date": null,
+          "status_updated_at": "2026-11-30"
+        },
+        "ingested_at": "2026-12-01 21:51:23",
+        "quarantined_at": "2026-12-01 21:51:25"
+      },
+      {
+        "source_table": "bronze_erp_billing",
+        "record_id": "INV-2026-0056",
+        "deal_id": "DEAL-0060",
+        "quarantine_reason": "UNPARSEABLE_BAST_DATE",
+        "raw_payload": {
+          "invoice_id": "INV-2026-0056",
+          "deal_id": "DEAL-0060",
+          "po_number": "PO-2026-69682",
+          "bast_status": "Signed",
+          "bast_date": "INVALID_DT",
+          "actual_man_days": "164",
+          "billed_amount_idr": "914000000",
+          "payment_status": "Unpaid",
+          "paid_date": null,
+          "status_updated_at": "2026-11-30"
+        },
+        "ingested_at": "2026-12-01 21:51:23",
+        "quarantined_at": "2026-12-01 21:51:25"
+      },
+      {
+        "source_table": "bronze_erp_billing",
+        "record_id": "INV-2026-0232",
+        "deal_id": "DEAL-0271",
+        "quarantine_reason": "UNPARSEABLE_BAST_DATE",
+        "raw_payload": {
+          "invoice_id": "INV-2026-0232",
+          "deal_id": "DEAL-0271",
+          "po_number": "PO-2026-78847",
+          "bast_status": "Signed",
+          "bast_date": "2025-13-45",
+          "actual_man_days": "189",
+          "billed_amount_idr": "1128000000",
+          "payment_status": "Unpaid",
+          "paid_date": null,
+          "status_updated_at": "2026-11-30"
+        },
+        "ingested_at": "2026-12-01 21:51:23",
+        "quarantined_at": "2026-12-01 21:51:25"
+      },
+      {
+        "source_table": "bronze_crm_deals",
+        "record_id": "DEAL-0015",
+        "deal_id": "DEAL-0015",
+        "quarantine_reason": "UNPARSEABLE_CLOSED_DATE",
+        "raw_payload": {
+          "deal_id": "DEAL-0015",
+          "client_name": "PT XL Axiata",
+          "service_line": "ERP Implementation",
+          "estimated_man_days": "260",
+          "deal_value_idr": "2190000000",
+          "deal_stage": "Proposal",
+          "closed_date": "2025-13-40",
+          "bde_owner": "Budi Santoso"
+        },
+        "ingested_at": "2026-12-01 21:51:21",
+        "quarantined_at": "2026-12-01 21:51:25"
+      },
+      {
+        "source_table": "bronze_crm_deals",
+        "record_id": "DEAL-0116",
+        "deal_id": "DEAL-0116",
+        "quarantine_reason": "UNPARSEABLE_CLOSED_DATE",
+        "raw_payload": {
+          "deal_id": "DEAL-0116",
+          "client_name": "PT.  Bank Mandiri.",
+          "service_line": "Managed Services",
+          "estimated_man_days": "196",
+          "deal_value_idr": "1146000000",
+          "deal_stage": "Proposal",
+          "closed_date": "TBD-DATE",
+          "bde_owner": "Gilang Ramadhan"
+        },
+        "ingested_at": "2026-12-01 21:51:21",
+        "quarantined_at": "2026-12-01 21:51:25"
+      },
+      {
+        "source_table": "bronze_erp_billing",
+        "record_id": "INV-2026-0126",
+        "deal_id": "DEAL-0138",
+        "quarantine_reason": "UNPARSEABLE_PAID_DATE",
+        "raw_payload": {
+          "invoice_id": "INV-2026-0126",
+          "deal_id": "DEAL-0138",
+          "po_number": "PO-2026-30715",
+          "bast_status": "Signed",
+          "bast_date": "2026-06-11",
+          "actual_man_days": "75",
+          "billed_amount_idr": "580000000",
+          "payment_status": "Paid",
+          "paid_date": "TBD",
+          "status_updated_at": "2026-11-30"
+        },
+        "ingested_at": "2026-12-01 21:51:23",
+        "quarantined_at": "2026-12-01 21:51:25"
+      },
+      {
+        "source_table": "bronze_erp_billing",
+        "record_id": "INV-2026-0278",
+        "deal_id": "DEAL-0317",
+        "quarantine_reason": "UNPARSEABLE_PAID_DATE",
+        "raw_payload": {
+          "invoice_id": "INV-2026-0278",
+          "deal_id": "DEAL-0317",
+          "po_number": "PO-2026-84536",
+          "bast_status": "Signed",
+          "bast_date": "2026-02-21",
+          "actual_man_days": "136",
+          "billed_amount_idr": "879000000",
+          "payment_status": "Paid",
+          "paid_date": "2025-13-45",
+          "status_updated_at": "2026-11-30"
+        },
+        "ingested_at": "2026-12-01 21:51:23",
+        "quarantined_at": "2026-12-01 21:51:25"
+      }
+    ]
+  },
+  "audit_report": {
+    "verification_status": "PASSED",
+    "verification_badge": "VERIFICATION_STATUS: PASSED",
+    "generated_at": "2026-12-01 21:51:35",
+    "audit_engine_mode": "deterministic-template (no GEMINI_API_KEY)",
+    "findings": [
+      {
+        "severity": "CRITICAL",
+        "category": "BAST Approval Bottleneck (BOTTLENECK_CRITICAL)",
+        "detail": "Service line **ERP Implementation** breached BAST governance SLA with average BAST approval duration of **22.00 days** (threshold: >14.0 days) and **Rp 33,657,000,000** trapped in **14** stuck Pending/Revised invoices (threshold: >Rp 15,000,000,000)."
+      },
+      {
+        "severity": "CRITICAL",
+        "category": "BAST Approval Bottleneck (BOTTLENECK_CRITICAL)",
+        "detail": "Service line **Custom App Dev** breached BAST governance SLA with average BAST approval duration of **16.00 days** (threshold: >14.0 days) and **Rp 16,772,000,000** trapped in **14** stuck Pending/Revised invoices (threshold: >Rp 15,000,000,000)."
+      },
+      {
+        "severity": "CRITICAL",
+        "category": "Service-Line Margin Erosion (MARGIN_EROSION_RISK)",
+        "detail": "Service line **ERP Implementation** fell to **10.07%** gross margin (floor: <15.00%, target: 35.00%), generating only **Rp 20,768,000,000** gross profit on **Rp 206,258,000,000** recognized revenue due to **31.22%** man-days overrun."
+      },
+      {
+        "severity": "CRITICAL",
+        "category": "Client Margin Erosion (MARGIN_EROSION_RISK)",
+        "detail": "**7** enterprise client(s) breached the <15% gross margin floor (alongside **30** flagged project records): PT Indosat Ooredoo (13.77% GM, 18.20% overrun); PT Pertamina Persero (-21.32% GM, 20.63% overrun); PT Semen Indonesia (0.56% GM, 35.48% overrun); PT Sinar Mas Agro (-64.33% GM, 21.53% overrun); PT Jasa Marga (12.51% GM, 29.65% overrun); PT Garudafood Putra Putri (13.95% GM, 26.52% overrun); PT Mayora Indah (7.66% GM, 19.21% overrun)."
+      },
+      {
+        "severity": "CRITICAL",
+        "category": "Delivery Scope Creep (SOP Violation)",
+        "detail": "Service line **ERP Implementation** recorded a man-days overrun rate of **31.22%** (threshold: >25.00%), consuming 37,098 actual man-days vs 28,271 estimated man-days."
+      },
+      {
+        "severity": "CRITICAL",
+        "category": "Premature Billing (Revenue Recognition SOP Violation)",
+        "detail": "Detected **18** ERP billing records with `billed_amount_idr > 0` while `bast_status = 'Pending'` (threshold: >=5). All affected rows were isolated in `silver_quarantine`."
+      },
+      {
+        "severity": "HIGH",
+        "category": "Unbilled Revenue Leakage",
+        "detail": "**54** Closed Won deals remain unbilled more than 30 days after `closed_date`, representing **Rp 69,014,000,000** in unrecognized revenue at risk."
+      },
+      {
+        "severity": "HIGH",
+        "category": "Upstream ERP Data Quality Degradation",
+        "detail": "ERP quarantine rate reached **10.27%** (threshold: >5.00%), including **20** duplicate `invoice_id` submissions."
+      },
+      {
+        "severity": "MEDIUM",
+        "category": "Working Capital / BAST-to-Cash Outlier",
+        "detail": "Service line **ERP Implementation** averages **51.95 days** from BAST sign-off to cash receipt (warning threshold: >45.0 days; cross-line z-score: 1.60)."
+      },
+      {
+        "severity": "CRITICAL",
+        "category": "Compound Client Risk (Overrun / Leakage / Margin Erosion)",
+        "detail": "**6** enterprise client(s) triggered compound `CRITICAL` risk flags: PT Indosat Ooredoo, PT Pertamina Persero, PT Semen Indonesia, PT Sinar Mas Agro, PT Jasa Marga, PT Adaro Energy."
+      }
+    ],
+    "executive_commentary": [
+      "**Revenue & P&L Profitability:** Post Day-2 incremental updates, clean recognized revenue stands at **Rp 423,060,000,000** against **Rp 342,859,400,000** in actual delivery COGS, yielding **Rp 80,200,600,000** gross profit (**18.96%** blended gross margin).",
+      "**BAST Approval Bottlenecks (SCD Type 2):** Historical state tracking across **472** SCD2 snapshots (**61** prior versions expired, **411** active) measured **13.65 days** average approval cycle across **20** completed transitions, while **55** invoices remain stuck with **Rp 73,770,000,000** trapped in Pending/Revised BAST (bottlenecked lines: **ERP Implementation, Custom App Dev**).",
+      "**Margin Erosion & Scope Creep:** Overall man-days overrun is **19.91%**. Service line(s) breaching >25% overrun: **ERP Implementation**; service line(s) in `<15%` `MARGIN_EROSION_RISK`: **ERP Implementation**.",
+      "**Unbilled Leakage & Controls:** **Rp 69,014,000,000** across **54** `Closed Won` deals remains unbilled past 30 days. Zero-loss quarantine isolated **56** defective/duplicate records."
+    ],
+    "remediation_actions": [
+      "**[Delivery PMO / Client Governance \u2014 Unblock BAST]** Establish a 14-day BAST sign-off escalation SLA and executive sponsor sign-off cadence for bottlenecked service lines to unlock trapped pending BAST revenue.",
+      "**[FP&A / Commercial \u2014 Margin Protection]** Freeze unapproved scope additions on service lines and clients with `MARGIN_EROSION_RISK` (<15% gross margin); enforce commercial Change Requests (CRs) before logging additional man-days.",
+      "**[Finance / ERP Controls]** Enforce a hard ERP billing gate blocking invoice creation whenever `bast_status = 'Pending'`, and add a unique constraint on `invoice_id` to eliminate duplicate submissions.",
+      "**[RevOps / Accounts Receivable]** Trigger invoicing follow-ups for Closed Won deals past 30 days and tighten AR collections on service lines exceeding 45 days BAST-to-Cash."
+    ],
+    "guardrail_checks": [
+      {
+        "metric": "Recognized Revenue (IDR)",
+        "ground_truth": "423,060,000,000",
+        "reported_value": "423,060,000,000",
+        "status": "PASS"
+      },
+      {
+        "metric": "Actual Delivery Cost (IDR)",
+        "ground_truth": "342,859,400,000",
+        "reported_value": "342,859,400,000",
+        "status": "PASS"
+      },
+      {
+        "metric": "Gross Profit (IDR)",
+        "ground_truth": "80,200,600,000",
+        "reported_value": "80,200,600,000",
+        "status": "PASS"
+      },
+      {
+        "metric": "Actual Gross Margin (%)",
+        "ground_truth": "18.96",
+        "reported_value": "18.96",
+        "status": "PASS"
+      },
+      {
+        "metric": "Unbilled Revenue Leakage (IDR)",
+        "ground_truth": "69,014,000,000",
+        "reported_value": "69,014,000,000",
+        "status": "PASS"
+      },
+      {
+        "metric": "Man-Days Overrun Rate (%)",
+        "ground_truth": "19.91",
+        "reported_value": "19.91",
+        "status": "PASS"
+      },
+      {
+        "metric": "BAST-to-Cash Cycle (Days)",
+        "ground_truth": "34.10",
+        "reported_value": "34.10",
+        "status": "PASS"
+      },
+      {
+        "metric": "Avg BAST Approval Duration (Days)",
+        "ground_truth": "13.65",
+        "reported_value": "13.65",
+        "status": "PASS"
+      },
+      {
+        "metric": "Stuck Pending/Revised Invoices",
+        "ground_truth": "55",
+        "reported_value": "55",
+        "status": "PASS"
+      },
+      {
+        "metric": "Trapped Pending BAST Value (IDR)",
+        "ground_truth": "73,770,000,000",
+        "reported_value": "73,770,000,000",
+        "status": "PASS"
+      },
+      {
+        "metric": "SCD2 Total History Rows",
+        "ground_truth": "472",
+        "reported_value": "472",
+        "status": "PASS"
+      },
+      {
+        "metric": "SCD2 Current Active Rows",
+        "ground_truth": "411",
+        "reported_value": "411",
+        "status": "PASS"
+      },
+      {
+        "metric": "SCD2 Historical Snapshots",
+        "ground_truth": "61",
+        "reported_value": "61",
+        "status": "PASS"
+      },
+      {
+        "metric": "Silver Quarantine Records",
+        "ground_truth": "56",
+        "reported_value": "56",
+        "status": "PASS"
+      },
+      {
+        "metric": "Premature Billing Violations",
+        "ground_truth": "18",
+        "reported_value": "18",
+        "status": "PASS"
+      },
+      {
+        "metric": "Duplicate Invoice Submissions",
+        "ground_truth": "20",
+        "reported_value": "20",
+        "status": "PASS"
+      },
+      {
+        "metric": "Flagged High-Risk Clients",
+        "ground_truth": "12",
+        "reported_value": "12",
+        "status": "PASS"
+      },
+      {
+        "metric": "Margin Erosion Clients (<15% GM)",
+        "ground_truth": "7",
+        "reported_value": "7",
+        "status": "PASS"
+      },
+      {
+        "metric": "ERP Implementation - Deals",
+        "ground_truth": "123",
+        "reported_value": "123",
+        "status": "PASS"
+      },
+      {
+        "metric": "ERP Implementation - Recognized Revenue",
+        "ground_truth": "206,258,000,000",
+        "reported_value": "206,258,000,000",
+        "status": "PASS"
+      },
+      {
+        "metric": "ERP Implementation - Delivery Cost",
+        "ground_truth": "185,490,000,000",
+        "reported_value": "185,490,000,000",
+        "status": "PASS"
+      },
+      {
+        "metric": "ERP Implementation - Gross Profit",
+        "ground_truth": "20,768,000,000",
+        "reported_value": "20,768,000,000",
+        "status": "PASS"
+      },
+      {
+        "metric": "ERP Implementation - Gross Margin (%)",
+        "ground_truth": "10.07",
+        "reported_value": "10.07",
+        "status": "PASS"
+      },
+      {
+        "metric": "ERP Implementation - Unbilled Leakage",
+        "ground_truth": "30,692,000,000",
+        "reported_value": "30,692,000,000",
+        "status": "PASS"
+      },
+      {
+        "metric": "ERP Implementation - Overrun Rate (%)",
+        "ground_truth": "31.22",
+        "reported_value": "31.22",
+        "status": "PASS"
+      },
+      {
+        "metric": "ERP Implementation - BAST-to-Cash (Days)",
+        "ground_truth": "51.95",
+        "reported_value": "51.95",
+        "status": "PASS"
+      },
+      {
+        "metric": "Managed Services - Deals",
+        "ground_truth": "148",
+        "reported_value": "148",
+        "status": "PASS"
+      },
+      {
+        "metric": "Managed Services - Recognized Revenue",
+        "ground_truth": "79,397,000,000",
+        "reported_value": "79,397,000,000",
+        "status": "PASS"
+      },
+      {
+        "metric": "Managed Services - Delivery Cost",
+        "ground_truth": "53,785,600,000",
+        "reported_value": "53,785,600,000",
+        "status": "PASS"
+      },
+      {
+        "metric": "Managed Services - Gross Profit",
+        "ground_truth": "25,611,400,000",
+        "reported_value": "25,611,400,000",
+        "status": "PASS"
+      },
+      {
+        "metric": "Managed Services - Gross Margin (%)",
+        "ground_truth": "32.26",
+        "reported_value": "32.26",
+        "status": "PASS"
+      },
+      {
+        "metric": "Managed Services - Unbilled Leakage",
+        "ground_truth": "16,221,000,000",
+        "reported_value": "16,221,000,000",
+        "status": "PASS"
+      },
+      {
+        "metric": "Managed Services - Overrun Rate (%)",
+        "ground_truth": "10.59",
+        "reported_value": "10.59",
+        "status": "PASS"
+      },
+      {
+        "metric": "Managed Services - BAST-to-Cash (Days)",
+        "ground_truth": "23.48",
+        "reported_value": "23.48",
+        "status": "PASS"
+      },
+      {
+        "metric": "Custom App Dev - Deals",
+        "ground_truth": "102",
+        "reported_value": "102",
+        "status": "PASS"
+      },
+      {
+        "metric": "Custom App Dev - Recognized Revenue",
+        "ground_truth": "78,226,000,000",
+        "reported_value": "78,226,000,000",
+        "status": "PASS"
+      },
+      {
+        "metric": "Custom App Dev - Delivery Cost",
+        "ground_truth": "59,299,800,000",
+        "reported_value": "59,299,800,000",
+        "status": "PASS"
+      },
+      {
+        "metric": "Custom App Dev - Gross Profit",
+        "ground_truth": "18,926,200,000",
+        "reported_value": "18,926,200,000",
+        "status": "PASS"
+      },
+      {
+        "metric": "Custom App Dev - Gross Margin (%)",
+        "ground_truth": "24.19",
+        "reported_value": "24.19",
+        "status": "PASS"
+      },
+      {
+        "metric": "Custom App Dev - Unbilled Leakage",
+        "ground_truth": "10,079,000,000",
+        "reported_value": "10,079,000,000",
+        "status": "PASS"
+      },
+      {
+        "metric": "Custom App Dev - Overrun Rate (%)",
+        "ground_truth": "13.41",
+        "reported_value": "13.41",
+        "status": "PASS"
+      },
+      {
+        "metric": "Custom App Dev - BAST-to-Cash (Days)",
+        "ground_truth": "34.93",
+        "reported_value": "34.93",
+        "status": "PASS"
+      },
+      {
+        "metric": "Cloud Migration - Deals",
+        "ground_truth": "125",
+        "reported_value": "125",
+        "status": "PASS"
+      },
+      {
+        "metric": "Cloud Migration - Recognized Revenue",
+        "ground_truth": "59,179,000,000",
+        "reported_value": "59,179,000,000",
+        "status": "PASS"
+      },
+      {
+        "metric": "Cloud Migration - Delivery Cost",
+        "ground_truth": "44,284,000,000",
+        "reported_value": "44,284,000,000",
+        "status": "PASS"
+      },
+      {
+        "metric": "Cloud Migration - Gross Profit",
+        "ground_truth": "14,895,000,000",
+        "reported_value": "14,895,000,000",
+        "status": "PASS"
+      },
+      {
+        "metric": "Cloud Migration - Gross Margin (%)",
+        "ground_truth": "25.17",
+        "reported_value": "25.17",
+        "status": "PASS"
+      },
+      {
+        "metric": "Cloud Migration - Unbilled Leakage",
+        "ground_truth": "12,022,000,000",
+        "reported_value": "12,022,000,000",
+        "status": "PASS"
+      },
+      {
+        "metric": "Cloud Migration - Overrun Rate (%)",
+        "ground_truth": "10.20",
+        "reported_value": "10.20",
+        "status": "PASS"
+      },
+      {
+        "metric": "Cloud Migration - BAST-to-Cash (Days)",
+        "ground_truth": "30.50",
+        "reported_value": "30.50",
+        "status": "PASS"
+      },
+      {
+        "metric": "ERP Implementation - BAST Transitions",
+        "ground_truth": "6",
+        "reported_value": "6",
+        "status": "PASS"
+      },
+      {
+        "metric": "ERP Implementation - Avg BAST Approval (Days)",
+        "ground_truth": "22",
+        "reported_value": "22",
+        "status": "PASS"
+      },
+      {
+        "metric": "ERP Implementation - Stuck BAST Invoices",
+        "ground_truth": "14",
+        "reported_value": "14",
+        "status": "PASS"
+      },
+      {
+        "metric": "ERP Implementation - Trapped Pending BAST (IDR)",
+        "ground_truth": "33,657,000,000",
+        "reported_value": "33,657,000,000",
+        "status": "PASS"
+      },
+      {
+        "metric": "Custom App Dev - BAST Transitions",
+        "ground_truth": "3",
+        "reported_value": "3",
+        "status": "PASS"
+      },
+      {
+        "metric": "Custom App Dev - Avg BAST Approval (Days)",
+        "ground_truth": "16",
+        "reported_value": "16",
+        "status": "PASS"
+      },
+      {
+        "metric": "Custom App Dev - Stuck BAST Invoices",
+        "ground_truth": "14",
+        "reported_value": "14",
+        "status": "PASS"
+      },
+      {
+        "metric": "Custom App Dev - Trapped Pending BAST (IDR)",
+        "ground_truth": "16,772,000,000",
+        "reported_value": "16,772,000,000",
+        "status": "PASS"
+      },
+      {
+        "metric": "Cloud Migration - BAST Transitions",
+        "ground_truth": "3",
+        "reported_value": "3",
+        "status": "PASS"
+      },
+      {
+        "metric": "Cloud Migration - Avg BAST Approval (Days)",
+        "ground_truth": "9.67",
+        "reported_value": "9.67",
+        "status": "PASS"
+      },
+      {
+        "metric": "Cloud Migration - Stuck BAST Invoices",
+        "ground_truth": "14",
+        "reported_value": "14",
+        "status": "PASS"
+      },
+      {
+        "metric": "Cloud Migration - Trapped Pending BAST (IDR)",
+        "ground_truth": "12,204,000,000",
+        "reported_value": "12,204,000,000",
+        "status": "PASS"
+      },
+      {
+        "metric": "Managed Services - BAST Transitions",
+        "ground_truth": "8",
+        "reported_value": "8",
+        "status": "PASS"
+      },
+      {
+        "metric": "Managed Services - Avg BAST Approval (Days)",
+        "ground_truth": "8",
+        "reported_value": "8",
+        "status": "PASS"
+      },
+      {
+        "metric": "Managed Services - Stuck BAST Invoices",
+        "ground_truth": "13",
+        "reported_value": "13",
+        "status": "PASS"
+      },
+      {
+        "metric": "Managed Services - Trapped Pending BAST (IDR)",
+        "ground_truth": "11,137,000,000",
+        "reported_value": "11,137,000,000",
+        "status": "PASS"
+      }
+    ],
+    "checks_passed": 66,
+    "checks_total": 66,
+    "raw_markdown": "# Daily B2B IT Revenue & Operations Self-Audit Report\n\n- **Generated At:** `2026-12-01 21:51:35`\n- **Warehouse:** `warehouse/b2b_it.duckdb`\n- **Semantic Layer:** `semantic_layer/metrics.yaml` (v1.3.0)\n- **Audit Engine Mode:** `deterministic-template (no GEMINI_API_KEY)`\n\n## 1. Executive KPI & P&L Summary\n\n| KPI Metric | Value | Semantic Definition |\n| :--- | ---: | :--- |\n| Recognized Revenue (IDR) | Rp 423,060,000,000 | Total `billed_amount_idr` where `bast_status = 'Signed'` |\n| Actual Delivery Cost (IDR) | Rp 342,859,400,000 | Total `actual_man_days * daily_cost_rate_idr` (COGS) |\n| Gross Profit (IDR) | Rp 80,200,600,000 | `recognized_revenue_idr - actual_delivery_cost_idr` |\n| Actual Gross Margin (%) | 18.96% | `(gross_profit_idr / recognized_revenue_idr) * 100` |\n| Unbilled Revenue Leakage (IDR) | Rp 69,014,000,000 | `Closed Won` deals unbilled > 30 days (54 deals) |\n| Man-Days Overrun Rate (%) | 19.91% | `(actual_man_days - estimated_man_days) / estimated_man_days` |\n| BAST-to-Cash Cycle (Days) | 34.10 | Avg days from `bast_date` to `paid_date` for `Paid` invoices |\n| Avg BAST Approval Duration (Days) | 13.65 | Avg days in `Pending`/`Revised` before `Signed` (20 transitions) |\n| Stuck Pending/Revised Invoices | 55 | Active SCD2 invoices currently awaiting `Signed` BAST |\n| Trapped Pending BAST Value (IDR) | Rp 73,770,000,000 | Contract/billed IDR trapped in `Pending`/`Revised` BAST |\n| SCD2 Total History Rows | 472 | Total versions stored in `silver_project_status_history` |\n| SCD2 Current Active Rows | 411 | Current invoice snapshots (`is_current = TRUE`) |\n| SCD2 Historical Snapshots | 61 | Expired Day-1 snapshots preserved (`is_current = FALSE`) |\n| Silver Quarantine Records | 56 | Defective/duplicate rows isolated without deletion |\n| Premature Billing Violations | 18 | ERP rows with `billed_amount_idr > 0` while `bast_status = 'Pending'` |\n| Duplicate Invoice Submissions | 20 | Duplicate `invoice_id` rows quarantined from Bronze ERP |\n| Flagged High-Risk Clients | 12 | Clients with >30% overrun, unbilled leakage, or <15% margin |\n| Margin Erosion Clients (<15% GM) | 7 | Clients flagged `MARGIN_EROSION_RISK` (30 projects) |\n\n## 2. Service Line Performance & P&L (`gold_service_line_summary`)\n\n| Service Line | Deals | Recognized Revenue (IDR) | Delivery Cost (IDR) | Gross Profit (IDR) | Gross Margin (%) | Unbilled Leakage (IDR) | Man-Days Overrun (%) | BAST-to-Cash (Days) | SOP / Margin Status |\n| :--- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | :---: |\n| ERP Implementation | 123 | Rp 206,258,000,000 | Rp 185,490,000,000 | Rp 20,768,000,000 | 10.07% | Rp 30,692,000,000 | 31.22% | 51.95 | MARGIN_EROSION_RISK; OVERRUN >25% |\n| Managed Services | 148 | Rp 79,397,000,000 | Rp 53,785,600,000 | Rp 25,611,400,000 | 32.26% | Rp 16,221,000,000 | 10.59% | 23.48 | OK |\n| Custom App Dev | 102 | Rp 78,226,000,000 | Rp 59,299,800,000 | Rp 18,926,200,000 | 24.19% | Rp 10,079,000,000 | 13.41% | 34.93 | OK |\n| Cloud Migration | 125 | Rp 59,179,000,000 | Rp 44,284,000,000 | Rp 14,895,000,000 | 25.17% | Rp 12,022,000,000 | 10.20% | 30.50 | OK |\n\n## 3. BAST Approval Bottlenecks (`gold_bast_bottleneck_summary`)\n\n| Service Line | Completed Transitions | Avg BAST Approval (Days) | Stuck BAST Invoices | Pending | Revised | Trapped Pending BAST (IDR) | Bottleneck Status |\n| :--- | ---: | ---: | ---: | ---: | ---: | ---: | :---: |\n| ERP Implementation | 6 | 22.00 | 14 | 7 | 7 | Rp 33,657,000,000 | BOTTLENECK_CRITICAL |\n| Custom App Dev | 3 | 16.00 | 14 | 7 | 7 | Rp 16,772,000,000 | BOTTLENECK_CRITICAL |\n| Cloud Migration | 3 | 9.67 | 14 | 9 | 5 | Rp 12,204,000,000 | OK |\n| Managed Services | 8 | 8.00 | 13 | 3 | 10 | Rp 11,137,000,000 | OK |\n\n## 4. Detected SOP Violations, Bottlenecks & Anomalies\n\n- **[CRITICAL] BAST Approval Bottleneck (BOTTLENECK_CRITICAL):** Service line **ERP Implementation** breached BAST governance SLA with average BAST approval duration of **22.00 days** (threshold: >14.0 days) and **Rp 33,657,000,000** trapped in **14** stuck Pending/Revised invoices (threshold: >Rp 15,000,000,000).\n- **[CRITICAL] BAST Approval Bottleneck (BOTTLENECK_CRITICAL):** Service line **Custom App Dev** breached BAST governance SLA with average BAST approval duration of **16.00 days** (threshold: >14.0 days) and **Rp 16,772,000,000** trapped in **14** stuck Pending/Revised invoices (threshold: >Rp 15,000,000,000).\n- **[CRITICAL] Service-Line Margin Erosion (MARGIN_EROSION_RISK):** Service line **ERP Implementation** fell to **10.07%** gross margin (floor: <15.00%, target: 35.00%), generating only **Rp 20,768,000,000** gross profit on **Rp 206,258,000,000** recognized revenue due to **31.22%** man-days overrun.\n- **[CRITICAL] Client Margin Erosion (MARGIN_EROSION_RISK):** **7** enterprise client(s) breached the <15% gross margin floor (alongside **30** flagged project records): PT Indosat Ooredoo (13.77% GM, 18.20% overrun); PT Pertamina Persero (-21.32% GM, 20.63% overrun); PT Semen Indonesia (0.56% GM, 35.48% overrun); PT Sinar Mas Agro (-64.33% GM, 21.53% overrun); PT Jasa Marga (12.51% GM, 29.65% overrun); PT Garudafood Putra Putri (13.95% GM, 26.52% overrun); PT Mayora Indah (7.66% GM, 19.21% overrun).\n- **[CRITICAL] Delivery Scope Creep (SOP Violation):** Service line **ERP Implementation** recorded a man-days overrun rate of **31.22%** (threshold: >25.00%), consuming 37,098 actual man-days vs 28,271 estimated man-days.\n- **[CRITICAL] Premature Billing (Revenue Recognition SOP Violation):** Detected **18** ERP billing records with `billed_amount_idr > 0` while `bast_status = 'Pending'` (threshold: >=5). All affected rows were isolated in `silver_quarantine`.\n- **[HIGH] Unbilled Revenue Leakage:** **54** Closed Won deals remain unbilled more than 30 days after `closed_date`, representing **Rp 69,014,000,000** in unrecognized revenue at risk.\n- **[HIGH] Upstream ERP Data Quality Degradation:** ERP quarantine rate reached **10.27%** (threshold: >5.00%), including **20** duplicate `invoice_id` submissions.\n- **[MEDIUM] Working Capital / BAST-to-Cash Outlier:** Service line **ERP Implementation** averages **51.95 days** from BAST sign-off to cash receipt (warning threshold: >45.0 days; cross-line z-score: 1.60).\n- **[CRITICAL] Compound Client Risk (Overrun / Leakage / Margin Erosion):** **6** enterprise client(s) triggered compound `CRITICAL` risk flags: PT Indosat Ooredoo, PT Pertamina Persero, PT Semen Indonesia, PT Sinar Mas Agro, PT Jasa Marga, PT Adaro Energy.\n\n## 5. High-Risk Client Watchlist (`gold_client_risk_summary`)\n\n| Client Name | Risk Level | Recognized Revenue (IDR) | Gross Margin (%) | Unbilled Leakage (IDR) | Man-Days Overrun (%) | Risk Flags |\n| :--- | :---: | ---: | ---: | ---: | ---: | :--- |\n| PT Indosat Ooredoo | `CRITICAL` | Rp 20,191,000,000 | 13.77% | Rp 8,700,000,000 | 18.20% | `UNBILLED_DEAL_LEAKAGE; MARGIN_EROSION_RISK` |\n| PT Pertamina Persero | `CRITICAL` | Rp 14,347,000,000 | -21.32% | Rp 6,933,000,000 | 20.63% | `UNBILLED_DEAL_LEAKAGE; MARGIN_EROSION_RISK` |\n| PT Semen Indonesia | `CRITICAL` | Rp 17,564,000,000 | 0.56% | Rp 6,916,000,000 | 35.48% | `SEVERE_MAN_DAYS_OVERRUN; UNBILLED_DEAL_LEAKAGE; MARGIN_EROSION_RISK` |\n| PT Sinar Mas Agro | `CRITICAL` | Rp 4,461,000,000 | -64.33% | Rp 6,378,000,000 | 21.53% | `UNBILLED_DEAL_LEAKAGE; MARGIN_EROSION_RISK` |\n| PT Jasa Marga | `CRITICAL` | Rp 28,474,000,000 | 12.51% | Rp 1,300,000,000 | 29.65% | `UNBILLED_DEAL_LEAKAGE; MARGIN_EROSION_RISK` |\n| PT Adaro Energy | `CRITICAL` | Rp 26,072,000,000 | 23.15% | Rp 6,189,000,000 | 33.06% | `SEVERE_MAN_DAYS_OVERRUN; UNBILLED_DEAL_LEAKAGE` |\n| PT Garudafood Putra Putri | `HIGH` | Rp 29,938,000,000 | 13.95% | Rp 0 | 26.52% | `MARGIN_EROSION_RISK` |\n| PT Mayora Indah | `HIGH` | Rp 21,853,000,000 | 7.66% | Rp 0 | 19.21% | `MARGIN_EROSION_RISK` |\n| PT Mitra Adiperkasa | `HIGH` | Rp 12,649,000,000 | 22.60% | Rp 10,630,000,000 | 14.18% | `UNBILLED_DEAL_LEAKAGE` |\n| PT Telkom Indonesia | `HIGH` | Rp 25,533,000,000 | 31.86% | Rp 9,576,000,000 | 19.46% | `UNBILLED_DEAL_LEAKAGE` |\n| PT Bukit Asam | `HIGH` | Rp 17,775,000,000 | 19.56% | Rp 7,444,000,000 | 19.05% | `UNBILLED_DEAL_LEAKAGE` |\n| PT United Tractors | `HIGH` | Rp 19,586,000,000 | 37.57% | Rp 4,948,000,000 | 4.61% | `UNBILLED_DEAL_LEAKAGE` |\n\n## 6. Data Quality, SCD2 & Quarantine Breakdown (`silver_quarantine`)\n\n- **Bronze CRM Deals:** `500` | **Bronze ERP Day-1:** `450` | **Bronze ERP Day-2:** `76` | **Bronze Rate Cards:** `4`\n- **Silver Rate Cards:** `4` | **Silver Clean Projects:** `528` | **Silver SCD2 History:** `472` | **Silver Quarantine:** `56`\n\n| Source Table | Quarantine Reason | Record Count |\n| :--- | :--- | ---: |\n| `bronze_erp_billing` | `DUPLICATE_INVOICE_ID` | 20 |\n| `bronze_erp_billing` | `PREMATURE_BILLING_PENDING_BAST` | 18 |\n| `bronze_erp_billing` | `NEGATIVE_BILLED_AMOUNT` | 6 |\n| `bronze_erp_billing` | `NULL_BILLED_AMOUNT` | 4 |\n| `bronze_erp_billing` | `UNPARSEABLE_BAST_DATE` | 4 |\n| `bronze_crm_deals` | `UNPARSEABLE_CLOSED_DATE` | 2 |\n| `bronze_erp_billing` | `UNPARSEABLE_PAID_DATE` | 2 |\n\n## 7. Executive Insights & Remediation Plan\n\n### Executive Commentary\n- **Revenue & P&L Profitability:** Post Day-2 incremental updates, clean recognized revenue stands at **Rp 423,060,000,000** against **Rp 342,859,400,000** in actual delivery COGS, yielding **Rp 80,200,600,000** gross profit (**18.96%** blended gross margin).\n- **BAST Approval Bottlenecks (SCD Type 2):** Historical state tracking across **472** SCD2 snapshots (**61** prior versions expired, **411** active) measured **13.65 days** average approval cycle across **20** completed transitions, while **55** invoices remain stuck with **Rp 73,770,000,000** trapped in Pending/Revised BAST (bottlenecked lines: **ERP Implementation, Custom App Dev**).\n- **Margin Erosion & Scope Creep:** Overall man-days overrun is **19.91%**. Service line(s) breaching >25% overrun: **ERP Implementation**; service line(s) in `<15%` `MARGIN_EROSION_RISK`: **ERP Implementation**.\n- **Unbilled Leakage & Controls:** **Rp 69,014,000,000** across **54** `Closed Won` deals remains unbilled past 30 days. Zero-loss quarantine isolated **56** defective/duplicate records.\n\n### Recommended Remediation Actions\n1. **[Delivery PMO / Client Governance \u2014 Unblock BAST]** Establish a 14-day BAST sign-off escalation SLA and executive sponsor sign-off cadence for bottlenecked service lines to unlock trapped pending BAST revenue.\n2. **[FP&A / Commercial \u2014 Margin Protection]** Freeze unapproved scope additions on service lines and clients with `MARGIN_EROSION_RISK` (<15% gross margin); enforce commercial Change Requests (CRs) before logging additional man-days.\n3. **[Finance / ERP Controls]** Enforce a hard ERP billing gate blocking invoice creation whenever `bast_status = 'Pending'`, and add a unique constraint on `invoice_id` to eliminate duplicate submissions.\n4. **[RevOps / Accounts Receivable]** Trigger invoicing follow-ups for Closed Won deals past 30 days and tighten AR collections on service lines exceeding 45 days BAST-to-Cash.\n\n---\n\n## 8. Programmatic Verification Guardrail\n\nCross-checked **66** reported KPI, P&L, SCD2, and BAST bottleneck values directly against fresh SQL queries on `warehouse/b2b_it.duckdb` (**66/66** exact matches).\n\n| Verified Metric | DuckDB Ground Truth | Reported Value | Check |\n| :--- | ---: | ---: | :---: |\n| Recognized Revenue (IDR) | 423,060,000,000 | 423,060,000,000 | PASS |\n| Actual Delivery Cost (IDR) | 342,859,400,000 | 342,859,400,000 | PASS |\n| Gross Profit (IDR) | 80,200,600,000 | 80,200,600,000 | PASS |\n| Actual Gross Margin (%) | 18.96 | 18.96 | PASS |\n| Unbilled Revenue Leakage (IDR) | 69,014,000,000 | 69,014,000,000 | PASS |\n| Man-Days Overrun Rate (%) | 19.91 | 19.91 | PASS |\n| BAST-to-Cash Cycle (Days) | 34.10 | 34.10 | PASS |\n| Avg BAST Approval Duration (Days) | 13.65 | 13.65 | PASS |\n| Stuck Pending/Revised Invoices | 55 | 55 | PASS |\n| Trapped Pending BAST Value (IDR) | 73,770,000,000 | 73,770,000,000 | PASS |\n| SCD2 Total History Rows | 472 | 472 | PASS |\n| SCD2 Current Active Rows | 411 | 411 | PASS |\n| SCD2 Historical Snapshots | 61 | 61 | PASS |\n| Silver Quarantine Records | 56 | 56 | PASS |\n| Premature Billing Violations | 18 | 18 | PASS |\n| Duplicate Invoice Submissions | 20 | 20 | PASS |\n| Flagged High-Risk Clients | 12 | 12 | PASS |\n| Margin Erosion Clients (<15% GM) | 7 | 7 | PASS |\n| ERP Implementation - Deals | 123 | 123 | PASS |\n| ERP Implementation - Recognized Revenue | 206,258,000,000 | 206,258,000,000 | PASS |\n| ERP Implementation - Delivery Cost | 185,490,000,000 | 185,490,000,000 | PASS |\n| ERP Implementation - Gross Profit | 20,768,000,000 | 20,768,000,000 | PASS |\n| ERP Implementation - Gross Margin (%) | 10.07 | 10.07 | PASS |\n| ERP Implementation - Unbilled Leakage | 30,692,000,000 | 30,692,000,000 | PASS |\n| ERP Implementation - Overrun Rate (%) | 31.22 | 31.22 | PASS |\n| ERP Implementation - BAST-to-Cash (Days) | 51.95 | 51.95 | PASS |\n| Managed Services - Deals | 148 | 148 | PASS |\n| Managed Services - Recognized Revenue | 79,397,000,000 | 79,397,000,000 | PASS |\n| Managed Services - Delivery Cost | 53,785,600,000 | 53,785,600,000 | PASS |\n| Managed Services - Gross Profit | 25,611,400,000 | 25,611,400,000 | PASS |\n| Managed Services - Gross Margin (%) | 32.26 | 32.26 | PASS |\n| Managed Services - Unbilled Leakage | 16,221,000,000 | 16,221,000,000 | PASS |\n| Managed Services - Overrun Rate (%) | 10.59 | 10.59 | PASS |\n| Managed Services - BAST-to-Cash (Days) | 23.48 | 23.48 | PASS |\n| Custom App Dev - Deals | 102 | 102 | PASS |\n| Custom App Dev - Recognized Revenue | 78,226,000,000 | 78,226,000,000 | PASS |\n| Custom App Dev - Delivery Cost | 59,299,800,000 | 59,299,800,000 | PASS |\n| Custom App Dev - Gross Profit | 18,926,200,000 | 18,926,200,000 | PASS |\n| Custom App Dev - Gross Margin (%) | 24.19 | 24.19 | PASS |\n| Custom App Dev - Unbilled Leakage | 10,079,000,000 | 10,079,000,000 | PASS |\n| Custom App Dev - Overrun Rate (%) | 13.41 | 13.41 | PASS |\n| Custom App Dev - BAST-to-Cash (Days) | 34.93 | 34.93 | PASS |\n| Cloud Migration - Deals | 125 | 125 | PASS |\n| Cloud Migration - Recognized Revenue | 59,179,000,000 | 59,179,000,000 | PASS |\n| Cloud Migration - Delivery Cost | 44,284,000,000 | 44,284,000,000 | PASS |\n| Cloud Migration - Gross Profit | 14,895,000,000 | 14,895,000,000 | PASS |\n| Cloud Migration - Gross Margin (%) | 25.17 | 25.17 | PASS |\n| Cloud Migration - Unbilled Leakage | 12,022,000,000 | 12,022,000,000 | PASS |\n| Cloud Migration - Overrun Rate (%) | 10.20 | 10.20 | PASS |\n| Cloud Migration - BAST-to-Cash (Days) | 30.50 | 30.50 | PASS |\n| ERP Implementation - BAST Transitions | 6 | 6 | PASS |\n| ERP Implementation - Avg BAST Approval (Days) | 22 | 22 | PASS |\n| ERP Implementation - Stuck BAST Invoices | 14 | 14 | PASS |\n| ERP Implementation - Trapped Pending BAST (IDR) | 33,657,000,000 | 33,657,000,000 | PASS |\n| Custom App Dev - BAST Transitions | 3 | 3 | PASS |\n| Custom App Dev - Avg BAST Approval (Days) | 16 | 16 | PASS |\n| Custom App Dev - Stuck BAST Invoices | 14 | 14 | PASS |\n| Custom App Dev - Trapped Pending BAST (IDR) | 16,772,000,000 | 16,772,000,000 | PASS |\n| Cloud Migration - BAST Transitions | 3 | 3 | PASS |\n| Cloud Migration - Avg BAST Approval (Days) | 9.67 | 9.67 | PASS |\n| Cloud Migration - Stuck BAST Invoices | 14 | 14 | PASS |\n| Cloud Migration - Trapped Pending BAST (IDR) | 12,204,000,000 | 12,204,000,000 | PASS |\n| Managed Services - BAST Transitions | 8 | 8 | PASS |\n| Managed Services - Avg BAST Approval (Days) | 8 | 8 | PASS |\n| Managed Services - Stuck BAST Invoices | 13 | 13 | PASS |\n| Managed Services - Trapped Pending BAST (IDR) | 11,137,000,000 | 11,137,000,000 | PASS |\n\n**`VERIFICATION_STATUS: PASSED`**\n"
+  },
+  "alerts": {
+    "last_run_at": "2026-12-01T14:51:38Z",
+    "circuit_breaker_status": "VERIFICATION_STATUS: PASSED",
+    "last_run_candidates_evaluated": 22,
+    "last_run_newly_dispatched": 0,
+    "last_run_skipped_duplicates": 22,
+    "total_logged_alerts_in_db": 22,
+    "summary_by_channel": {
+      "#finance-ar-controls": 3,
+      "#pmo-delivery-ops": 9,
+      "#revops-bde-alerts": 10
+    },
+    "summary_by_category": {
+      "BAST_BOTTLENECK": 2,
+      "DELIVERY_OVERRUN": 1,
+      "MARGIN_EROSION_RISK": 8,
+      "PREMATURE_BILLING": 1,
+      "UNBILLED_DEAL_LEAKAGE": 10
+    },
+    "summary_by_severity": {
+      "CRITICAL": 16,
+      "HIGH": 6
+    },
+    "alerts": [
+      {
+        "channel": "#finance-ar-controls",
+        "username": "B2B-IT-Pipeline-Auditor",
+        "text": "[CRITICAL] Premature Billing SOP Breach (18 Quarantined Invoices) (Owner: Finance Controller)",
+        "blocks": [
+          {
+            "type": "header",
+            "text": {
+              "type": "plain_text",
+              "text": "[CRITICAL] Premature Billing SOP Breach (18 Quarantined Invoices)"
+            }
+          },
+          {
+            "type": "section",
+            "fields": [
+              {
+                "type": "mrkdwn",
+                "text": "*Category:*\n`PREMATURE_BILLING`"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Owner:*\nFinance Controller"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Channel:*\n`#finance-ar-controls`"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*SLA:*\n24h"
+              }
+            ]
+          },
+          {
+            "type": "section",
+            "text": {
+              "type": "mrkdwn",
+              "text": "*Finding:* Detected 18 ERP billing rows with billed_amount_idr > 0 while bast_status = 'Pending' (threshold: >= 5). All affected rows were isolated in silver_quarantine.\n*Action:* Enable a hard ERP billing gate blocking invoice issuance while BAST is Pending and review quarantined invoices for credit-note reversal."
+            }
+          },
+          {
+            "type": "context",
+            "elements": [
+              {
+                "type": "mrkdwn",
+                "text": "Alert ID: `ALT-05F33BAC4ED2` | Entity: `ERP_CONTROLS:PREMATURE_BILLING` | Dispatched: `2026-12-01T13:40:53Z` | Guardrail: `VERIFICATION_STATUS: PASSED`"
+              }
+            ]
+          }
+        ],
+        "metadata": {
+          "alert_id": "ALT-05F33BAC4ED2",
+          "alert_fingerprint": "05f33bac4ed254690eaa0ac5b99abef385c7bf98bbf739bf90fb065a3f9d1929",
+          "category": "PREMATURE_BILLING",
+          "severity": "CRITICAL",
+          "target_channel": "#finance-ar-controls",
+          "owner": "Finance Controller",
+          "entity_key": "ERP_CONTROLS:PREMATURE_BILLING",
+          "sla_hours": 24,
+          "dispatched_at": "2026-12-01T13:40:53Z",
+          "metrics": {
+            "premature_billing_count": 18,
+            "sop_threshold_count": 5
+          },
+          "delivery_mode": "OUTBOX_JSON_LOCAL"
+        }
+      },
+      {
+        "channel": "#finance-ar-controls",
+        "username": "B2B-IT-Pipeline-Auditor",
+        "text": "[CRITICAL] BAST Approval Bottleneck: ERP Implementation (22.00d | Rp 33,657,000,000 Trapped) (Owner: Finance Controller)",
+        "blocks": [
+          {
+            "type": "header",
+            "text": {
+              "type": "plain_text",
+              "text": "[CRITICAL] BAST Approval Bottleneck: ERP Implementation (22.00d | Rp 33,657,000,000 Trapped)"
+            }
+          },
+          {
+            "type": "section",
+            "fields": [
+              {
+                "type": "mrkdwn",
+                "text": "*Category:*\n`BAST_BOTTLENECK`"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Owner:*\nFinance Controller"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Channel:*\n`#finance-ar-controls`"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*SLA:*\n48h"
+              }
+            ]
+          },
+          {
+            "type": "section",
+            "text": {
+              "type": "mrkdwn",
+              "text": "*Finding:* ERP Implementation averages 22.00 days for BAST approval (SLA: <= 14.0d) with Rp 33,657,000,000 trapped across 14 stuck invoices (7 Pending, 7 Revised; threshold: > Rp 15,000,000,000).\n*Action:* Escalate pending/revised BAST sign-offs for ERP Implementation with client project sponsors to unlock revenue recognition within 48 hours."
+            }
+          },
+          {
+            "type": "context",
+            "elements": [
+              {
+                "type": "mrkdwn",
+                "text": "Alert ID: `ALT-DD8B20C8B581` | Entity: `SERVICE_LINE:ERP Implementation` | Dispatched: `2026-12-01T13:40:53Z` | Guardrail: `VERIFICATION_STATUS: PASSED`"
+              }
+            ]
+          }
+        ],
+        "metadata": {
+          "alert_id": "ALT-DD8B20C8B581",
+          "alert_fingerprint": "dd8b20c8b581ad3ae76dfda47788e4607f85b84668d6d732b43f44188259df8b",
+          "category": "BAST_BOTTLENECK",
+          "severity": "CRITICAL",
+          "target_channel": "#finance-ar-controls",
+          "owner": "Finance Controller",
+          "entity_key": "SERVICE_LINE:ERP Implementation",
+          "sla_hours": 48,
+          "dispatched_at": "2026-12-01T13:40:53Z",
+          "metrics": {
+            "service_line": "ERP Implementation",
+            "avg_bast_approval_days": 22.0,
+            "stuck_bast_invoice_count": 14,
+            "stuck_pending_count": 7,
+            "stuck_revised_count": 7,
+            "trapped_pending_bast_idr": 33657000000,
+            "bottleneck_status": "BOTTLENECK_CRITICAL"
+          },
+          "delivery_mode": "OUTBOX_JSON_LOCAL"
+        }
+      },
+      {
+        "channel": "#finance-ar-controls",
+        "username": "B2B-IT-Pipeline-Auditor",
+        "text": "[CRITICAL] BAST Approval Bottleneck: Custom App Dev (16.00d | Rp 16,772,000,000 Trapped) (Owner: Finance Controller)",
+        "blocks": [
+          {
+            "type": "header",
+            "text": {
+              "type": "plain_text",
+              "text": "[CRITICAL] BAST Approval Bottleneck: Custom App Dev (16.00d | Rp 16,772,000,000 Trapped)"
+            }
+          },
+          {
+            "type": "section",
+            "fields": [
+              {
+                "type": "mrkdwn",
+                "text": "*Category:*\n`BAST_BOTTLENECK`"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Owner:*\nFinance Controller"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Channel:*\n`#finance-ar-controls`"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*SLA:*\n48h"
+              }
+            ]
+          },
+          {
+            "type": "section",
+            "text": {
+              "type": "mrkdwn",
+              "text": "*Finding:* Custom App Dev averages 16.00 days for BAST approval (SLA: <= 14.0d) with Rp 16,772,000,000 trapped across 14 stuck invoices (7 Pending, 7 Revised; threshold: > Rp 15,000,000,000).\n*Action:* Escalate pending/revised BAST sign-offs for Custom App Dev with client project sponsors to unlock revenue recognition within 48 hours."
+            }
+          },
+          {
+            "type": "context",
+            "elements": [
+              {
+                "type": "mrkdwn",
+                "text": "Alert ID: `ALT-F53640B08665` | Entity: `SERVICE_LINE:Custom App Dev` | Dispatched: `2026-12-01T13:40:53Z` | Guardrail: `VERIFICATION_STATUS: PASSED`"
+              }
+            ]
+          }
+        ],
+        "metadata": {
+          "alert_id": "ALT-F53640B08665",
+          "alert_fingerprint": "f53640b08665c3e175dd4fdcdb31960f9e7a1422e6b0dadf346525a09960efb3",
+          "category": "BAST_BOTTLENECK",
+          "severity": "CRITICAL",
+          "target_channel": "#finance-ar-controls",
+          "owner": "Finance Controller",
+          "entity_key": "SERVICE_LINE:Custom App Dev",
+          "sla_hours": 48,
+          "dispatched_at": "2026-12-01T13:40:53Z",
+          "metrics": {
+            "service_line": "Custom App Dev",
+            "avg_bast_approval_days": 16.0,
+            "stuck_bast_invoice_count": 14,
+            "stuck_pending_count": 7,
+            "stuck_revised_count": 7,
+            "trapped_pending_bast_idr": 16772000000,
+            "bottleneck_status": "BOTTLENECK_CRITICAL"
+          },
+          "delivery_mode": "OUTBOX_JSON_LOCAL"
+        }
+      },
+      {
+        "channel": "#pmo-delivery-ops",
+        "username": "B2B-IT-Pipeline-Auditor",
+        "text": "[CRITICAL] Delivery Scope Overrun Breach: ERP Implementation (31.22%) (Owner: Head of PMO)",
+        "blocks": [
+          {
+            "type": "header",
+            "text": {
+              "type": "plain_text",
+              "text": "[CRITICAL] Delivery Scope Overrun Breach: ERP Implementation (31.22%)"
+            }
+          },
+          {
+            "type": "section",
+            "fields": [
+              {
+                "type": "mrkdwn",
+                "text": "*Category:*\n`DELIVERY_OVERRUN`"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Owner:*\nHead of PMO"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Channel:*\n`#pmo-delivery-ops`"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*SLA:*\n48h"
+              }
+            ]
+          },
+          {
+            "type": "section",
+            "text": {
+              "type": "mrkdwn",
+              "text": "*Finding:* ERP Implementation logged 37,098 actual man-days vs 28,271 estimated man-days (31.22% overrun vs >25.0% SOP threshold).\n*Action:* Initiate mandatory PMO scope audit for active ERP Implementation engagements and freeze unbilled effort until formal Change Requests (CRs) are approved."
+            }
+          },
+          {
+            "type": "context",
+            "elements": [
+              {
+                "type": "mrkdwn",
+                "text": "Alert ID: `ALT-6E5A4BB351B3` | Entity: `SERVICE_LINE:ERP Implementation` | Dispatched: `2026-12-01T13:40:53Z` | Guardrail: `VERIFICATION_STATUS: PASSED`"
+              }
+            ]
+          }
+        ],
+        "metadata": {
+          "alert_id": "ALT-6E5A4BB351B3",
+          "alert_fingerprint": "6e5a4bb351b39313016087855301ecc6de8c75f549e52fe7b6fcf0cffe486493",
+          "category": "DELIVERY_OVERRUN",
+          "severity": "CRITICAL",
+          "target_channel": "#pmo-delivery-ops",
+          "owner": "Head of PMO",
+          "entity_key": "SERVICE_LINE:ERP Implementation",
+          "sla_hours": 48,
+          "dispatched_at": "2026-12-01T13:40:53Z",
+          "metrics": {
+            "service_line": "ERP Implementation",
+            "man_days_overrun_rate": 31.22,
+            "actual_man_days": 37098,
+            "estimated_man_days": 28271
+          },
+          "delivery_mode": "OUTBOX_JSON_LOCAL"
+        }
+      },
+      {
+        "channel": "#pmo-delivery-ops",
+        "username": "B2B-IT-Pipeline-Auditor",
+        "text": "[CRITICAL] Service-Line Margin Erosion: ERP Implementation (10.07% GM) (Owner: Head of PMO)",
+        "blocks": [
+          {
+            "type": "header",
+            "text": {
+              "type": "plain_text",
+              "text": "[CRITICAL] Service-Line Margin Erosion: ERP Implementation (10.07% GM)"
+            }
+          },
+          {
+            "type": "section",
+            "fields": [
+              {
+                "type": "mrkdwn",
+                "text": "*Category:*\n`MARGIN_EROSION_RISK`"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Owner:*\nHead of PMO"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Channel:*\n`#pmo-delivery-ops`"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*SLA:*\n48h"
+              }
+            ]
+          },
+          {
+            "type": "section",
+            "text": {
+              "type": "mrkdwn",
+              "text": "*Finding:* ERP Implementation gross margin compressed to 10.07% (floor: <15.0%, target: 35.0%), generating Rp 20,768,000,000 gross profit on Rp 206,258,000,000 recognized revenue (COGS: Rp 185,490,000,000).\n*Action:* Review rate-card pricing and staffing mix for ERP Implementation; require Head of PMO and FP&A sign-off on all new proposals."
+            }
+          },
+          {
+            "type": "context",
+            "elements": [
+              {
+                "type": "mrkdwn",
+                "text": "Alert ID: `ALT-4C27E1961323` | Entity: `SERVICE_LINE:ERP Implementation` | Dispatched: `2026-12-01T13:40:53Z` | Guardrail: `VERIFICATION_STATUS: PASSED`"
+              }
+            ]
+          }
+        ],
+        "metadata": {
+          "alert_id": "ALT-4C27E1961323",
+          "alert_fingerprint": "4c27e196132396efb06547cc0a20880994a6088a6890950f2832c76f92e746b2",
+          "category": "MARGIN_EROSION_RISK",
+          "severity": "CRITICAL",
+          "target_channel": "#pmo-delivery-ops",
+          "owner": "Head of PMO",
+          "entity_key": "SERVICE_LINE:ERP Implementation",
+          "sla_hours": 48,
+          "dispatched_at": "2026-12-01T13:40:53Z",
+          "metrics": {
+            "service_line": "ERP Implementation",
+            "actual_gross_margin_pct": 10.07,
+            "target_gross_margin_pct": 35.0,
+            "gross_profit_idr": 20768000000,
+            "recognized_revenue_idr": 206258000000,
+            "actual_delivery_cost_idr": 185490000000
+          },
+          "delivery_mode": "OUTBOX_JSON_LOCAL"
+        }
+      },
+      {
+        "channel": "#pmo-delivery-ops",
+        "username": "B2B-IT-Pipeline-Auditor",
+        "text": "[CRITICAL] Client Margin Erosion: PT Indosat Ooredoo (13.77% GM) (Owner: Head of PMO)",
+        "blocks": [
+          {
+            "type": "header",
+            "text": {
+              "type": "plain_text",
+              "text": "[CRITICAL] Client Margin Erosion: PT Indosat Ooredoo (13.77% GM)"
+            }
+          },
+          {
+            "type": "section",
+            "fields": [
+              {
+                "type": "mrkdwn",
+                "text": "*Category:*\n`MARGIN_EROSION_RISK`"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Owner:*\nHead of PMO"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Channel:*\n`#pmo-delivery-ops`"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*SLA:*\n48h"
+              }
+            ]
+          },
+          {
+            "type": "section",
+            "text": {
+              "type": "mrkdwn",
+              "text": "*Finding:* PT Indosat Ooredoo dropped to 13.77% gross margin (GP: Rp 2,780,400,000, overrun: 18.20%, risk flags: UNBILLED_DEAL_LEAKAGE; MARGIN_EROSION_RISK).\n*Action:* Convene delivery-commercial recovery review for PT Indosat Ooredoo to curb scope creep and negotiate a paid Change Request."
+            }
+          },
+          {
+            "type": "context",
+            "elements": [
+              {
+                "type": "mrkdwn",
+                "text": "Alert ID: `ALT-15B7AE810972` | Entity: `CLIENT:PT Indosat Ooredoo` | Dispatched: `2026-12-01T13:40:53Z` | Guardrail: `VERIFICATION_STATUS: PASSED`"
+              }
+            ]
+          }
+        ],
+        "metadata": {
+          "alert_id": "ALT-15B7AE810972",
+          "alert_fingerprint": "15b7ae8109727dc8949fb3af47576d730b1c6b8e1bc8fc4a5051dd47b8d756d1",
+          "category": "MARGIN_EROSION_RISK",
+          "severity": "CRITICAL",
+          "target_channel": "#pmo-delivery-ops",
+          "owner": "Head of PMO",
+          "entity_key": "CLIENT:PT Indosat Ooredoo",
+          "sla_hours": 48,
+          "dispatched_at": "2026-12-01T13:40:53Z",
+          "metrics": {
+            "client_name": "PT Indosat Ooredoo",
+            "actual_gross_margin_pct": 13.77,
+            "gross_profit_idr": 2780400000,
+            "recognized_revenue_idr": 20191000000,
+            "man_days_overrun_rate": 18.2,
+            "risk_level": "CRITICAL"
+          },
+          "delivery_mode": "OUTBOX_JSON_LOCAL"
+        }
+      },
+      {
+        "channel": "#revops-bde-alerts",
+        "username": "B2B-IT-Pipeline-Auditor",
+        "text": "[CRITICAL] Unbilled Deal Leakage: PT Indosat Ooredoo (Rp 8,700,000,000 | 6 Deals) (Owner: VP of Sales / RevOps)",
+        "blocks": [
+          {
+            "type": "header",
+            "text": {
+              "type": "plain_text",
+              "text": "[CRITICAL] Unbilled Deal Leakage: PT Indosat Ooredoo (Rp 8,700,000,000 | 6 Deals)"
+            }
+          },
+          {
+            "type": "section",
+            "fields": [
+              {
+                "type": "mrkdwn",
+                "text": "*Category:*\n`UNBILLED_DEAL_LEAKAGE`"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Owner:*\nVP of Sales / RevOps"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Channel:*\n`#revops-bde-alerts`"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*SLA:*\n24h"
+              }
+            ]
+          },
+          {
+            "type": "section",
+            "text": {
+              "type": "mrkdwn",
+              "text": "*Finding:* PT Indosat Ooredoo has 6 Closed Won deal(s) unbilled >30 days after close, exposing Rp 8,700,000,000 in revenue leakage.\n*Action:* Assign BDE owner follow-up with PT Indosat Ooredoo procurement to obtain PO/BAST and issue clean ERP invoices within 24 hours."
+            }
+          },
+          {
+            "type": "context",
+            "elements": [
+              {
+                "type": "mrkdwn",
+                "text": "Alert ID: `ALT-50B0C507FDB0` | Entity: `CLIENT:PT Indosat Ooredoo` | Dispatched: `2026-12-01T13:40:53Z` | Guardrail: `VERIFICATION_STATUS: PASSED`"
+              }
+            ]
+          }
+        ],
+        "metadata": {
+          "alert_id": "ALT-50B0C507FDB0",
+          "alert_fingerprint": "50b0c507fdb0b6ac18017fde4251637c71e552346556124da57992ada9c2d08f",
+          "category": "UNBILLED_DEAL_LEAKAGE",
+          "severity": "CRITICAL",
+          "target_channel": "#revops-bde-alerts",
+          "owner": "VP of Sales / RevOps",
+          "entity_key": "CLIENT:PT Indosat Ooredoo",
+          "sla_hours": 24,
+          "dispatched_at": "2026-12-01T13:40:53Z",
+          "metrics": {
+            "client_name": "PT Indosat Ooredoo",
+            "unbilled_revenue_leakage_idr": 8700000000,
+            "unbilled_leakage_deal_count": 6,
+            "risk_level": "CRITICAL"
+          },
+          "delivery_mode": "OUTBOX_JSON_LOCAL"
+        }
+      },
+      {
+        "channel": "#pmo-delivery-ops",
+        "username": "B2B-IT-Pipeline-Auditor",
+        "text": "[CRITICAL] Client Margin Erosion: PT Pertamina Persero (-21.32% GM) (Owner: Head of PMO)",
+        "blocks": [
+          {
+            "type": "header",
+            "text": {
+              "type": "plain_text",
+              "text": "[CRITICAL] Client Margin Erosion: PT Pertamina Persero (-21.32% GM)"
+            }
+          },
+          {
+            "type": "section",
+            "fields": [
+              {
+                "type": "mrkdwn",
+                "text": "*Category:*\n`MARGIN_EROSION_RISK`"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Owner:*\nHead of PMO"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Channel:*\n`#pmo-delivery-ops`"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*SLA:*\n48h"
+              }
+            ]
+          },
+          {
+            "type": "section",
+            "text": {
+              "type": "mrkdwn",
+              "text": "*Finding:* PT Pertamina Persero dropped to -21.32% gross margin (GP: -Rp 3,059,200,000, overrun: 20.63%, risk flags: UNBILLED_DEAL_LEAKAGE; MARGIN_EROSION_RISK).\n*Action:* Convene delivery-commercial recovery review for PT Pertamina Persero to curb scope creep and negotiate a paid Change Request."
+            }
+          },
+          {
+            "type": "context",
+            "elements": [
+              {
+                "type": "mrkdwn",
+                "text": "Alert ID: `ALT-710766EDC124` | Entity: `CLIENT:PT Pertamina Persero` | Dispatched: `2026-12-01T13:40:53Z` | Guardrail: `VERIFICATION_STATUS: PASSED`"
+              }
+            ]
+          }
+        ],
+        "metadata": {
+          "alert_id": "ALT-710766EDC124",
+          "alert_fingerprint": "710766edc124671d3491e615a5372d9a4db625ddc6a2ba89234f136e7e9c10ca",
+          "category": "MARGIN_EROSION_RISK",
+          "severity": "CRITICAL",
+          "target_channel": "#pmo-delivery-ops",
+          "owner": "Head of PMO",
+          "entity_key": "CLIENT:PT Pertamina Persero",
+          "sla_hours": 48,
+          "dispatched_at": "2026-12-01T13:40:53Z",
+          "metrics": {
+            "client_name": "PT Pertamina Persero",
+            "actual_gross_margin_pct": -21.32,
+            "gross_profit_idr": -3059200000,
+            "recognized_revenue_idr": 14347000000,
+            "man_days_overrun_rate": 20.63,
+            "risk_level": "CRITICAL"
+          },
+          "delivery_mode": "OUTBOX_JSON_LOCAL"
+        }
+      },
+      {
+        "channel": "#revops-bde-alerts",
+        "username": "B2B-IT-Pipeline-Auditor",
+        "text": "[CRITICAL] Unbilled Deal Leakage: PT Pertamina Persero (Rp 6,933,000,000 | 7 Deals) (Owner: VP of Sales / RevOps)",
+        "blocks": [
+          {
+            "type": "header",
+            "text": {
+              "type": "plain_text",
+              "text": "[CRITICAL] Unbilled Deal Leakage: PT Pertamina Persero (Rp 6,933,000,000 | 7 Deals)"
+            }
+          },
+          {
+            "type": "section",
+            "fields": [
+              {
+                "type": "mrkdwn",
+                "text": "*Category:*\n`UNBILLED_DEAL_LEAKAGE`"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Owner:*\nVP of Sales / RevOps"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Channel:*\n`#revops-bde-alerts`"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*SLA:*\n24h"
+              }
+            ]
+          },
+          {
+            "type": "section",
+            "text": {
+              "type": "mrkdwn",
+              "text": "*Finding:* PT Pertamina Persero has 7 Closed Won deal(s) unbilled >30 days after close, exposing Rp 6,933,000,000 in revenue leakage.\n*Action:* Assign BDE owner follow-up with PT Pertamina Persero procurement to obtain PO/BAST and issue clean ERP invoices within 24 hours."
+            }
+          },
+          {
+            "type": "context",
+            "elements": [
+              {
+                "type": "mrkdwn",
+                "text": "Alert ID: `ALT-BD241C1A5153` | Entity: `CLIENT:PT Pertamina Persero` | Dispatched: `2026-12-01T13:40:53Z` | Guardrail: `VERIFICATION_STATUS: PASSED`"
+              }
+            ]
+          }
+        ],
+        "metadata": {
+          "alert_id": "ALT-BD241C1A5153",
+          "alert_fingerprint": "bd241c1a515392cd8c8080f7f4af6d6a5f4902dbe1b346780d9e985c8439bc74",
+          "category": "UNBILLED_DEAL_LEAKAGE",
+          "severity": "CRITICAL",
+          "target_channel": "#revops-bde-alerts",
+          "owner": "VP of Sales / RevOps",
+          "entity_key": "CLIENT:PT Pertamina Persero",
+          "sla_hours": 24,
+          "dispatched_at": "2026-12-01T13:40:53Z",
+          "metrics": {
+            "client_name": "PT Pertamina Persero",
+            "unbilled_revenue_leakage_idr": 6933000000,
+            "unbilled_leakage_deal_count": 7,
+            "risk_level": "CRITICAL"
+          },
+          "delivery_mode": "OUTBOX_JSON_LOCAL"
+        }
+      },
+      {
+        "channel": "#pmo-delivery-ops",
+        "username": "B2B-IT-Pipeline-Auditor",
+        "text": "[CRITICAL] Client Margin Erosion: PT Semen Indonesia (0.56% GM) (Owner: Head of PMO)",
+        "blocks": [
+          {
+            "type": "header",
+            "text": {
+              "type": "plain_text",
+              "text": "[CRITICAL] Client Margin Erosion: PT Semen Indonesia (0.56% GM)"
+            }
+          },
+          {
+            "type": "section",
+            "fields": [
+              {
+                "type": "mrkdwn",
+                "text": "*Category:*\n`MARGIN_EROSION_RISK`"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Owner:*\nHead of PMO"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Channel:*\n`#pmo-delivery-ops`"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*SLA:*\n48h"
+              }
+            ]
+          },
+          {
+            "type": "section",
+            "text": {
+              "type": "mrkdwn",
+              "text": "*Finding:* PT Semen Indonesia dropped to 0.56% gross margin (GP: Rp 98,000,000, overrun: 35.48%, risk flags: SEVERE_MAN_DAYS_OVERRUN; UNBILLED_DEAL_LEAKAGE; MARGIN_EROSION_RISK).\n*Action:* Convene delivery-commercial recovery review for PT Semen Indonesia to curb scope creep and negotiate a paid Change Request."
+            }
+          },
+          {
+            "type": "context",
+            "elements": [
+              {
+                "type": "mrkdwn",
+                "text": "Alert ID: `ALT-1B609C7503FB` | Entity: `CLIENT:PT Semen Indonesia` | Dispatched: `2026-12-01T13:40:53Z` | Guardrail: `VERIFICATION_STATUS: PASSED`"
+              }
+            ]
+          }
+        ],
+        "metadata": {
+          "alert_id": "ALT-1B609C7503FB",
+          "alert_fingerprint": "1b609c7503fbb3e5bd682a3538326a869cf1302f052eeffc9bc760fdf7c8f573",
+          "category": "MARGIN_EROSION_RISK",
+          "severity": "CRITICAL",
+          "target_channel": "#pmo-delivery-ops",
+          "owner": "Head of PMO",
+          "entity_key": "CLIENT:PT Semen Indonesia",
+          "sla_hours": 48,
+          "dispatched_at": "2026-12-01T13:40:53Z",
+          "metrics": {
+            "client_name": "PT Semen Indonesia",
+            "actual_gross_margin_pct": 0.56,
+            "gross_profit_idr": 98000000,
+            "recognized_revenue_idr": 17564000000,
+            "man_days_overrun_rate": 35.48,
+            "risk_level": "CRITICAL"
+          },
+          "delivery_mode": "OUTBOX_JSON_LOCAL"
+        }
+      },
+      {
+        "channel": "#revops-bde-alerts",
+        "username": "B2B-IT-Pipeline-Auditor",
+        "text": "[CRITICAL] Unbilled Deal Leakage: PT Semen Indonesia (Rp 6,916,000,000 | 7 Deals) (Owner: VP of Sales / RevOps)",
+        "blocks": [
+          {
+            "type": "header",
+            "text": {
+              "type": "plain_text",
+              "text": "[CRITICAL] Unbilled Deal Leakage: PT Semen Indonesia (Rp 6,916,000,000 | 7 Deals)"
+            }
+          },
+          {
+            "type": "section",
+            "fields": [
+              {
+                "type": "mrkdwn",
+                "text": "*Category:*\n`UNBILLED_DEAL_LEAKAGE`"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Owner:*\nVP of Sales / RevOps"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Channel:*\n`#revops-bde-alerts`"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*SLA:*\n24h"
+              }
+            ]
+          },
+          {
+            "type": "section",
+            "text": {
+              "type": "mrkdwn",
+              "text": "*Finding:* PT Semen Indonesia has 7 Closed Won deal(s) unbilled >30 days after close, exposing Rp 6,916,000,000 in revenue leakage.\n*Action:* Assign BDE owner follow-up with PT Semen Indonesia procurement to obtain PO/BAST and issue clean ERP invoices within 24 hours."
+            }
+          },
+          {
+            "type": "context",
+            "elements": [
+              {
+                "type": "mrkdwn",
+                "text": "Alert ID: `ALT-E7AE7A2475BA` | Entity: `CLIENT:PT Semen Indonesia` | Dispatched: `2026-12-01T13:40:53Z` | Guardrail: `VERIFICATION_STATUS: PASSED`"
+              }
+            ]
+          }
+        ],
+        "metadata": {
+          "alert_id": "ALT-E7AE7A2475BA",
+          "alert_fingerprint": "e7ae7a2475ba4269a31e3b31f9d730e7580a7648f09ebccc839f90defec552d7",
+          "category": "UNBILLED_DEAL_LEAKAGE",
+          "severity": "CRITICAL",
+          "target_channel": "#revops-bde-alerts",
+          "owner": "VP of Sales / RevOps",
+          "entity_key": "CLIENT:PT Semen Indonesia",
+          "sla_hours": 24,
+          "dispatched_at": "2026-12-01T13:40:53Z",
+          "metrics": {
+            "client_name": "PT Semen Indonesia",
+            "unbilled_revenue_leakage_idr": 6916000000,
+            "unbilled_leakage_deal_count": 7,
+            "risk_level": "CRITICAL"
+          },
+          "delivery_mode": "OUTBOX_JSON_LOCAL"
+        }
+      },
+      {
+        "channel": "#pmo-delivery-ops",
+        "username": "B2B-IT-Pipeline-Auditor",
+        "text": "[CRITICAL] Client Margin Erosion: PT Sinar Mas Agro (-64.33% GM) (Owner: Head of PMO)",
+        "blocks": [
+          {
+            "type": "header",
+            "text": {
+              "type": "plain_text",
+              "text": "[CRITICAL] Client Margin Erosion: PT Sinar Mas Agro (-64.33% GM)"
+            }
+          },
+          {
+            "type": "section",
+            "fields": [
+              {
+                "type": "mrkdwn",
+                "text": "*Category:*\n`MARGIN_EROSION_RISK`"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Owner:*\nHead of PMO"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Channel:*\n`#pmo-delivery-ops`"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*SLA:*\n48h"
+              }
+            ]
+          },
+          {
+            "type": "section",
+            "text": {
+              "type": "mrkdwn",
+              "text": "*Finding:* PT Sinar Mas Agro dropped to -64.33% gross margin (GP: -Rp 2,869,800,000, overrun: 21.53%, risk flags: UNBILLED_DEAL_LEAKAGE; MARGIN_EROSION_RISK).\n*Action:* Convene delivery-commercial recovery review for PT Sinar Mas Agro to curb scope creep and negotiate a paid Change Request."
+            }
+          },
+          {
+            "type": "context",
+            "elements": [
+              {
+                "type": "mrkdwn",
+                "text": "Alert ID: `ALT-46A1C3A3432B` | Entity: `CLIENT:PT Sinar Mas Agro` | Dispatched: `2026-12-01T13:40:53Z` | Guardrail: `VERIFICATION_STATUS: PASSED`"
+              }
+            ]
+          }
+        ],
+        "metadata": {
+          "alert_id": "ALT-46A1C3A3432B",
+          "alert_fingerprint": "46a1c3a3432b3b25e7c948d1b66197604126e49672a123e5d92fc66bc46c29e3",
+          "category": "MARGIN_EROSION_RISK",
+          "severity": "CRITICAL",
+          "target_channel": "#pmo-delivery-ops",
+          "owner": "Head of PMO",
+          "entity_key": "CLIENT:PT Sinar Mas Agro",
+          "sla_hours": 48,
+          "dispatched_at": "2026-12-01T13:40:53Z",
+          "metrics": {
+            "client_name": "PT Sinar Mas Agro",
+            "actual_gross_margin_pct": -64.33,
+            "gross_profit_idr": -2869800000,
+            "recognized_revenue_idr": 4461000000,
+            "man_days_overrun_rate": 21.53,
+            "risk_level": "CRITICAL"
+          },
+          "delivery_mode": "OUTBOX_JSON_LOCAL"
+        }
+      },
+      {
+        "channel": "#revops-bde-alerts",
+        "username": "B2B-IT-Pipeline-Auditor",
+        "text": "[CRITICAL] Unbilled Deal Leakage: PT Sinar Mas Agro (Rp 6,378,000,000 | 4 Deals) (Owner: VP of Sales / RevOps)",
+        "blocks": [
+          {
+            "type": "header",
+            "text": {
+              "type": "plain_text",
+              "text": "[CRITICAL] Unbilled Deal Leakage: PT Sinar Mas Agro (Rp 6,378,000,000 | 4 Deals)"
+            }
+          },
+          {
+            "type": "section",
+            "fields": [
+              {
+                "type": "mrkdwn",
+                "text": "*Category:*\n`UNBILLED_DEAL_LEAKAGE`"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Owner:*\nVP of Sales / RevOps"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Channel:*\n`#revops-bde-alerts`"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*SLA:*\n24h"
+              }
+            ]
+          },
+          {
+            "type": "section",
+            "text": {
+              "type": "mrkdwn",
+              "text": "*Finding:* PT Sinar Mas Agro has 4 Closed Won deal(s) unbilled >30 days after close, exposing Rp 6,378,000,000 in revenue leakage.\n*Action:* Assign BDE owner follow-up with PT Sinar Mas Agro procurement to obtain PO/BAST and issue clean ERP invoices within 24 hours."
+            }
+          },
+          {
+            "type": "context",
+            "elements": [
+              {
+                "type": "mrkdwn",
+                "text": "Alert ID: `ALT-A74EDA597727` | Entity: `CLIENT:PT Sinar Mas Agro` | Dispatched: `2026-12-01T13:40:53Z` | Guardrail: `VERIFICATION_STATUS: PASSED`"
+              }
+            ]
+          }
+        ],
+        "metadata": {
+          "alert_id": "ALT-A74EDA597727",
+          "alert_fingerprint": "a74eda597727394f563bcf0cab9fa3453675f4054c48e643f3f26f90ceba20d5",
+          "category": "UNBILLED_DEAL_LEAKAGE",
+          "severity": "CRITICAL",
+          "target_channel": "#revops-bde-alerts",
+          "owner": "VP of Sales / RevOps",
+          "entity_key": "CLIENT:PT Sinar Mas Agro",
+          "sla_hours": 24,
+          "dispatched_at": "2026-12-01T13:40:53Z",
+          "metrics": {
+            "client_name": "PT Sinar Mas Agro",
+            "unbilled_revenue_leakage_idr": 6378000000,
+            "unbilled_leakage_deal_count": 4,
+            "risk_level": "CRITICAL"
+          },
+          "delivery_mode": "OUTBOX_JSON_LOCAL"
+        }
+      },
+      {
+        "channel": "#revops-bde-alerts",
+        "username": "B2B-IT-Pipeline-Auditor",
+        "text": "[CRITICAL] Unbilled Deal Leakage: PT Adaro Energy (Rp 6,189,000,000 | 4 Deals) (Owner: VP of Sales / RevOps)",
+        "blocks": [
+          {
+            "type": "header",
+            "text": {
+              "type": "plain_text",
+              "text": "[CRITICAL] Unbilled Deal Leakage: PT Adaro Energy (Rp 6,189,000,000 | 4 Deals)"
+            }
+          },
+          {
+            "type": "section",
+            "fields": [
+              {
+                "type": "mrkdwn",
+                "text": "*Category:*\n`UNBILLED_DEAL_LEAKAGE`"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Owner:*\nVP of Sales / RevOps"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Channel:*\n`#revops-bde-alerts`"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*SLA:*\n24h"
+              }
+            ]
+          },
+          {
+            "type": "section",
+            "text": {
+              "type": "mrkdwn",
+              "text": "*Finding:* PT Adaro Energy has 4 Closed Won deal(s) unbilled >30 days after close, exposing Rp 6,189,000,000 in revenue leakage.\n*Action:* Assign BDE owner follow-up with PT Adaro Energy procurement to obtain PO/BAST and issue clean ERP invoices within 24 hours."
+            }
+          },
+          {
+            "type": "context",
+            "elements": [
+              {
+                "type": "mrkdwn",
+                "text": "Alert ID: `ALT-E29E9B7864C0` | Entity: `CLIENT:PT Adaro Energy` | Dispatched: `2026-12-01T13:40:53Z` | Guardrail: `VERIFICATION_STATUS: PASSED`"
+              }
+            ]
+          }
+        ],
+        "metadata": {
+          "alert_id": "ALT-E29E9B7864C0",
+          "alert_fingerprint": "e29e9b7864c06ff6f418f72d98c063252c49f6b46aad599ed1b4a5d5c84d199c",
+          "category": "UNBILLED_DEAL_LEAKAGE",
+          "severity": "CRITICAL",
+          "target_channel": "#revops-bde-alerts",
+          "owner": "VP of Sales / RevOps",
+          "entity_key": "CLIENT:PT Adaro Energy",
+          "sla_hours": 24,
+          "dispatched_at": "2026-12-01T13:40:53Z",
+          "metrics": {
+            "client_name": "PT Adaro Energy",
+            "unbilled_revenue_leakage_idr": 6189000000,
+            "unbilled_leakage_deal_count": 4,
+            "risk_level": "CRITICAL"
+          },
+          "delivery_mode": "OUTBOX_JSON_LOCAL"
+        }
+      },
+      {
+        "channel": "#pmo-delivery-ops",
+        "username": "B2B-IT-Pipeline-Auditor",
+        "text": "[CRITICAL] Client Margin Erosion: PT Jasa Marga (12.51% GM) (Owner: Head of PMO)",
+        "blocks": [
+          {
+            "type": "header",
+            "text": {
+              "type": "plain_text",
+              "text": "[CRITICAL] Client Margin Erosion: PT Jasa Marga (12.51% GM)"
+            }
+          },
+          {
+            "type": "section",
+            "fields": [
+              {
+                "type": "mrkdwn",
+                "text": "*Category:*\n`MARGIN_EROSION_RISK`"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Owner:*\nHead of PMO"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Channel:*\n`#pmo-delivery-ops`"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*SLA:*\n48h"
+              }
+            ]
+          },
+          {
+            "type": "section",
+            "text": {
+              "type": "mrkdwn",
+              "text": "*Finding:* PT Jasa Marga dropped to 12.51% gross margin (GP: Rp 3,563,400,000, overrun: 29.65%, risk flags: UNBILLED_DEAL_LEAKAGE; MARGIN_EROSION_RISK).\n*Action:* Convene delivery-commercial recovery review for PT Jasa Marga to curb scope creep and negotiate a paid Change Request."
+            }
+          },
+          {
+            "type": "context",
+            "elements": [
+              {
+                "type": "mrkdwn",
+                "text": "Alert ID: `ALT-050CBDD1ED72` | Entity: `CLIENT:PT Jasa Marga` | Dispatched: `2026-12-01T13:40:53Z` | Guardrail: `VERIFICATION_STATUS: PASSED`"
+              }
+            ]
+          }
+        ],
+        "metadata": {
+          "alert_id": "ALT-050CBDD1ED72",
+          "alert_fingerprint": "050cbdd1ed725a195582c659f2d052cb68f21d5d464f08ff23a5c3028f5f2be7",
+          "category": "MARGIN_EROSION_RISK",
+          "severity": "CRITICAL",
+          "target_channel": "#pmo-delivery-ops",
+          "owner": "Head of PMO",
+          "entity_key": "CLIENT:PT Jasa Marga",
+          "sla_hours": 48,
+          "dispatched_at": "2026-12-01T13:40:53Z",
+          "metrics": {
+            "client_name": "PT Jasa Marga",
+            "actual_gross_margin_pct": 12.51,
+            "gross_profit_idr": 3563400000,
+            "recognized_revenue_idr": 28474000000,
+            "man_days_overrun_rate": 29.65,
+            "risk_level": "CRITICAL"
+          },
+          "delivery_mode": "OUTBOX_JSON_LOCAL"
+        }
+      },
+      {
+        "channel": "#revops-bde-alerts",
+        "username": "B2B-IT-Pipeline-Auditor",
+        "text": "[CRITICAL] Unbilled Deal Leakage: PT Jasa Marga (Rp 1,300,000,000 | 2 Deals) (Owner: VP of Sales / RevOps)",
+        "blocks": [
+          {
+            "type": "header",
+            "text": {
+              "type": "plain_text",
+              "text": "[CRITICAL] Unbilled Deal Leakage: PT Jasa Marga (Rp 1,300,000,000 | 2 Deals)"
+            }
+          },
+          {
+            "type": "section",
+            "fields": [
+              {
+                "type": "mrkdwn",
+                "text": "*Category:*\n`UNBILLED_DEAL_LEAKAGE`"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Owner:*\nVP of Sales / RevOps"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Channel:*\n`#revops-bde-alerts`"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*SLA:*\n24h"
+              }
+            ]
+          },
+          {
+            "type": "section",
+            "text": {
+              "type": "mrkdwn",
+              "text": "*Finding:* PT Jasa Marga has 2 Closed Won deal(s) unbilled >30 days after close, exposing Rp 1,300,000,000 in revenue leakage.\n*Action:* Assign BDE owner follow-up with PT Jasa Marga procurement to obtain PO/BAST and issue clean ERP invoices within 24 hours."
+            }
+          },
+          {
+            "type": "context",
+            "elements": [
+              {
+                "type": "mrkdwn",
+                "text": "Alert ID: `ALT-237946ED6D76` | Entity: `CLIENT:PT Jasa Marga` | Dispatched: `2026-12-01T13:40:53Z` | Guardrail: `VERIFICATION_STATUS: PASSED`"
+              }
+            ]
+          }
+        ],
+        "metadata": {
+          "alert_id": "ALT-237946ED6D76",
+          "alert_fingerprint": "237946ed6d76957d252d3af4bd0d17a99c69b1445622cf3188a75e11f7c06129",
+          "category": "UNBILLED_DEAL_LEAKAGE",
+          "severity": "CRITICAL",
+          "target_channel": "#revops-bde-alerts",
+          "owner": "VP of Sales / RevOps",
+          "entity_key": "CLIENT:PT Jasa Marga",
+          "sla_hours": 24,
+          "dispatched_at": "2026-12-01T13:40:53Z",
+          "metrics": {
+            "client_name": "PT Jasa Marga",
+            "unbilled_revenue_leakage_idr": 1300000000,
+            "unbilled_leakage_deal_count": 2,
+            "risk_level": "CRITICAL"
+          },
+          "delivery_mode": "OUTBOX_JSON_LOCAL"
+        }
+      },
+      {
+        "channel": "#revops-bde-alerts",
+        "username": "B2B-IT-Pipeline-Auditor",
+        "text": "[HIGH] Unbilled Deal Leakage: PT Mitra Adiperkasa (Rp 10,630,000,000 | 6 Deals) (Owner: VP of Sales / RevOps)",
+        "blocks": [
+          {
+            "type": "header",
+            "text": {
+              "type": "plain_text",
+              "text": "[HIGH] Unbilled Deal Leakage: PT Mitra Adiperkasa (Rp 10,630,000,000 | 6 Deals)"
+            }
+          },
+          {
+            "type": "section",
+            "fields": [
+              {
+                "type": "mrkdwn",
+                "text": "*Category:*\n`UNBILLED_DEAL_LEAKAGE`"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Owner:*\nVP of Sales / RevOps"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Channel:*\n`#revops-bde-alerts`"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*SLA:*\n24h"
+              }
+            ]
+          },
+          {
+            "type": "section",
+            "text": {
+              "type": "mrkdwn",
+              "text": "*Finding:* PT Mitra Adiperkasa has 6 Closed Won deal(s) unbilled >30 days after close, exposing Rp 10,630,000,000 in revenue leakage.\n*Action:* Assign BDE owner follow-up with PT Mitra Adiperkasa procurement to obtain PO/BAST and issue clean ERP invoices within 24 hours."
+            }
+          },
+          {
+            "type": "context",
+            "elements": [
+              {
+                "type": "mrkdwn",
+                "text": "Alert ID: `ALT-69F7821F0C60` | Entity: `CLIENT:PT Mitra Adiperkasa` | Dispatched: `2026-12-01T13:40:53Z` | Guardrail: `VERIFICATION_STATUS: PASSED`"
+              }
+            ]
+          }
+        ],
+        "metadata": {
+          "alert_id": "ALT-69F7821F0C60",
+          "alert_fingerprint": "69f7821f0c60809fb76a0e1375078edbc494e918dde4d8ad50da532827adc7e3",
+          "category": "UNBILLED_DEAL_LEAKAGE",
+          "severity": "HIGH",
+          "target_channel": "#revops-bde-alerts",
+          "owner": "VP of Sales / RevOps",
+          "entity_key": "CLIENT:PT Mitra Adiperkasa",
+          "sla_hours": 24,
+          "dispatched_at": "2026-12-01T13:40:53Z",
+          "metrics": {
+            "client_name": "PT Mitra Adiperkasa",
+            "unbilled_revenue_leakage_idr": 10630000000,
+            "unbilled_leakage_deal_count": 6,
+            "risk_level": "HIGH"
+          },
+          "delivery_mode": "OUTBOX_JSON_LOCAL"
+        }
+      },
+      {
+        "channel": "#revops-bde-alerts",
+        "username": "B2B-IT-Pipeline-Auditor",
+        "text": "[HIGH] Unbilled Deal Leakage: PT Telkom Indonesia (Rp 9,576,000,000 | 7 Deals) (Owner: VP of Sales / RevOps)",
+        "blocks": [
+          {
+            "type": "header",
+            "text": {
+              "type": "plain_text",
+              "text": "[HIGH] Unbilled Deal Leakage: PT Telkom Indonesia (Rp 9,576,000,000 | 7 Deals)"
+            }
+          },
+          {
+            "type": "section",
+            "fields": [
+              {
+                "type": "mrkdwn",
+                "text": "*Category:*\n`UNBILLED_DEAL_LEAKAGE`"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Owner:*\nVP of Sales / RevOps"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Channel:*\n`#revops-bde-alerts`"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*SLA:*\n24h"
+              }
+            ]
+          },
+          {
+            "type": "section",
+            "text": {
+              "type": "mrkdwn",
+              "text": "*Finding:* PT Telkom Indonesia has 7 Closed Won deal(s) unbilled >30 days after close, exposing Rp 9,576,000,000 in revenue leakage.\n*Action:* Assign BDE owner follow-up with PT Telkom Indonesia procurement to obtain PO/BAST and issue clean ERP invoices within 24 hours."
+            }
+          },
+          {
+            "type": "context",
+            "elements": [
+              {
+                "type": "mrkdwn",
+                "text": "Alert ID: `ALT-3EDDB76A26D8` | Entity: `CLIENT:PT Telkom Indonesia` | Dispatched: `2026-12-01T13:40:53Z` | Guardrail: `VERIFICATION_STATUS: PASSED`"
+              }
+            ]
+          }
+        ],
+        "metadata": {
+          "alert_id": "ALT-3EDDB76A26D8",
+          "alert_fingerprint": "3eddb76a26d8618d6f09f02d6c21e94d5739dd12ff551ca624e7b79382fa6fdc",
+          "category": "UNBILLED_DEAL_LEAKAGE",
+          "severity": "HIGH",
+          "target_channel": "#revops-bde-alerts",
+          "owner": "VP of Sales / RevOps",
+          "entity_key": "CLIENT:PT Telkom Indonesia",
+          "sla_hours": 24,
+          "dispatched_at": "2026-12-01T13:40:53Z",
+          "metrics": {
+            "client_name": "PT Telkom Indonesia",
+            "unbilled_revenue_leakage_idr": 9576000000,
+            "unbilled_leakage_deal_count": 7,
+            "risk_level": "HIGH"
+          },
+          "delivery_mode": "OUTBOX_JSON_LOCAL"
+        }
+      },
+      {
+        "channel": "#revops-bde-alerts",
+        "username": "B2B-IT-Pipeline-Auditor",
+        "text": "[HIGH] Unbilled Deal Leakage: PT Bukit Asam (Rp 7,444,000,000 | 6 Deals) (Owner: VP of Sales / RevOps)",
+        "blocks": [
+          {
+            "type": "header",
+            "text": {
+              "type": "plain_text",
+              "text": "[HIGH] Unbilled Deal Leakage: PT Bukit Asam (Rp 7,444,000,000 | 6 Deals)"
+            }
+          },
+          {
+            "type": "section",
+            "fields": [
+              {
+                "type": "mrkdwn",
+                "text": "*Category:*\n`UNBILLED_DEAL_LEAKAGE`"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Owner:*\nVP of Sales / RevOps"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Channel:*\n`#revops-bde-alerts`"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*SLA:*\n24h"
+              }
+            ]
+          },
+          {
+            "type": "section",
+            "text": {
+              "type": "mrkdwn",
+              "text": "*Finding:* PT Bukit Asam has 6 Closed Won deal(s) unbilled >30 days after close, exposing Rp 7,444,000,000 in revenue leakage.\n*Action:* Assign BDE owner follow-up with PT Bukit Asam procurement to obtain PO/BAST and issue clean ERP invoices within 24 hours."
+            }
+          },
+          {
+            "type": "context",
+            "elements": [
+              {
+                "type": "mrkdwn",
+                "text": "Alert ID: `ALT-BC7DD5B60110` | Entity: `CLIENT:PT Bukit Asam` | Dispatched: `2026-12-01T13:40:53Z` | Guardrail: `VERIFICATION_STATUS: PASSED`"
+              }
+            ]
+          }
+        ],
+        "metadata": {
+          "alert_id": "ALT-BC7DD5B60110",
+          "alert_fingerprint": "bc7dd5b601109843e55007af42329b24fbe933577b9dde17515dde499fb79a65",
+          "category": "UNBILLED_DEAL_LEAKAGE",
+          "severity": "HIGH",
+          "target_channel": "#revops-bde-alerts",
+          "owner": "VP of Sales / RevOps",
+          "entity_key": "CLIENT:PT Bukit Asam",
+          "sla_hours": 24,
+          "dispatched_at": "2026-12-01T13:40:53Z",
+          "metrics": {
+            "client_name": "PT Bukit Asam",
+            "unbilled_revenue_leakage_idr": 7444000000,
+            "unbilled_leakage_deal_count": 6,
+            "risk_level": "HIGH"
+          },
+          "delivery_mode": "OUTBOX_JSON_LOCAL"
+        }
+      },
+      {
+        "channel": "#revops-bde-alerts",
+        "username": "B2B-IT-Pipeline-Auditor",
+        "text": "[HIGH] Unbilled Deal Leakage: PT United Tractors (Rp 4,948,000,000 | 5 Deals) (Owner: VP of Sales / RevOps)",
+        "blocks": [
+          {
+            "type": "header",
+            "text": {
+              "type": "plain_text",
+              "text": "[HIGH] Unbilled Deal Leakage: PT United Tractors (Rp 4,948,000,000 | 5 Deals)"
+            }
+          },
+          {
+            "type": "section",
+            "fields": [
+              {
+                "type": "mrkdwn",
+                "text": "*Category:*\n`UNBILLED_DEAL_LEAKAGE`"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Owner:*\nVP of Sales / RevOps"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Channel:*\n`#revops-bde-alerts`"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*SLA:*\n24h"
+              }
+            ]
+          },
+          {
+            "type": "section",
+            "text": {
+              "type": "mrkdwn",
+              "text": "*Finding:* PT United Tractors has 5 Closed Won deal(s) unbilled >30 days after close, exposing Rp 4,948,000,000 in revenue leakage.\n*Action:* Assign BDE owner follow-up with PT United Tractors procurement to obtain PO/BAST and issue clean ERP invoices within 24 hours."
+            }
+          },
+          {
+            "type": "context",
+            "elements": [
+              {
+                "type": "mrkdwn",
+                "text": "Alert ID: `ALT-F3C25FA70018` | Entity: `CLIENT:PT United Tractors` | Dispatched: `2026-12-01T13:40:53Z` | Guardrail: `VERIFICATION_STATUS: PASSED`"
+              }
+            ]
+          }
+        ],
+        "metadata": {
+          "alert_id": "ALT-F3C25FA70018",
+          "alert_fingerprint": "f3c25fa70018a1a3e7455a46c83227704da56e19250a6bbafe742a25f08c519f",
+          "category": "UNBILLED_DEAL_LEAKAGE",
+          "severity": "HIGH",
+          "target_channel": "#revops-bde-alerts",
+          "owner": "VP of Sales / RevOps",
+          "entity_key": "CLIENT:PT United Tractors",
+          "sla_hours": 24,
+          "dispatched_at": "2026-12-01T13:40:53Z",
+          "metrics": {
+            "client_name": "PT United Tractors",
+            "unbilled_revenue_leakage_idr": 4948000000,
+            "unbilled_leakage_deal_count": 5,
+            "risk_level": "HIGH"
+          },
+          "delivery_mode": "OUTBOX_JSON_LOCAL"
+        }
+      },
+      {
+        "channel": "#pmo-delivery-ops",
+        "username": "B2B-IT-Pipeline-Auditor",
+        "text": "[HIGH] Client Margin Erosion: PT Mayora Indah (7.66% GM) (Owner: Head of PMO)",
+        "blocks": [
+          {
+            "type": "header",
+            "text": {
+              "type": "plain_text",
+              "text": "[HIGH] Client Margin Erosion: PT Mayora Indah (7.66% GM)"
+            }
+          },
+          {
+            "type": "section",
+            "fields": [
+              {
+                "type": "mrkdwn",
+                "text": "*Category:*\n`MARGIN_EROSION_RISK`"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Owner:*\nHead of PMO"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Channel:*\n`#pmo-delivery-ops`"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*SLA:*\n48h"
+              }
+            ]
+          },
+          {
+            "type": "section",
+            "text": {
+              "type": "mrkdwn",
+              "text": "*Finding:* PT Mayora Indah dropped to 7.66% gross margin (GP: Rp 1,675,000,000, overrun: 19.21%, risk flags: MARGIN_EROSION_RISK).\n*Action:* Convene delivery-commercial recovery review for PT Mayora Indah to curb scope creep and negotiate a paid Change Request."
+            }
+          },
+          {
+            "type": "context",
+            "elements": [
+              {
+                "type": "mrkdwn",
+                "text": "Alert ID: `ALT-C53A1DF63F79` | Entity: `CLIENT:PT Mayora Indah` | Dispatched: `2026-12-01T13:40:53Z` | Guardrail: `VERIFICATION_STATUS: PASSED`"
+              }
+            ]
+          }
+        ],
+        "metadata": {
+          "alert_id": "ALT-C53A1DF63F79",
+          "alert_fingerprint": "c53a1df63f79b306ad3a8e537142cce02ad06492d73b4c6d853c1aa2808e69fc",
+          "category": "MARGIN_EROSION_RISK",
+          "severity": "HIGH",
+          "target_channel": "#pmo-delivery-ops",
+          "owner": "Head of PMO",
+          "entity_key": "CLIENT:PT Mayora Indah",
+          "sla_hours": 48,
+          "dispatched_at": "2026-12-01T13:40:53Z",
+          "metrics": {
+            "client_name": "PT Mayora Indah",
+            "actual_gross_margin_pct": 7.66,
+            "gross_profit_idr": 1675000000,
+            "recognized_revenue_idr": 21853000000,
+            "man_days_overrun_rate": 19.21,
+            "risk_level": "HIGH"
+          },
+          "delivery_mode": "OUTBOX_JSON_LOCAL"
+        }
+      },
+      {
+        "channel": "#pmo-delivery-ops",
+        "username": "B2B-IT-Pipeline-Auditor",
+        "text": "[HIGH] Client Margin Erosion: PT Garudafood Putra Putri (13.95% GM) (Owner: Head of PMO)",
+        "blocks": [
+          {
+            "type": "header",
+            "text": {
+              "type": "plain_text",
+              "text": "[HIGH] Client Margin Erosion: PT Garudafood Putra Putri (13.95% GM)"
+            }
+          },
+          {
+            "type": "section",
+            "fields": [
+              {
+                "type": "mrkdwn",
+                "text": "*Category:*\n`MARGIN_EROSION_RISK`"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Owner:*\nHead of PMO"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*Channel:*\n`#pmo-delivery-ops`"
+              },
+              {
+                "type": "mrkdwn",
+                "text": "*SLA:*\n48h"
+              }
+            ]
+          },
+          {
+            "type": "section",
+            "text": {
+              "type": "mrkdwn",
+              "text": "*Finding:* PT Garudafood Putra Putri dropped to 13.95% gross margin (GP: Rp 4,176,000,000, overrun: 26.52%, risk flags: MARGIN_EROSION_RISK).\n*Action:* Convene delivery-commercial recovery review for PT Garudafood Putra Putri to curb scope creep and negotiate a paid Change Request."
+            }
+          },
+          {
+            "type": "context",
+            "elements": [
+              {
+                "type": "mrkdwn",
+                "text": "Alert ID: `ALT-6E19DB2E8C57` | Entity: `CLIENT:PT Garudafood Putra Putri` | Dispatched: `2026-12-01T13:40:53Z` | Guardrail: `VERIFICATION_STATUS: PASSED`"
+              }
+            ]
+          }
+        ],
+        "metadata": {
+          "alert_id": "ALT-6E19DB2E8C57",
+          "alert_fingerprint": "6e19db2e8c579c3470cbf3d47648a75c7c024709fb7fe320dcb369c3246c2bc7",
+          "category": "MARGIN_EROSION_RISK",
+          "severity": "HIGH",
+          "target_channel": "#pmo-delivery-ops",
+          "owner": "Head of PMO",
+          "entity_key": "CLIENT:PT Garudafood Putra Putri",
+          "sla_hours": 48,
+          "dispatched_at": "2026-12-01T13:40:53Z",
+          "metrics": {
+            "client_name": "PT Garudafood Putra Putri",
+            "actual_gross_margin_pct": 13.95,
+            "gross_profit_idr": 4176000000,
+            "recognized_revenue_idr": 29938000000,
+            "man_days_overrun_rate": 26.52,
+            "risk_level": "HIGH"
+          },
+          "delivery_mode": "OUTBOX_JSON_LOCAL"
+        }
+      }
+    ],
+    "dispatch_log": [
+      {
+        "alert_id": "ALT-05F33BAC4ED2",
+        "category": "PREMATURE_BILLING",
+        "severity": "CRITICAL",
+        "target_channel": "#finance-ar-controls",
+        "entity_key": "ERP_CONTROLS:PREMATURE_BILLING",
+        "dispatched_at": "2026-12-01 13:40:53",
+        "delivery_mode": "OUTBOX_JSON_LOCAL"
+      },
+      {
+        "alert_id": "ALT-DD8B20C8B581",
+        "category": "BAST_BOTTLENECK",
+        "severity": "CRITICAL",
+        "target_channel": "#finance-ar-controls",
+        "entity_key": "SERVICE_LINE:ERP Implementation",
+        "dispatched_at": "2026-12-01 13:40:53",
+        "delivery_mode": "OUTBOX_JSON_LOCAL"
+      },
+      {
+        "alert_id": "ALT-F53640B08665",
+        "category": "BAST_BOTTLENECK",
+        "severity": "CRITICAL",
+        "target_channel": "#finance-ar-controls",
+        "entity_key": "SERVICE_LINE:Custom App Dev",
+        "dispatched_at": "2026-12-01 13:40:53",
+        "delivery_mode": "OUTBOX_JSON_LOCAL"
+      },
+      {
+        "alert_id": "ALT-050CBDD1ED72",
+        "category": "MARGIN_EROSION_RISK",
+        "severity": "CRITICAL",
+        "target_channel": "#pmo-delivery-ops",
+        "entity_key": "CLIENT:PT Jasa Marga",
+        "dispatched_at": "2026-12-01 13:40:53",
+        "delivery_mode": "OUTBOX_JSON_LOCAL"
+      },
+      {
+        "alert_id": "ALT-15B7AE810972",
+        "category": "MARGIN_EROSION_RISK",
+        "severity": "CRITICAL",
+        "target_channel": "#pmo-delivery-ops",
+        "entity_key": "CLIENT:PT Indosat Ooredoo",
+        "dispatched_at": "2026-12-01 13:40:53",
+        "delivery_mode": "OUTBOX_JSON_LOCAL"
+      },
+      {
+        "alert_id": "ALT-1B609C7503FB",
+        "category": "MARGIN_EROSION_RISK",
+        "severity": "CRITICAL",
+        "target_channel": "#pmo-delivery-ops",
+        "entity_key": "CLIENT:PT Semen Indonesia",
+        "dispatched_at": "2026-12-01 13:40:53",
+        "delivery_mode": "OUTBOX_JSON_LOCAL"
+      },
+      {
+        "alert_id": "ALT-46A1C3A3432B",
+        "category": "MARGIN_EROSION_RISK",
+        "severity": "CRITICAL",
+        "target_channel": "#pmo-delivery-ops",
+        "entity_key": "CLIENT:PT Sinar Mas Agro",
+        "dispatched_at": "2026-12-01 13:40:53",
+        "delivery_mode": "OUTBOX_JSON_LOCAL"
+      },
+      {
+        "alert_id": "ALT-4C27E1961323",
+        "category": "MARGIN_EROSION_RISK",
+        "severity": "CRITICAL",
+        "target_channel": "#pmo-delivery-ops",
+        "entity_key": "SERVICE_LINE:ERP Implementation",
+        "dispatched_at": "2026-12-01 13:40:53",
+        "delivery_mode": "OUTBOX_JSON_LOCAL"
+      },
+      {
+        "alert_id": "ALT-6E5A4BB351B3",
+        "category": "DELIVERY_OVERRUN",
+        "severity": "CRITICAL",
+        "target_channel": "#pmo-delivery-ops",
+        "entity_key": "SERVICE_LINE:ERP Implementation",
+        "dispatched_at": "2026-12-01 13:40:53",
+        "delivery_mode": "OUTBOX_JSON_LOCAL"
+      },
+      {
+        "alert_id": "ALT-710766EDC124",
+        "category": "MARGIN_EROSION_RISK",
+        "severity": "CRITICAL",
+        "target_channel": "#pmo-delivery-ops",
+        "entity_key": "CLIENT:PT Pertamina Persero",
+        "dispatched_at": "2026-12-01 13:40:53",
+        "delivery_mode": "OUTBOX_JSON_LOCAL"
+      },
+      {
+        "alert_id": "ALT-237946ED6D76",
+        "category": "UNBILLED_DEAL_LEAKAGE",
+        "severity": "CRITICAL",
+        "target_channel": "#revops-bde-alerts",
+        "entity_key": "CLIENT:PT Jasa Marga",
+        "dispatched_at": "2026-12-01 13:40:53",
+        "delivery_mode": "OUTBOX_JSON_LOCAL"
+      },
+      {
+        "alert_id": "ALT-50B0C507FDB0",
+        "category": "UNBILLED_DEAL_LEAKAGE",
+        "severity": "CRITICAL",
+        "target_channel": "#revops-bde-alerts",
+        "entity_key": "CLIENT:PT Indosat Ooredoo",
+        "dispatched_at": "2026-12-01 13:40:53",
+        "delivery_mode": "OUTBOX_JSON_LOCAL"
+      },
+      {
+        "alert_id": "ALT-A74EDA597727",
+        "category": "UNBILLED_DEAL_LEAKAGE",
+        "severity": "CRITICAL",
+        "target_channel": "#revops-bde-alerts",
+        "entity_key": "CLIENT:PT Sinar Mas Agro",
+        "dispatched_at": "2026-12-01 13:40:53",
+        "delivery_mode": "OUTBOX_JSON_LOCAL"
+      },
+      {
+        "alert_id": "ALT-BD241C1A5153",
+        "category": "UNBILLED_DEAL_LEAKAGE",
+        "severity": "CRITICAL",
+        "target_channel": "#revops-bde-alerts",
+        "entity_key": "CLIENT:PT Pertamina Persero",
+        "dispatched_at": "2026-12-01 13:40:53",
+        "delivery_mode": "OUTBOX_JSON_LOCAL"
+      },
+      {
+        "alert_id": "ALT-E29E9B7864C0",
+        "category": "UNBILLED_DEAL_LEAKAGE",
+        "severity": "CRITICAL",
+        "target_channel": "#revops-bde-alerts",
+        "entity_key": "CLIENT:PT Adaro Energy",
+        "dispatched_at": "2026-12-01 13:40:53",
+        "delivery_mode": "OUTBOX_JSON_LOCAL"
+      },
+      {
+        "alert_id": "ALT-E7AE7A2475BA",
+        "category": "UNBILLED_DEAL_LEAKAGE",
+        "severity": "CRITICAL",
+        "target_channel": "#revops-bde-alerts",
+        "entity_key": "CLIENT:PT Semen Indonesia",
+        "dispatched_at": "2026-12-01 13:40:53",
+        "delivery_mode": "OUTBOX_JSON_LOCAL"
+      },
+      {
+        "alert_id": "ALT-6E19DB2E8C57",
+        "category": "MARGIN_EROSION_RISK",
+        "severity": "HIGH",
+        "target_channel": "#pmo-delivery-ops",
+        "entity_key": "CLIENT:PT Garudafood Putra Putri",
+        "dispatched_at": "2026-12-01 13:40:53",
+        "delivery_mode": "OUTBOX_JSON_LOCAL"
+      },
+      {
+        "alert_id": "ALT-C53A1DF63F79",
+        "category": "MARGIN_EROSION_RISK",
+        "severity": "HIGH",
+        "target_channel": "#pmo-delivery-ops",
+        "entity_key": "CLIENT:PT Mayora Indah",
+        "dispatched_at": "2026-12-01 13:40:53",
+        "delivery_mode": "OUTBOX_JSON_LOCAL"
+      },
+      {
+        "alert_id": "ALT-3EDDB76A26D8",
+        "category": "UNBILLED_DEAL_LEAKAGE",
+        "severity": "HIGH",
+        "target_channel": "#revops-bde-alerts",
+        "entity_key": "CLIENT:PT Telkom Indonesia",
+        "dispatched_at": "2026-12-01 13:40:53",
+        "delivery_mode": "OUTBOX_JSON_LOCAL"
+      },
+      {
+        "alert_id": "ALT-69F7821F0C60",
+        "category": "UNBILLED_DEAL_LEAKAGE",
+        "severity": "HIGH",
+        "target_channel": "#revops-bde-alerts",
+        "entity_key": "CLIENT:PT Mitra Adiperkasa",
+        "dispatched_at": "2026-12-01 13:40:53",
+        "delivery_mode": "OUTBOX_JSON_LOCAL"
+      },
+      {
+        "alert_id": "ALT-BC7DD5B60110",
+        "category": "UNBILLED_DEAL_LEAKAGE",
+        "severity": "HIGH",
+        "target_channel": "#revops-bde-alerts",
+        "entity_key": "CLIENT:PT Bukit Asam",
+        "dispatched_at": "2026-12-01 13:40:53",
+        "delivery_mode": "OUTBOX_JSON_LOCAL"
+      },
+      {
+        "alert_id": "ALT-F3C25FA70018",
+        "category": "UNBILLED_DEAL_LEAKAGE",
+        "severity": "HIGH",
+        "target_channel": "#revops-bde-alerts",
+        "entity_key": "CLIENT:PT United Tractors",
+        "dispatched_at": "2026-12-01 13:40:53",
+        "delivery_mode": "OUTBOX_JSON_LOCAL"
+      }
+    ]
+  }
+}

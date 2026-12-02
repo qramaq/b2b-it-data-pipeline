@@ -1,12 +1,13 @@
 """
 End-to-End B2B IT Self-Auditing Data Pipeline Orchestrator.
 
-Runs all four stages sequentially using the active Python interpreter (.venv)
+Runs all five stages sequentially using the active Python interpreter (.venv)
 and stops immediately if any stage exits with a non-zero status code:
   1. data_generator/generate_b2b_it_data.py
   2. pipeline/run_medallion.py
   3. ai_auditor/audit_agent.py
   4. ai_auditor/alert_dispatcher.py
+  5. dashboard/build_static_snapshot.py
 """
 
 from __future__ import annotations
@@ -18,10 +19,11 @@ from pathlib import Path
 
 
 STAGES = [
-    ("Stage 1/4: Synthetic B2B IT Data Generation", "data_generator/generate_b2b_it_data.py"),
-    ("Stage 2/4: Medallion ETL & SCD Type 2 Pipeline", "pipeline/run_medallion.py"),
-    ("Stage 3/4: Self-Auditing Agent & SQL Verification Guardrail", "ai_auditor/audit_agent.py"),
-    ("Stage 4/4: Verification Circuit Breaker & Alert Dispatcher", "ai_auditor/alert_dispatcher.py"),
+    ("Stage 1/5: Synthetic B2B IT Data Generation", "data_generator/generate_b2b_it_data.py"),
+    ("Stage 2/5: Medallion ETL & SCD Type 2 Pipeline", "pipeline/run_medallion.py"),
+    ("Stage 3/5: Self-Auditing Agent & SQL Verification Guardrail", "ai_auditor/audit_agent.py"),
+    ("Stage 4/5: Verification Circuit Breaker & Alert Dispatcher", "ai_auditor/alert_dispatcher.py"),
+    ("Stage 5/5: Static Control Tower Snapshot Export", "dashboard/build_static_snapshot.py"),
 ]
 
 
@@ -61,7 +63,7 @@ def main() -> None:
 
     total_elapsed = time.perf_counter() - total_start
     print("\n" + "=" * 72, flush=True)
-    print(f"  ALL 4 PIPELINE STAGES COMPLETED SUCCESSFULLY ({total_elapsed:.2f}s)", flush=True)
+    print(f"  ALL {len(STAGES)} PIPELINE STAGES COMPLETED SUCCESSFULLY ({total_elapsed:.2f}s)", flush=True)
     print("=" * 72, flush=True)
 
 

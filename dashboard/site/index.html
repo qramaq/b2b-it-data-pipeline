@@ -1,0 +1,1204 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>B2B IT Revenue &amp; Operations — Executive Data Control Tower</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      --bg-canvas: #F8FAFC;
+      --surface: #FFFFFF;
+      --border: #E2E8F0;
+      --ink-primary: #0F172A;
+      --ink-secondary: #475569;
+      --ink-muted: #64748B;
+    }
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--ink-primary);
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      -webkit-font-smoothing: antialiased;
+    }
+    .tabular-nums {
+      font-variant-numeric: tabular-nums;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 0.75rem;
+      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+    }
+    .tab-btn {
+      position: relative;
+      transition: color 150ms ease, background-color 150ms ease;
+    }
+    .tab-btn.active {
+      color: #0F172A;
+      font-weight: 600;
+    }
+    .tab-btn.active::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: -1px;
+      height: 2px;
+      background-color: #2563EB;
+      border-radius: 2px 2px 0 0;
+    }
+    .pill-emerald {
+      background: #ECFDF5;
+      color: #065F46;
+      border: 1px solid #A7F3D0;
+    }
+    .pill-amber {
+      background: #FFFBEB;
+      color: #92400E;
+      border: 1px solid #FDE68A;
+    }
+    .pill-rose {
+      background: #FFF1F2;
+      color: #9F1239;
+      border: 1px solid #FECDD3;
+    }
+    .pill-slate {
+      background: #F1F5F9;
+      color: #334155;
+      border: 1px solid #CBD5E1;
+    }
+    .pill-blue {
+      background: #EFF6FF;
+      color: #1E40AF;
+      border: 1px solid #BFDBFE;
+    }
+    .json-pre {
+      background: #0F172A;
+      color: #E2E8F0;
+      border-radius: 0.5rem;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      line-height: 1.5;
+      overflow-x: auto;
+    }
+    .table-row-hover:hover {
+      background-color: #F8FAFC;
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Sticky Enterprise Header -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between py-3.5 gap-3">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-lg bg-slate-900 flex items-center justify-center shrink-0 shadow-sm">
+            <svg class="w-5 h-5 text-white" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2">
+              <h1 class="text-base sm:text-lg font-semibold tracking-tight text-slate-900">
+                B2B IT Executive Data Control Tower
+              </h1>
+              <span id="semantic-version-pill" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-md text-[11px] font-mono font-medium pill-slate">
+                v1.3.0
+              </span>
+            </div>
+            <p class="text-xs text-slate-500">
+              Self-Auditing DuckDB Lakehouse · Medallion Architecture · SCD Type 2 · Zero-Loss Quarantine
+            </p>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2.5">
+          <div class="text-right hidden md:block pr-2 border-r border-slate-200">
+            <div class="text-[11px] uppercase tracking-wider text-slate-400 font-medium">Warehouse Sync</div>
+            <div id="warehouse-timestamp" class="text-xs font-mono text-slate-700 tabular-nums">Loading...</div>
+          </div>
+          <span id="guardrail-checks-pill" class="inline-flex items-center px-2.5 py-1 rounded-md text-xs font-mono font-medium pill-slate tabular-nums">
+            --/-- SQL Checks
+          </span>
+          <span id="verification-badge" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-mono font-semibold pill-slate">
+            <span class="w-2 h-2 rounded-full bg-slate-400"></span>
+            LOADING...
+          </span>
+        </div>
+      </div>
+
+      <!-- 4-Tab Navigation -->
+      <nav class="flex items-center gap-1 sm:gap-6 overflow-x-auto -mb-px" aria-label="Control Tower Sections">
+        <button data-tab="pnl" class="tab-btn active whitespace-nowrap py-3 px-1 text-sm text-slate-600 hover:text-slate-900 flex items-center gap-2">
+          <span>Executive P&amp;L &amp; Margin</span>
+        </button>
+        <button data-tab="bast" class="tab-btn whitespace-nowrap py-3 px-1 text-sm text-slate-600 hover:text-slate-900 flex items-center gap-2">
+          <span>BAST Bottlenecks &amp; SCD2 Lineage</span>
+          <span id="tab-badge-bast" class="px-1.5 py-0.5 text-[11px] font-mono rounded pill-rose tabular-nums">0</span>
+        </button>
+        <button data-tab="quarantine" class="tab-btn whitespace-nowrap py-3 px-1 text-sm text-slate-600 hover:text-slate-900 flex items-center gap-2">
+          <span>Zero-Loss Quarantine Inspector</span>
+          <span id="tab-badge-quar" class="px-1.5 py-0.5 text-[11px] font-mono rounded pill-amber tabular-nums">0</span>
+        </button>
+        <button data-tab="audit" class="tab-btn whitespace-nowrap py-3 px-1 text-sm text-slate-600 hover:text-slate-900 flex items-center gap-2">
+          <span>AI Audit Guardrail &amp; Slack Outbox</span>
+          <span id="tab-badge-alerts" class="px-1.5 py-0.5 text-[11px] font-mono rounded pill-blue tabular-nums">0</span>
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6">
+    <!-- Error Banner -->
+    <div id="error-banner" class="hidden mb-6 p-4 rounded-xl pill-rose text-sm">
+      <div class="font-semibold">Unable to load dashboard data (./data.json)</div>
+      <p id="error-message" class="mt-1 text-xs opacity-90"></p>
+      <p class="mt-2 text-xs font-mono">Tip: Serve via FastAPI (`uvicorn dashboard.api:app --port 8000`) or static HTTP server (`python -m http.server -d dashboard/site 8080`).</p>
+    </div>
+
+    <!-- Loading Skeleton -->
+    <div id="loading-state" class="space-y-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="card p-5 h-28 animate-pulse bg-white"></div>
+        <div class="card p-5 h-28 animate-pulse bg-white"></div>
+        <div class="card p-5 h-28 animate-pulse bg-white"></div>
+        <div class="card p-5 h-28 animate-pulse bg-white"></div>
+      </div>
+      <div class="card p-6 h-80 animate-pulse bg-white"></div>
+    </div>
+
+    <!-- TAB 1: Executive P&L & Margin Overview -->
+    <section id="panel-pnl" class="tab-panel hidden space-y-6">
+      <!-- KPI Row -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="card p-5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium uppercase tracking-wider text-slate-500">Recognized Revenue</span>
+            <span class="px-2 py-0.5 rounded text-[11px] font-mono pill-emerald">BAST Signed</span>
+          </div>
+          <div id="kpi-rev" class="mt-2.5 text-2xl font-semibold font-mono text-slate-900 tabular-nums">—</div>
+          <div id="kpi-rev-sub" class="mt-1.5 text-xs text-slate-500 font-mono tabular-nums">—</div>
+        </div>
+
+        <div class="card p-5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium uppercase tracking-wider text-slate-500">Gross Profit</span>
+            <span class="px-2 py-0.5 rounded text-[11px] font-mono pill-slate">Rev − COGS</span>
+          </div>
+          <div id="kpi-gp" class="mt-2.5 text-2xl font-semibold font-mono text-slate-900 tabular-nums">—</div>
+          <div id="kpi-cogs-sub" class="mt-1.5 text-xs text-slate-500 font-mono tabular-nums">—</div>
+        </div>
+
+        <div class="card p-5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium uppercase tracking-wider text-slate-500">Blended Gross Margin</span>
+            <span id="kpi-gm-badge" class="px-2 py-0.5 rounded text-[11px] font-mono pill-emerald">Floor 15%</span>
+          </div>
+          <div id="kpi-gm" class="mt-2.5 text-2xl font-semibold font-mono text-slate-900 tabular-nums">—</div>
+          <div id="kpi-overrun-sub" class="mt-1.5 text-xs text-slate-500 font-mono tabular-nums">—</div>
+        </div>
+
+        <div class="card p-5">
+          <div class="flex items-center justify-between">
+            <span class="text-xs font-medium uppercase tracking-wider text-slate-500">Unbilled Leakage</span>
+            <span class="px-2 py-0.5 rounded text-[11px] font-mono pill-rose">&gt;30d SLA</span>
+          </div>
+          <div id="kpi-leak" class="mt-2.5 text-2xl font-semibold font-mono text-rose-700 tabular-nums">—</div>
+          <div id="kpi-leak-sub" class="mt-1.5 text-xs text-slate-500 font-mono tabular-nums">—</div>
+        </div>
+      </div>
+
+      <!-- Chart + Service Line Breakdown -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <div class="card p-5 lg:col-span-7 flex flex-col">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-sm font-semibold text-slate-900">Service Line P&amp;L: Revenue vs. Delivery COGS &amp; Gross Margin</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Billions IDR (bars) with Actual Gross Margin % overlay vs. 15% erosion floor</p>
+            </div>
+            <span class="inline-flex items-center px-2 py-0.5 rounded text-[11px] font-mono pill-slate self-start sm:self-auto">
+              gold_service_line_summary
+            </span>
+          </div>
+          <div class="relative h-72 w-full">
+            <canvas id="pnlChart"></canvas>
+          </div>
+        </div>
+
+        <div class="card p-5 lg:col-span-5 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <h2 class="text-sm font-semibold text-slate-900">Service Line Margin Health</h2>
+              <span class="text-xs text-slate-500 font-mono">Target vs. Actual GM</span>
+            </div>
+            <div id="service-line-cards" class="space-y-3"></div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
+            <span>Avg BAST-to-Cash Cycle</span>
+            <span id="kpi-cash-cycle" class="font-mono font-semibold text-slate-800 tabular-nums">—</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- High-Risk Client Watchlist -->
+      <div class="card overflow-hidden">
+        <div class="p-5 border-b border-slate-200 flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+          <div>
+            <h2 class="text-sm font-semibold text-slate-900">Enterprise Client Risk &amp; Profitability Watchlist</h2>
+            <p class="text-xs text-slate-500 mt-0.5">
+              Source: <code class="font-mono text-slate-700">gold_client_risk_summary</code> — Normalized accounts flagged for severe overrun (&gt;30%), unbilled leakage, or margin erosion (&lt;15% GM)
+            </p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <div id="client-risk-filters" class="inline-flex rounded-lg border border-slate-200 bg-slate-50 p-0.5 text-xs">
+              <button data-risk="ALL" class="risk-filter-btn px-2.5 py-1 rounded-md font-medium bg-white text-slate-900 shadow-sm">All</button>
+              <button data-risk="CRITICAL" class="risk-filter-btn px-2.5 py-1 rounded-md font-medium text-slate-600 hover:text-slate-900">Critical</button>
+              <button data-risk="HIGH" class="risk-filter-btn px-2.5 py-1 rounded-md font-medium text-slate-600 hover:text-slate-900">High</button>
+              <button data-risk="NORMAL" class="risk-filter-btn px-2.5 py-1 rounded-md font-medium text-slate-600 hover:text-slate-900">Normal</button>
+            </div>
+            <input id="client-search" type="text" placeholder="Filter client..." class="px-3 py-1.5 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-white w-44" />
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                <th class="py-3 px-4">Client Name</th>
+                <th class="py-3 px-4">Risk</th>
+                <th class="py-3 px-4 text-right">Recognized Rev</th>
+                <th class="py-3 px-4 text-right">Gross Profit</th>
+                <th class="py-3 px-4 text-right">Gross Margin</th>
+                <th class="py-3 px-4 text-right">Unbilled Leakage</th>
+                <th class="py-3 px-4 text-right">Man-Days Overrun</th>
+                <th class="py-3 px-4">Governance Flags</th>
+              </tr>
+            </thead>
+            <tbody id="client-table-body" class="divide-y divide-slate-100 text-xs"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: BAST Bottlenecks & SCD Type 2 Lineage -->
+    <section id="panel-bast" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="card p-5">
+          <span class="text-xs font-medium uppercase tracking-wider text-slate-500">SCD2 Total History Rows</span>
+          <div id="scd2-total" class="mt-2 text-2xl font-semibold font-mono text-slate-900 tabular-nums">—</div>
+          <div id="scd2-batch-sub" class="mt-1.5 text-xs text-slate-500 font-mono tabular-nums">—</div>
+        </div>
+        <div class="card p-5">
+          <span class="text-xs font-medium uppercase tracking-wider text-slate-500">Active vs. Historical</span>
+          <div id="scd2-split" class="mt-2 text-2xl font-semibold font-mono text-slate-900 tabular-nums">—</div>
+          <div class="mt-1.5 text-xs text-slate-500">100% Day-1 → Day-2 lineage preserved</div>
+        </div>
+        <div class="card p-5">
+          <span class="text-xs font-medium uppercase tracking-wider text-slate-500">Avg BAST Approval Cycle</span>
+          <div id="bast-avg-days" class="mt-2 text-2xl font-semibold font-mono text-slate-900 tabular-nums">—</div>
+          <div id="bast-trans-sub" class="mt-1.5 text-xs text-slate-500 font-mono tabular-nums">—</div>
+        </div>
+        <div class="card p-5">
+          <span class="text-xs font-medium uppercase tracking-wider text-slate-500">Trapped Pending BAST</span>
+          <div id="bast-trapped-idr" class="mt-2 text-2xl font-semibold font-mono text-rose-700 tabular-nums">—</div>
+          <div id="bast-stuck-sub" class="mt-1.5 text-xs text-slate-500 font-mono tabular-nums">—</div>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <div class="card p-5">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-sm font-semibold text-slate-900">Avg BAST Approval Duration vs. 14-Day SLA</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Days spent in Pending / Revised before Signed (SCD2 transitions)</p>
+            </div>
+            <span class="px-2 py-0.5 rounded text-[11px] font-mono pill-rose">SLA: 14.0d</span>
+          </div>
+          <div class="relative h-64 w-full">
+            <canvas id="bastDaysChart"></canvas>
+          </div>
+        </div>
+
+        <div class="card p-5">
+          <div class="flex items-center justify-between mb-4">
+            <div>
+              <h2 class="text-sm font-semibold text-slate-900">Trapped Pending BAST Value vs. Rp 15B Threshold</h2>
+              <p class="text-xs text-slate-500 mt-0.5">Billions IDR currently awaiting client BAST sign-off</p>
+            </div>
+            <span class="px-2 py-0.5 rounded text-[11px] font-mono pill-amber">Limit: Rp 15B</span>
+          </div>
+          <div class="relative h-64 w-full">
+            <canvas id="bastTrappedChart"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <!-- BAST Bottleneck Summary Table -->
+      <div class="card overflow-hidden">
+        <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-semibold text-slate-900">BAST Bottleneck Summary by Service Line</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Source: <code class="font-mono text-slate-700">gold_bast_bottleneck_summary</code></p>
+          </div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                <th class="py-3 px-4">Service Line</th>
+                <th class="py-3 px-4 text-right">Completed Transitions</th>
+                <th class="py-3 px-4 text-right">Avg Approval (Days)</th>
+                <th class="py-3 px-4 text-right">Stuck Invoices</th>
+                <th class="py-3 px-4 text-right">Pending / Revised</th>
+                <th class="py-3 px-4 text-right">Trapped Revenue (IDR)</th>
+                <th class="py-3 px-4">SLA Status</th>
+              </tr>
+            </thead>
+            <tbody id="bast-table-body" class="divide-y divide-slate-100 text-xs"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- SCD Type 2 Transition Log -->
+      <div class="card overflow-hidden">
+        <div class="p-5 border-b border-slate-200 flex items-center justify-between">
+          <div>
+            <h2 class="text-sm font-semibold text-slate-900">SCD Type 2 Version Transition Ledger (Day-1 → Day-2)</h2>
+            <p class="text-xs text-slate-500 mt-0.5">Source: <code class="font-mono text-slate-700">silver_project_status_history</code> — Audited state changes &amp; man-days drift</p>
+          </div>
+          <span class="px-2 py-0.5 rounded text-[11px] font-mono pill-slate">Top 30 Transitions</span>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                <th class="py-3 px-4">Invoice / Deal</th>
+                <th class="py-3 px-4">Client &amp; Service Line</th>
+                <th class="py-3 px-4">Change Type</th>
+                <th class="py-3 px-4">BAST Transition</th>
+                <th class="py-3 px-4 text-right">Man-Days Diff</th>
+                <th class="py-3 px-4 text-right">Duration (Days)</th>
+                <th class="py-3 px-4">Effective Window</th>
+              </tr>
+            </thead>
+            <tbody id="scd2-table-body" class="divide-y divide-slate-100 text-xs"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 3: Zero-Loss Quarantine Inspector -->
+    <section id="panel-quarantine" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+        <div class="card p-5">
+          <span class="text-xs font-medium uppercase tracking-wider text-slate-500">Total Quarantined Records</span>
+          <div id="quar-total" class="mt-2 text-2xl font-semibold font-mono text-amber-700 tabular-nums">—</div>
+          <div class="mt-1.5 text-xs text-slate-500">Zero silent drops — 100% Bronze conservation</div>
+        </div>
+        <div class="card p-5">
+          <span class="text-xs font-medium uppercase tracking-wider text-slate-500">Premature Billing SOP Blocks</span>
+          <div id="quar-premature" class="mt-2 text-2xl font-semibold font-mono text-rose-700 tabular-nums">—</div>
+          <div class="mt-1.5 text-xs text-slate-500">Blocked `billed_amount &gt; 0` on Pending BAST</div>
+        </div>
+        <div class="card p-5">
+          <span class="text-xs font-medium uppercase tracking-wider text-slate-500">Duplicate Invoices Isolated</span>
+          <div id="quar-dups" class="mt-2 text-2xl font-semibold font-mono text-slate-900 tabular-nums">—</div>
+          <div class="mt-1.5 text-xs text-slate-500">First-in preserved; duplicates quarantined</div>
+        </div>
+      </div>
+
+      <div class="card overflow-hidden">
+        <div class="p-5 border-b border-slate-200 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+            <div>
+              <h2 class="text-sm font-semibold text-slate-900">Silver Quarantine Record Inspector</h2>
+              <p class="text-xs text-slate-500 mt-0.5">
+                Click any row to inspect the verbatim JSON <code class="font-mono text-slate-700">raw_payload</code> preserved from Bronze ingestion
+              </p>
+            </div>
+            <input id="quar-search" type="text" placeholder="Search record ID or deal ID..." class="px-3 py-1.5 text-xs border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500/20 focus:border-blue-500 bg-white w-56" />
+          </div>
+          <div id="quar-reason-chips" class="flex flex-wrap gap-2"></div>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse">
+            <thead>
+              <tr class="bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                <th class="py-3 px-4 w-8"></th>
+                <th class="py-3 px-4">Record ID</th>
+                <th class="py-3 px-4">Deal ID</th>
+                <th class="py-3 px-4">Source Table</th>
+                <th class="py-3 px-4">Quarantine Reason</th>
+                <th class="py-3 px-4">Quarantined At</th>
+              </tr>
+            </thead>
+            <tbody id="quar-table-body" class="divide-y divide-slate-100 text-xs"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: AI Audit Guardrail & Slack Alert Outbox -->
+    <section id="panel-audit" class="tab-panel hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        <!-- Left Column: Audit Report & Verification Guardrail -->
+        <div class="lg:col-span-6 space-y-6">
+          <div class="card p-5">
+            <div class="flex items-center justify-between mb-3">
+              <div>
+                <h2 class="text-sm font-semibold text-slate-900">Executive Audit Commentary</h2>
+                <p id="audit-mode-label" class="text-xs text-slate-500 mt-0.5 font-mono">—</p>
+              </div>
+              <span id="audit-panel-badge" class="px-2.5 py-1 rounded-md text-xs font-mono font-semibold pill-emerald">PASSED</span>
+            </div>
+            <ul id="audit-commentary-list" class="space-y-2.5 text-xs text-slate-700 leading-relaxed"></ul>
+
+            <h3 class="text-xs font-semibold uppercase tracking-wider text-slate-500 mt-5 mb-2.5 pt-4 border-t border-slate-100">
+              Prioritized Remediation Actions
+            </h3>
+            <ol id="audit-actions-list" class="space-y-2 text-xs text-slate-700 leading-relaxed list-decimal list-inside"></ol>
+          </div>
+
+          <!-- Detected Anomalies -->
+          <div class="card p-5">
+            <h2 class="text-sm font-semibold text-slate-900 mb-3">Detected SOP Violations &amp; Statistical Anomalies</h2>
+            <div id="audit-findings-list" class="space-y-2.5"></div>
+          </div>
+
+          <!-- Verification Guardrail Check Matrix -->
+          <div class="card overflow-hidden">
+            <div class="p-4 border-b border-slate-200 flex items-center justify-between">
+              <div>
+                <h2 class="text-sm font-semibold text-slate-900">Programmatic SQL Verification Guardrail</h2>
+                <p id="guardrail-summary-sub" class="text-xs text-slate-500 mt-0.5">—</p>
+              </div>
+              <button id="toggle-guardrail-btn" class="px-2.5 py-1 rounded-md text-xs font-medium border border-slate-200 hover:bg-slate-50 text-slate-700">
+                Show All Checks
+              </button>
+            </div>
+            <div id="guardrail-matrix-wrap" class="hidden max-h-96 overflow-y-auto">
+              <table class="w-full text-left border-collapse">
+                <thead class="sticky top-0 bg-slate-50 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                  <tr>
+                    <th class="py-2.5 px-4">Verified Metric</th>
+                    <th class="py-2.5 px-4 text-right">DuckDB Truth</th>
+                    <th class="py-2.5 px-4 text-right">Reported</th>
+                    <th class="py-2.5 px-4 text-center">Check</th>
+                  </tr>
+                </thead>
+                <tbody id="guardrail-table-body" class="divide-y divide-slate-100 text-xs font-mono"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column: Routed Slack Block Kit Alert Outbox -->
+        <div class="lg:col-span-6 space-y-4">
+          <div class="card p-5">
+            <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 mb-3">
+              <div>
+                <h2 class="text-sm font-semibold text-slate-900">Routed Slack Alert Outbox</h2>
+                <p class="text-xs text-slate-500 mt-0.5">
+                  Circuit-breaker gated · Idempotent <code class="font-mono text-slate-700">gold_alert_dispatch_log</code>
+                </p>
+              </div>
+              <span id="outbox-count-pill" class="px-2.5 py-1 rounded-md text-xs font-mono font-medium pill-blue self-start">
+                0 Dispatched
+              </span>
+            </div>
+
+            <div id="alert-channel-tabs" class="flex flex-wrap gap-1.5 mb-4 pb-3 border-b border-slate-100"></div>
+            <div id="slack-alerts-feed" class="space-y-3 max-h-[820px] overflow-y-auto pr-1"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-t border-slate-200 bg-white mt-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <div>Self-Auditing B2B IT Revenue &amp; Operations Lakehouse · DuckDB + Python + FastAPI</div>
+      <div id="footer-table-summary" class="font-mono tabular-nums text-[11px] text-slate-400">—</div>
+    </div>
+  </footer>
+
+  <script>
+    let DATA = null;
+    let activeRiskFilter = 'ALL';
+    let activeQuarReason = 'ALL';
+    let activeAlertChannel = 'ALL';
+    let chartsInitialized = { pnl: false, bast: false };
+
+    function fmtIDR(val) {
+      if (val === null || val === undefined || isNaN(val)) return '—';
+      const num = Math.round(Number(val));
+      const sign = num < 0 ? '-' : '';
+      return `${sign}Rp ${Math.abs(num).toLocaleString('en-US')}`;
+    }
+
+    function fmtBillions(val) {
+      if (val === null || val === undefined || isNaN(val)) return '—';
+      const b = Number(val) / 1e9;
+      const sign = b < 0 ? '-' : '';
+      return `${sign}Rp ${Math.abs(b).toFixed(2)}B`;
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderInlineMd(str) {
+      return escapeHtml(str)
+        .replace(/\*\*([^*]+)\*\*/g, '<strong class="font-semibold text-slate-900">$1</strong>')
+        .replace(/`([^`]+)`/g, '<code class="font-mono text-[11px] px-1 py-0.5 rounded bg-slate-100 text-slate-800">$1</code>');
+    }
+
+    function riskPillClass(level) {
+      if (level === 'CRITICAL') return 'pill-rose';
+      if (level === 'HIGH') return 'pill-amber';
+      return 'pill-emerald';
+    }
+
+    // Tab switching
+    document.querySelectorAll('.tab-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const target = btn.getAttribute('data-tab');
+        document.querySelectorAll('.tab-btn').forEach((b) => b.classList.remove('active'));
+        btn.classList.add('active');
+        document.querySelectorAll('.tab-panel').forEach((p) => p.classList.add('hidden'));
+        document.getElementById(`panel-${target}`).classList.remove('hidden');
+
+        if (target === 'bast' && !chartsInitialized.bast && DATA) {
+          initBastCharts(DATA);
+          chartsInitialized.bast = true;
+        }
+      });
+    });
+
+    function renderHeader(data) {
+      const meta = data.meta;
+      const kpis = data.executive_kpis;
+
+      document.getElementById('semantic-version-pill').textContent = `metrics.yaml v${meta.semantic_layer_version}`;
+      document.getElementById('warehouse-timestamp').textContent = meta.report_generated_at || meta.generated_at;
+      document.getElementById('guardrail-checks-pill').textContent =
+        `${meta.verification_checks_passed}/${meta.verification_checks_total} SQL Checks`;
+
+      const badge = document.getElementById('verification-badge');
+      if (meta.verification_status === 'PASSED') {
+        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-mono font-semibold pill-emerald';
+        badge.innerHTML = '<span class="w-2 h-2 rounded-full bg-emerald-500"></span>VERIFICATION_STATUS: PASSED';
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 px-3 py-1 rounded-md text-xs font-mono font-semibold pill-rose';
+        badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-rose-500"></span>${escapeHtml(meta.verification_badge)}`;
+      }
+
+      const criticalBast = data.bast_bottlenecks.filter((b) => b.bottleneck_status !== 'OK').length;
+      document.getElementById('tab-badge-bast').textContent = `${criticalBast} SLA`;
+      document.getElementById('tab-badge-quar').textContent = data.quarantine.total_records;
+      document.getElementById('tab-badge-alerts').textContent = (data.alerts.alerts || []).length;
+
+      const tc = meta.table_counts || {};
+      document.getElementById('footer-table-summary').textContent =
+        `Bronze: ${(tc.bronze_crm_deals || 0) + (tc.bronze_erp_billing || 0) + (tc.bronze_erp_billing_day2 || 0) + (tc.bronze_rate_cards || 0)} · ` +
+        `Silver Clean: ${tc.silver_clean_projects || 0} · SCD2: ${tc.silver_project_status_history || 0} · ` +
+        `Quarantine: ${tc.silver_quarantine || 0} · Alert Log: ${tc.gold_alert_dispatch_log || 0}`;
+    }
+
+    function renderPnLTab(data) {
+      const k = data.executive_kpis;
+      document.getElementById('kpi-rev').textContent = fmtBillions(k.recognized_revenue_idr);
+      document.getElementById('kpi-rev-sub').textContent = fmtIDR(k.recognized_revenue_idr);
+
+      document.getElementById('kpi-gp').textContent = fmtBillions(k.gross_profit_idr);
+      document.getElementById('kpi-cogs-sub').textContent = `COGS: ${fmtBillions(k.actual_delivery_cost_idr)}`;
+
+      document.getElementById('kpi-gm').textContent = `${k.actual_gross_margin_pct.toFixed(2)}%`;
+      document.getElementById('kpi-overrun-sub').textContent = `Man-Days Overrun: +${k.man_days_overrun_rate.toFixed(2)}%`;
+      const gmBadge = document.getElementById('kpi-gm-badge');
+      gmBadge.className = `px-2 py-0.5 rounded text-[11px] font-mono ${k.actual_gross_margin_pct < 15 ? 'pill-rose' : 'pill-emerald'}`;
+
+      document.getElementById('kpi-leak').textContent = fmtBillions(k.unbilled_revenue_leakage_idr);
+      document.getElementById('kpi-leak-sub').textContent = `${k.unbilled_leakage_deal_count} unbilled Closed Won deals`;
+      document.getElementById('kpi-cash-cycle').textContent = `${k.bast_to_cash_days.toFixed(2)} days`;
+
+      // Service line health cards
+      const slContainer = document.getElementById('service-line-cards');
+      slContainer.innerHTML = data.service_lines.map((sl) => {
+        const isErosion = sl.margin_erosion_flag;
+        const barPct = Math.max(0, Math.min(100, (sl.actual_gross_margin_pct / sl.target_gross_margin_pct) * 100));
+        const barColor = isErosion ? 'bg-rose-500' : 'bg-emerald-500';
+        const statusPill = isErosion
+          ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold pill-rose">MARGIN_EROSION_RISK</span>'
+          : '<span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold pill-emerald">HEALTHY</span>';
+        return `
+          <div class="p-3 rounded-lg border border-slate-200/80 bg-slate-50/50">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-slate-900">${escapeHtml(sl.service_line)}</span>
+              ${statusPill}
+            </div>
+            <div class="mt-2 flex items-baseline justify-between text-xs font-mono tabular-nums">
+              <span class="${isErosion ? 'text-rose-700 font-semibold' : 'text-slate-900 font-semibold'}">${sl.actual_gross_margin_pct.toFixed(2)}% GM</span>
+              <span class="text-slate-500">Target ${sl.target_gross_margin_pct.toFixed(0)}% · Overrun +${sl.man_days_overrun_rate.toFixed(2)}%</span>
+            </div>
+            <div class="mt-1.5 w-full bg-slate-200 rounded-full h-1.5 overflow-hidden">
+              <div class="${barColor} h-1.5 rounded-full" style="width: ${barPct.toFixed(1)}%"></div>
+            </div>
+            <div class="mt-1.5 flex items-center justify-between text-[11px] font-mono text-slate-500 tabular-nums">
+              <span>GP: ${fmtBillions(sl.gross_profit_idr)}</span>
+              <span>Cash: ${sl.bast_to_cash_days.toFixed(1)}d</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      if (!chartsInitialized.pnl) {
+        initPnLChart(data);
+        chartsInitialized.pnl = true;
+      }
+      renderClientTable();
+    }
+
+    function initPnLChart(data) {
+      const ctx = document.getElementById('pnlChart').getContext('2d');
+      const labels = data.service_lines.map((s) => s.service_line);
+      const revB = data.service_lines.map((s) => Number((s.recognized_revenue_idr / 1e9).toFixed(2)));
+      const cogsB = data.service_lines.map((s) => Number((s.actual_delivery_cost_idr / 1e9).toFixed(2)));
+      const gmPct = data.service_lines.map((s) => s.actual_gross_margin_pct);
+      const floorLine = labels.map(() => Number(data.governance.margin_erosion_threshold_pct || 15));
+
+      new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Recognized Revenue (Rp B)',
+              data: revB,
+              backgroundColor: '#1E293B',
+              borderRadius: 5,
+              barPercentage: 0.72,
+              categoryPercentage: 0.65,
+              yAxisID: 'y',
+            },
+            {
+              label: 'Delivery COGS (Rp B)',
+              data: cogsB,
+              backgroundColor: '#94A3B8',
+              borderRadius: 5,
+              barPercentage: 0.72,
+              categoryPercentage: 0.65,
+              yAxisID: 'y',
+            },
+            {
+              type: 'line',
+              label: 'Actual Gross Margin (%)',
+              data: gmPct,
+              borderColor: '#2563EB',
+              backgroundColor: '#2563EB',
+              pointBackgroundColor: gmPct.map((v) => (v < 15 ? '#E11D48' : '#059669')),
+              pointBorderColor: '#FFFFFF',
+              pointBorderWidth: 2,
+              pointRadius: 5,
+              tension: 0.25,
+              borderWidth: 2.5,
+              yAxisID: 'y1',
+            },
+            {
+              type: 'line',
+              label: 'Margin Erosion Floor (15%)',
+              data: floorLine,
+              borderColor: '#E11D48',
+              borderDash: [5, 5],
+              borderWidth: 1.5,
+              pointRadius: 0,
+              yAxisID: 'y1',
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'bottom',
+              labels: { boxWidth: 10, font: { family: 'Inter', size: 11 }, color: '#475569' },
+            },
+            tooltip: {
+              backgroundColor: '#0F172A',
+              titleFont: { family: 'Inter', size: 12 },
+              bodyFont: { family: 'JetBrains Mono', size: 11 },
+              padding: 10,
+              cornerRadius: 8,
+            },
+          },
+          scales: {
+            x: {
+              grid: { display: false },
+              ticks: { font: { family: 'Inter', size: 11 }, color: '#334155' },
+            },
+            y: {
+              position: 'left',
+              grid: { color: '#F1F5F9' },
+              ticks: {
+                font: { family: 'JetBrains Mono', size: 11 },
+                color: '#64748B',
+                callback: (v) => `Rp ${v}B`,
+              },
+            },
+            y1: {
+              position: 'right',
+              min: 0,
+              max: 45,
+              grid: { drawOnChartArea: false },
+              ticks: {
+                font: { family: 'JetBrains Mono', size: 11 },
+                color: '#2563EB',
+                callback: (v) => `${v}%`,
+              },
+            },
+          },
+        },
+      });
+    }
+
+    function renderClientTable() {
+      const q = (document.getElementById('client-search').value || '').trim().toLowerCase();
+      const rows = DATA.clients.filter((c) => {
+        if (activeRiskFilter !== 'ALL' && c.risk_level !== activeRiskFilter) return false;
+        if (q && !c.client_name.toLowerCase().includes(q) && !c.risk_flags.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById('client-table-body');
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="8" class="py-8 text-center text-slate-400">No clients match the current filter.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = rows.map((c) => {
+        const gmClass = c.actual_gross_margin_pct < 0
+          ? 'text-rose-700 font-semibold'
+          : c.actual_gross_margin_pct < 15
+            ? 'text-amber-700 font-semibold'
+            : 'text-emerald-700 font-medium';
+        const flagsHtml = c.risk_flags === 'NONE'
+          ? '<span class="px-2 py-0.5 rounded text-[10px] font-mono pill-emerald">NONE</span>'
+          : c.risk_flags.split('; ').map((f) => {
+              const cls = f === 'MARGIN_EROSION_RISK' || f === 'SEVERE_MAN_DAYS_OVERRUN' ? 'pill-rose' : 'pill-amber';
+              return `<span class="inline-block mr-1 mb-0.5 px-1.5 py-0.5 rounded text-[10px] font-mono ${cls}">${escapeHtml(f)}</span>`;
+            }).join('');
+
+        return `
+          <tr class="table-row-hover">
+            <td class="py-3 px-4 font-medium text-slate-900 whitespace-nowrap">${escapeHtml(c.client_name)}</td>
+            <td class="py-3 px-4"><span class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold ${riskPillClass(c.risk_level)}">${escapeHtml(c.risk_level)}</span></td>
+            <td class="py-3 px-4 text-right font-mono tabular-nums text-slate-700">${fmtBillions(c.recognized_revenue_idr)}</td>
+            <td class="py-3 px-4 text-right font-mono tabular-nums ${c.gross_profit_idr < 0 ? 'text-rose-700 font-semibold' : 'text-slate-700'}">${fmtBillions(c.gross_profit_idr)}</td>
+            <td class="py-3 px-4 text-right font-mono tabular-nums ${gmClass}">${c.actual_gross_margin_pct.toFixed(2)}%</td>
+            <td class="py-3 px-4 text-right font-mono tabular-nums ${c.unbilled_revenue_leakage_idr > 0 ? 'text-rose-700 font-medium' : 'text-slate-400'}">${fmtBillions(c.unbilled_revenue_leakage_idr)}</td>
+            <td class="py-3 px-4 text-right font-mono tabular-nums ${c.man_days_overrun_rate > 30 ? 'text-rose-700 font-semibold' : 'text-slate-700'}">+${c.man_days_overrun_rate.toFixed(2)}%</td>
+            <td class="py-3 px-4">${flagsHtml}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    document.querySelectorAll('.risk-filter-btn').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        activeRiskFilter = btn.getAttribute('data-risk');
+        document.querySelectorAll('.risk-filter-btn').forEach((b) => {
+          b.className = 'risk-filter-btn px-2.5 py-1 rounded-md font-medium text-slate-600 hover:text-slate-900';
+        });
+        btn.className = 'risk-filter-btn px-2.5 py-1 rounded-md font-medium bg-white text-slate-900 shadow-sm';
+        renderClientTable();
+      });
+    });
+    document.getElementById('client-search').addEventListener('input', renderClientTable);
+
+    function renderBastTab(data) {
+      const scd = data.scd2_lineage.summary;
+      const k = data.executive_kpis;
+
+      document.getElementById('scd2-total').textContent = scd.total_rows.toLocaleString('en-US');
+      document.getElementById('scd2-batch-sub').textContent = `Day-1: ${scd.day1_rows} · Day-2: ${scd.day2_rows}`;
+      document.getElementById('scd2-split').textContent = `${scd.current_rows} / ${scd.historical_rows}`;
+      document.getElementById('bast-avg-days').textContent = `${k.avg_bast_approval_days.toFixed(2)} days`;
+      document.getElementById('bast-trans-sub').textContent = `${k.completed_bast_transitions} completed Pending/Revised → Signed`;
+      document.getElementById('bast-trapped-idr').textContent = fmtBillions(k.trapped_pending_bast_idr);
+      document.getElementById('bast-stuck-sub').textContent = `${k.stuck_bast_invoice_count} active stuck invoices`;
+
+      document.getElementById('bast-table-body').innerHTML = data.bast_bottlenecks.map((b) => {
+        const pill = b.bottleneck_status === 'BOTTLENECK_CRITICAL'
+          ? 'pill-rose'
+          : b.bottleneck_status === 'BOTTLENECK_WARNING'
+            ? 'pill-amber'
+            : 'pill-emerald';
+        return `
+          <tr class="table-row-hover">
+            <td class="py-3 px-4 font-semibold text-slate-900">${escapeHtml(b.service_line)}</td>
+            <td class="py-3 px-4 text-right font-mono tabular-nums">${b.completed_bast_transitions}</td>
+            <td class="py-3 px-4 text-right font-mono tabular-nums ${b.duration_bottleneck_flag ? 'text-rose-700 font-semibold' : 'text-slate-700'}">${b.avg_bast_approval_days.toFixed(2)}d</td>
+            <td class="py-3 px-4 text-right font-mono tabular-nums">${b.stuck_bast_invoice_count}</td>
+            <td class="py-3 px-4 text-right font-mono tabular-nums text-slate-600">${b.stuck_pending_count} / ${b.stuck_revised_count}</td>
+            <td class="py-3 px-4 text-right font-mono tabular-nums ${b.trapped_value_bottleneck_flag ? 'text-rose-700 font-semibold' : 'text-slate-700'}">${fmtIDR(b.trapped_pending_bast_idr)}</td>
+            <td class="py-3 px-4"><span class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold ${pill}">${escapeHtml(b.bottleneck_status)}</span></td>
+          </tr>
+        `;
+      }).join('');
+
+      document.getElementById('scd2-table-body').innerHTML = data.scd2_lineage.recent_transitions.map((t) => {
+        const mdDiff = t.curr_man_days - t.prev_man_days;
+        const typePill = t.change_type === 'BAST_TRANSITION' ? 'pill-emerald' : 'pill-amber';
+        return `
+          <tr class="table-row-hover">
+            <td class="py-2.5 px-4 font-mono">
+              <div class="font-semibold text-slate-900">${escapeHtml(t.invoice_id)}</div>
+              <div class="text-[11px] text-slate-400">${escapeHtml(t.deal_id)}</div>
+            </td>
+            <td class="py-2.5 px-4">
+              <div class="font-medium text-slate-800">${escapeHtml(t.client_name)}</div>
+              <div class="text-[11px] text-slate-500">${escapeHtml(t.service_line)}</div>
+            </td>
+            <td class="py-2.5 px-4"><span class="px-1.5 py-0.5 rounded text-[10px] font-mono ${typePill}">${escapeHtml(t.change_type)}</span></td>
+            <td class="py-2.5 px-4 font-mono text-[11px]">
+              <span class="text-slate-500">${escapeHtml(t.prev_status)}</span>
+              <span class="mx-1 text-slate-400">→</span>
+              <span class="font-semibold text-slate-900">${escapeHtml(t.curr_status)}</span>
+            </td>
+            <td class="py-2.5 px-4 text-right font-mono tabular-nums ${mdDiff > 0 ? 'text-amber-700 font-semibold' : 'text-slate-500'}">
+              ${mdDiff > 0 ? `+${mdDiff} md` : '0 md'}
+            </td>
+            <td class="py-2.5 px-4 text-right font-mono tabular-nums ${t.change_type === 'BAST_TRANSITION' && t.duration_days > 14 ? 'text-rose-700 font-semibold' : 'text-slate-700'}">
+              ${t.duration_days}d
+            </td>
+            <td class="py-2.5 px-4 font-mono text-[11px] text-slate-500 tabular-nums">${escapeHtml(t.prev_valid_from)} → ${escapeHtml(t.curr_valid_from)}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function initBastCharts(data) {
+      const labels = data.bast_bottlenecks.map((b) => b.service_line);
+      const days = data.bast_bottlenecks.map((b) => b.avg_bast_approval_days);
+      const trappedB = data.bast_bottlenecks.map((b) => Number((b.trapped_pending_bast_idr / 1e9).toFixed(2)));
+      const slaDays = Number(data.governance.bast_approval_bottleneck_days || 14);
+      const trappedThreshB = Number(data.governance.trapped_pending_bast_threshold_idr || 15e9) / 1e9;
+
+      new Chart(document.getElementById('bastDaysChart').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Avg Approval Days',
+              data: days,
+              backgroundColor: days.map((d) => (d > slaDays ? '#E11D48' : '#10B981')),
+              borderRadius: 5,
+              barPercentage: 0.6,
+            },
+            {
+              type: 'line',
+              label: `SLA Limit (${slaDays}d)`,
+              data: labels.map(() => slaDays),
+              borderColor: '#0F172A',
+              borderDash: [5, 5],
+              borderWidth: 1.5,
+              pointRadius: 0,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } },
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+            y: { beginAtZero: true, grid: { color: '#F1F5F9' }, ticks: { font: { family: 'JetBrains Mono', size: 11 }, callback: (v) => `${v}d` } },
+          },
+        },
+      });
+
+      new Chart(document.getElementById('bastTrappedChart').getContext('2d'), {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [
+            {
+              label: 'Trapped Revenue (Rp B)',
+              data: trappedB,
+              backgroundColor: trappedB.map((v) => (v > trappedThreshB ? '#D97706' : '#3B82F6')),
+              borderRadius: 5,
+              barPercentage: 0.6,
+            },
+            {
+              type: 'line',
+              label: `Threshold (Rp ${trappedThreshB}B)`,
+              data: labels.map(() => trappedThreshB),
+              borderColor: '#E11D48',
+              borderDash: [5, 5],
+              borderWidth: 1.5,
+              pointRadius: 0,
+            },
+          ],
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'bottom', labels: { boxWidth: 10, font: { size: 11 } } },
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { font: { size: 11 } } },
+            y: { beginAtZero: true, grid: { color: '#F1F5F9' }, ticks: { font: { family: 'JetBrains Mono', size: 11 }, callback: (v) => `Rp ${v}B` } },
+          },
+        },
+      });
+    }
+
+    function renderQuarantineTab(data) {
+      const k = data.executive_kpis;
+      document.getElementById('quar-total').textContent = data.quarantine.total_records;
+      document.getElementById('quar-premature').textContent = k.premature_billing_count;
+      document.getElementById('quar-dups').textContent = k.duplicate_invoice_count;
+
+      const chipsEl = document.getElementById('quar-reason-chips');
+      const reasons = [
+        { reason: 'ALL', count: data.quarantine.total_records },
+        ...data.quarantine.summary_by_reason.map((r) => ({ reason: r.quarantine_reason, count: r.record_count })),
+      ];
+      chipsEl.innerHTML = reasons.map((item) => {
+        const active = item.reason === activeQuarReason;
+        const cls = active ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50';
+        return `
+          <button data-reason="${escapeHtml(item.reason)}" class="quar-chip px-2.5 py-1 rounded-md text-[11px] font-mono border transition ${cls}">
+            ${escapeHtml(item.reason)} <span class="opacity-75">(${item.count})</span>
+          </button>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.quar-chip').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeQuarReason = btn.getAttribute('data-reason');
+          renderQuarantineTab(DATA);
+        });
+      });
+
+      renderQuarantineRows();
+    }
+
+    function renderQuarantineRows() {
+      const q = (document.getElementById('quar-search').value || '').trim().toLowerCase();
+      const rows = DATA.quarantine.records.filter((r) => {
+        if (activeQuarReason !== 'ALL' && r.quarantine_reason !== activeQuarReason) return false;
+        if (q && !r.record_id.toLowerCase().includes(q) && !r.deal_id.toLowerCase().includes(q) && !r.quarantine_reason.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      const tbody = document.getElementById('quar-table-body');
+      if (!rows.length) {
+        tbody.innerHTML = '<tr><td colspan="6" class="py-8 text-center text-slate-400">No quarantined rows match the filter.</td></tr>';
+        return;
+      }
+
+      tbody.innerHTML = rows.map((r, idx) => {
+        const reasonClass = r.quarantine_reason.includes('PREMATURE') || r.quarantine_reason.includes('NEGATIVE')
+          ? 'pill-rose'
+          : 'pill-amber';
+        const prettyJson = escapeHtml(JSON.stringify(r.raw_payload, null, 2));
+        return `
+          <tr class="table-row-hover cursor-pointer quar-row" data-idx="${idx}">
+            <td class="py-2.5 px-4 text-slate-400 font-mono text-[11px]" id="quar-caret-${idx}">▸</td>
+            <td class="py-2.5 px-4 font-mono font-semibold text-slate-900">${escapeHtml(r.record_id)}</td>
+            <td class="py-2.5 px-4 font-mono text-slate-700">${escapeHtml(r.deal_id || '—')}</td>
+            <td class="py-2.5 px-4 font-mono text-[11px] text-slate-600">${escapeHtml(r.source_table)}</td>
+            <td class="py-2.5 px-4"><span class="px-2 py-0.5 rounded text-[10px] font-mono font-semibold ${reasonClass}">${escapeHtml(r.quarantine_reason)}</span></td>
+            <td class="py-2.5 px-4 font-mono text-[11px] text-slate-500 tabular-nums">${escapeHtml(r.quarantined_at)}</td>
+          </tr>
+          <tr id="quar-payload-${idx}" class="hidden bg-slate-50/70">
+            <td colspan="6" class="px-6 py-3">
+              <div class="text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-1.5">Raw JSON Payload (Preserved Verbatim)</div>
+              <pre class="json-pre p-3">${prettyJson}</pre>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.quar-row').forEach((row) => {
+        row.addEventListener('click', () => {
+          const idx = row.getAttribute('data-idx');
+          const drawer = document.getElementById(`quar-payload-${idx}`);
+          const caret = document.getElementById(`quar-caret-${idx}`);
+          const isHidden = drawer.classList.contains('hidden');
+          drawer.classList.toggle('hidden');
+          caret.textContent = isHidden ? '▾' : '▸';
+        });
+      });
+    }
+    document.getElementById('quar-search').addEventListener('input', renderQuarantineRows);
+
+    function renderAuditAndAlertsTab(data) {
+      const ar = data.audit_report;
+      document.getElementById('audit-mode-label').textContent = `Engine: ${ar.audit_engine_mode} · Generated ${ar.generated_at || ''}`;
+      const badge = document.getElementById('audit-panel-badge');
+      badge.textContent = ar.verification_badge;
+      badge.className = `px-2.5 py-1 rounded-md text-xs font-mono font-semibold ${ar.verification_status === 'PASSED' ? 'pill-emerald' : 'pill-rose'}`;
+
+      document.getElementById('audit-commentary-list').innerHTML = ar.executive_commentary
+        .map((c) => `<li class="flex gap-2"><span class="text-blue-600 mt-0.5">•</span><span>${renderInlineMd(c)}</span></li>`)
+        .join('');
+
+      document.getElementById('audit-actions-list').innerHTML = ar.remediation_actions
+        .map((a) => `<li class="pl-1">${renderInlineMd(a)}</li>`)
+        .join('');
+
+      document.getElementById('audit-findings-list').innerHTML = ar.findings.map((f) => {
+        const cls = f.severity === 'CRITICAL' ? 'pill-rose' : f.severity === 'HIGH' ? 'pill-amber' : 'pill-blue';
+        return `
+          <div class="p-3 rounded-lg border border-slate-200/80 bg-slate-50/40 text-xs">
+            <div class="flex items-center gap-2 mb-1">
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold ${cls}">${escapeHtml(f.severity)}</span>
+              <span class="font-semibold text-slate-900">${escapeHtml(f.category)}</span>
+            </div>
+            <p class="text-slate-600 leading-relaxed">${renderInlineMd(f.detail)}</p>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('guardrail-summary-sub').textContent =
+        `${ar.checks_passed}/${ar.checks_total} numeric KPI, P&L, SCD2, and BAST values matched DuckDB SQL ground truth`;
+
+      document.getElementById('guardrail-table-body').innerHTML = ar.guardrail_checks.map((g) => `
+        <tr class="table-row-hover">
+          <td class="py-2 px-4 font-sans text-slate-800">${escapeHtml(g.metric)}</td>
+          <td class="py-2 px-4 text-right tabular-nums text-slate-600">${escapeHtml(g.ground_truth)}</td>
+          <td class="py-2 px-4 text-right tabular-nums text-slate-900">${escapeHtml(g.reported_value)}</td>
+          <td class="py-2 px-4 text-center"><span class="px-1.5 py-0.5 rounded text-[10px] font-semibold ${g.status === 'PASS' ? 'pill-emerald' : 'pill-rose'}">${escapeHtml(g.status)}</span></td>
+        </tr>
+      `).join('');
+
+      renderSlackAlerts(data);
+    }
+
+    document.getElementById('toggle-guardrail-btn').addEventListener('click', (e) => {
+      const wrap = document.getElementById('guardrail-matrix-wrap');
+      const hidden = wrap.classList.contains('hidden');
+      wrap.classList.toggle('hidden');
+      e.target.textContent = hidden ? 'Hide Checks' : 'Show All Checks';
+    });
+
+    function renderSlackAlerts(data) {
+      const alerts = data.alerts.alerts || [];
+      document.getElementById('outbox-count-pill').textContent = `${alerts.length} Dispatched`;
+
+      const channelCounts = data.alerts.summary_by_channel || {};
+      const channels = [
+        { key: 'ALL', label: `All Channels (${alerts.length})` },
+        ...Object.entries(channelCounts).map(([ch, cnt]) => ({ key: ch, label: `${ch} (${cnt})` })),
+      ];
+
+      document.getElementById('alert-channel-tabs').innerHTML = channels.map((c) => {
+        const active = c.key === activeAlertChannel;
+        const cls = active ? 'bg-slate-900 text-white border-slate-900' : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50';
+        return `<button data-ch="${escapeHtml(c.key)}" class="ch-btn px-2.5 py-1 rounded-md text-[11px] font-mono border transition ${cls}">${escapeHtml(c.label)}</button>`;
+      }).join('');
+
+      document.querySelectorAll('.ch-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          activeAlertChannel = btn.getAttribute('data-ch');
+          renderSlackAlerts(DATA);
+        });
+      });
+
+      const filtered = alerts.filter((a) => activeAlertChannel === 'ALL' || a.channel === activeAlertChannel);
+      document.getElementById('slack-alerts-feed').innerHTML = filtered.map((a, idx) => {
+        const m = a.metadata || {};
+        const borderAccent = m.severity === 'CRITICAL' ? 'border-l-rose-500' : 'border-l-amber-500';
+        const sevCls = m.severity === 'CRITICAL' ? 'pill-rose' : 'pill-amber';
+        const sectionText = (a.blocks && a.blocks[2] && a.blocks[2].text && a.blocks[2].text.text) || a.text;
+        const formattedText = sectionText
+          .split('\n')
+          .map((line) => renderInlineMd(line.replace(/\*([^*\n]+)\*/g, '**$1**')))
+          .join('<br/>');
+
+        return `
+          <div class="rounded-lg border border-slate-200 border-l-4 ${borderAccent} bg-white p-3.5 shadow-xs">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+              <div class="flex items-center gap-1.5">
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-mono font-semibold ${sevCls}">${escapeHtml(m.severity || 'INFO')}</span>
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-mono pill-slate">${escapeHtml(a.channel)}</span>
+                <span class="px-1.5 py-0.5 rounded text-[10px] font-mono pill-blue">${escapeHtml(m.category || '')}</span>
+              </div>
+              <span class="text-[11px] font-mono text-slate-400">Owner: ${escapeHtml(m.owner || '—')} · SLA ${m.sla_hours || 24}h</span>
+            </div>
+            <div class="text-xs font-semibold text-slate-900 mb-1.5">${escapeHtml(a.text)}</div>
+            <div class="text-xs text-slate-600 leading-relaxed">${formattedText}</div>
+            <div class="mt-2.5 pt-2 border-t border-slate-100 flex items-center justify-between text-[11px] font-mono text-slate-400">
+              <span>${escapeHtml(m.alert_id || '')} · ${escapeHtml(m.entity_key || '')}</span>
+              <button data-alert-json="${idx}" class="toggle-alert-json text-blue-600 hover:underline">Inspect JSON</button>
+            </div>
+            <pre id="alert-json-${idx}" class="hidden json-pre p-2.5 mt-2">${escapeHtml(JSON.stringify(a, null, 2))}</pre>
+          </div>
+        `;
+      }).join('');
+
+      document.querySelectorAll('.toggle-alert-json').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const idx = btn.getAttribute('data-alert-json');
+          const el = document.getElementById(`alert-json-${idx}`);
+          const hidden = el.classList.contains('hidden');
+          el.classList.toggle('hidden');
+          btn.textContent = hidden ? 'Hide JSON' : 'Inspect JSON';
+        });
+      });
+    }
+
+    async function bootstrap() {
+      try {
+        const res = await fetch('./data.json', { cache: 'no-store' });
+        if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText}`);
+        DATA = await res.json();
+
+        document.getElementById('loading-state').classList.add('hidden');
+        document.getElementById('panel-pnl').classList.remove('hidden');
+
+        renderHeader(DATA);
+        renderPnLTab(DATA);
+        renderBastTab(DATA);
+        renderQuarantineTab(DATA);
+        renderAuditAndAlertsTab(DATA);
+      } catch (err) {
+        document.getElementById('loading-state').classList.add('hidden');
+        document.getElementById('error-banner').classList.remove('hidden');
+        document.getElementById('error-message').textContent = String(err);
+      }
+    }
+
+    bootstrap();
+  </script>
+</body>
+</html>
