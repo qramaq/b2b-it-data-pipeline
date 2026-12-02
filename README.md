@@ -1,5 +1,27 @@
 # Self-Auditing B2B IT Revenue & Operations Data Pipeline
 
+## Live Control Tower & Portfolio Showcase
+
+- **Interactive Dashboard (Vercel Static CDN):** [Launch Executive Data Control Tower](https://link-vercel-kamu.vercel.app)
+- **Architecture:** Python 3.11 + DuckDB (Medallion + SCD Type 2) + YAML Semantic Layer + FastAPI
+
+### Dashboard Visual Tour
+
+#### 1. Executive P&L & Margin Analytics
+| KPI Summary & Revenue vs. COGS Chart | Service Line Health & High-Risk Client Watchlist |
+| :---: | :---: |
+| ![Executive P&L Overview](docs/P&L1.jpeg) | ![Client Risk Watchlist](docs/P&L2.jpeg) |
+
+#### 2. BAST Approval Bottlenecks & SCD Type 2 Lineage
+| BAST Approval SLA & Trapped Revenue | Day-1 to Day-2 SCD Type 2 State Transitions |
+| :---: | :---: |
+| ![BAST Bottlenecks](docs/BAST1.jpeg) | ![SCD Type 2 Lineage](docs/BAST2.jpeg) |
+
+#### 3. Zero-Loss Quarantine Inspector & AI Audit Guardrail
+| Zero-Loss Quarantine JSON Inspector | Verified AI Audit Report & Slack Alert Outbox |
+| :---: | :---: |
+| ![Quarantine Inspector](docs/INSP1.jpeg) | ![AI Audit Guardrail](docs/AUDT1.jpeg) |
+
 A production-grade, local data lakehouse, automated financial governance auditor, event-driven alert dispatcher, and **Executive Data Control Tower** built with **Python**, **DuckDB**, **FastAPI**, a **YAML Semantic Layer**, and a **Modern Enterprise Web UI** (HTML + Tailwind CSS + Chart.js).
 
 ---
